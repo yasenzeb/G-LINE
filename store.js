@@ -62,7 +62,13 @@ window.GLINE = {
   ],
 
   COLORS: [
-    { id: 'merlot',    ar: 'برغندي', en: 'Merlot',        hex: '#6B1F2A', pantone: '19-1534 TCX',  stock: 'متوفر — 9 قطع',   desc: 'درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.', img: './gl-bag-merlot.webp',    studio: './gl-studio-merlot.webp', alt: './gl-side-merlot.webp' },
+    { id: 'merlot',    ar: 'برغندي', en: 'Merlot',        hex: '#6B1F2A', pantone: '19-1534 TCX',  stock: 'متوفر — 9 قطع',   desc: 'درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.', img: './gl-merlot-front.webp',  studio: './gl-studio-merlot.webp', alt: './gl-merlot-angle.webp',
+      views: [
+        { key: 'front',  label: 'قدام',    src: './gl-merlot-front.webp',  mode: 'contain' },
+        { key: 'angle',  label: 'من الجنب', src: './gl-merlot-angle.webp',  mode: 'cover' },
+        { key: 'open',   label: 'من فوق',   src: './gl-merlot-open.webp',   mode: 'cover' },
+        { key: 'detail', label: 'تفاصيل',   src: './gl-merlot-detail.webp', mode: 'cover' },
+      ] },
     { id: 'yellow',    ar: 'أصفر زبدي',     en: 'Mellow Yellow', hex: '#EBD69F', pantone: '12-0720 TCX',  stock: 'متوفر — 6 قطع',   desc: 'لون هادي وفرش، بيضيف لمسة صيفية لطيفة على أي أوتفيت.',         img: './gl-bag-yellow.webp',    studio: './gl-studio-yellow.webp', alt: './gl-side-yellow.webp' },
     { id: 'olive',     ar: 'زيتي',          en: 'Olive Branch',  hex: '#5A5A42', pantone: '18-0627 TCX',  stock: 'الأكثر مبيعاً',   desc: 'درجة ترابية ترند جداً، وبتليق مع البيج والأسود والجينز.',        img: './gl-bag-olive.webp',     studio: './gl-studio-olive.webp', alt: './gl-side-olive.webp' },
     { id: 'chocolate', ar: 'بني شيكولاتة',  en: 'Chocolate',     hex: '#4F3C35', pantone: 'Classic Tone', stock: 'متوفر — 7 قطع',   desc: 'دافي وفخم، بديل شيك جداً للأسود في الإطلالات اليومية.',          img: './gl-bag-chocolate.webp', studio: './gl-studio-chocolate.webp', alt: './gl-side-chocolate.webp' },
@@ -135,16 +141,23 @@ window.GLINE = {
   /* ---------- shell ---------- */
   initShell(activePage) {
     document.documentElement.classList.add('js-ready');
-    const ic = {
+    const ic = this.ic = {
       bag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
       box: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
       sun: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
       moon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
       menu: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
       close: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-      instagram: '<svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z"/></svg>',
-      tiktok: '<svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+      instagram: '<svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-grad" cx="0.28" cy="1.06" r="1.45"><stop offset="0" stop-color="#FDF497"/><stop offset=".06" stop-color="#FDF497"/><stop offset=".44" stop-color="#FD5949"/><stop offset=".62" stop-color="#D6249F"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6.4" fill="url(#ig-grad)"/><rect x="5.3" y="5.3" width="13.4" height="13.4" rx="4.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.6" cy="7.4" r="1.05" fill="#fff"/></svg>',
+      tiktok: '<svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.4" fill="#010101"/><g transform="translate(3.1 3) scale(.745)"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.7 -.45)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55" transform="translate(.7 .45)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fff"/></g></svg>',
       home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>',
+      instapay: '<svg class="pay-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="4" fill="#5B2EE5"/><path d="M6.4 15.5V9.1l3 4.1 3-4.1v6.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 15.5V9.1h1.9a2.3 2.3 0 0 1 0 4.6h-1.9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      vcash: '<svg class="pay-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E60000"/><path d="M8.6 15.4c1.9-.5 3.3-2 3.7-3.9.4-1.9 1.8-3.3 3.7-3.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.3" cy="9.2" r="1.5" fill="#fff"/></svg>',
+      cookie: '<svg class="ck-ic" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ck-body" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#E8A75A"/><stop offset=".55" stop-color="#C98234"/><stop offset="1" stop-color="#A5641F"/></radialGradient></defs><circle cx="24" cy="24" r="19" fill="url(#ck-body)"/><circle cx="24" cy="24" r="19" fill="none" stroke="#8A4F14" stroke-opacity=".45" stroke-width="1.2"/><g fill="#6B3B0C" fill-opacity=".55"><circle cx="17" cy="17" r="2.6"/><circle cx="30" cy="14.5" r="2"/><circle cx="32" cy="27" r="2.9"/><circle cx="20" cy="31.5" r="2.2"/><circle cx="26" cy="22" r="1.6"/></g><path d="M30 6.5a19 19 0 0 1 11.4 11.6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      sliders: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>',
+      lock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10.5" rx="2.6"/><path d="M8.3 10V7.6a3.7 3.7 0 0 1 7.4 0V10"/></svg>',
+      chart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.5M10 20V4.5M16 20v-7M22 20H2"/></svg>',
+      mega: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5v3a2 2 0 0 0 2 2h2l7.5 4.2V4.3L7 8.5H5a2 2 0 0 0-2 2Z"/><path d="M18.5 9a4.5 4.5 0 0 1 0 6"/></svg>',
     };
 
     const ticker = [
@@ -153,7 +166,7 @@ window.GLINE = {
       'استبدال خلال 14 يوم',
       'سعر موحّد 700 ج.م',
     ];
-    const tickerHTML = ticker.concat(ticker, ticker, ticker).map(t => `<span>${t}<i>·</i></span>`).join('');
+    const tickerHTML = ticker.map(t => `<span>${t}<i>·</i></span>`).join('');
 
     const navHTML = this.NAV.map(n =>
       `<a href="${n.href}" ${activePage === n.key ? 'aria-current="page"' : ''}>${n.label}</a>`
@@ -161,13 +174,12 @@ window.GLINE = {
 
     const headerHTML = `
       <div class="scroll-progress" id="scrollProgress"></div>
-      <div class="marquee" aria-hidden="true"><div class="marquee-track">${tickerHTML}</div></div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-track" data-mq="header">${tickerHTML}</div></div>
       <header class="site-header">
         <div class="wrap header-inner">
           <nav class="nav" aria-label="التنقل الرئيسي">${navHTML}</nav>
           <a href="index.html" class="brand" aria-label="G-LINE — الرئيسية">
             <img src="./gl-logo.webp" width="44" height="44" alt="G-LINE" />
-            <span class="brand-price">700 <small>ج.م</small></span>
           </a>
           <div class="header-actions">
             <button class="icon-btn" type="button" id="themeToggle" aria-label="تبديل الوضع الليلي"></button>
@@ -229,10 +241,14 @@ window.GLINE = {
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2027 G-LINE — كل الحقوق محفوظة</span>
-          <div class="pay-badges">
-            <span class="pay-badge">InstaPay</span>
-            <span class="pay-badge">Vodafone Cash</span>
+          <span class="footer-copy">© 2027 G-LINE — كل الحقوق محفوظة</span>
+          <span class="dev-credit">Developed by <a class="codo-credit" href="https://codo1.vercel.app/" target="_blank" rel="noopener"><img src="./codo-mark.webp" alt="c" width="17" height="17" /><span>odo</span></a></span>
+          <div class="footer-bottom-end">
+            <button type="button" class="cookie-link" id="cookieSettingsLink">إعدادات الكوكيز</button>
+            <div class="pay-badges">
+              <span class="pay-badge">${ic.instapay}<span>InstaPay</span></span>
+              <span class="pay-badge">${ic.vcash}<span>Vodafone Cash</span></span>
+            </div>
           </div>
         </div>
       </div>
@@ -293,6 +309,8 @@ window.GLINE = {
     this.initAccordions();
     this.initMagnetic();
     this.initStickyBuy();
+    this.initTickers();
+    this.initCookies();
   },
 
   /* ---------- accordions ---------- */
@@ -449,6 +467,168 @@ window.GLINE = {
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     check();
+  },
+
+
+  /* ---------- infinite tickers: rAF + modulo, never a gap, never stops ---------- */
+  initTickers() {
+    if (this._mqCleanup) { this._mqCleanup.forEach(fn => fn()); }
+    this._mqCleanup = [];
+    const SPEED = 62;                       /* px per second */
+    this._mqSource = this._mqSource || new WeakMap();
+    document.querySelectorAll('[data-mq]').forEach(track => {
+      const alreadyBuilt = track.firstElementChild && track.firstElementChild.classList.contains('mq-unit');
+      if (!alreadyBuilt) this._mqSource.set(track, track.innerHTML);
+      const source = this._mqSource.get(track);
+      const unit = document.createElement('div');
+      unit.className = 'mq-unit';
+      unit.innerHTML = source;
+      track.innerHTML = '';
+      track.appendChild(unit);
+      track.style.animation = 'none';
+
+      let unitW = 1, x = 0, raf = 0, visible = true, last = 0;
+
+      const build = () => {
+        [...track.children].forEach((u, i) => { if (i) u.remove(); });
+        unitW = unit.getBoundingClientRect().width;
+        if (unitW < 8) { unitW = Math.max(8, track.scrollWidth || 8); }
+        const cw = (track.parentElement && track.parentElement.getBoundingClientRect().width) || window.innerWidth;
+        const need = Math.min(40, Math.max(2, Math.ceil((cw + unitW) / unitW) + 1));
+        for (let i = 1; i < need; i++) track.appendChild(unit.cloneNode(true));
+        if (x <= -unitW) x += unitW;
+        track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+      };
+
+      const step = now => {
+        if (!last) last = now;
+        const dt = Math.min(80, now - last);
+        last = now;
+        if (visible) {
+          x -= SPEED * dt / 1000;
+          if (x <= -unitW) x += unitW;
+          track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+        }
+        raf = requestAnimationFrame(step);
+      };
+
+      build();
+      raf = requestAnimationFrame(step);
+
+      let io = null;
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { rootMargin: '120px' });
+        io.observe(track.parentElement || track);
+      }
+      let rt = 0;
+      const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { last = 0; build(); }, 180); };
+      window.addEventListener('resize', onResize);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = 0; build(); });
+
+      this._mqCleanup.push(() => {
+        cancelAnimationFrame(raf); window.removeEventListener('resize', onResize);
+        if (io) io.disconnect(); clearTimeout(rt);
+      });
+    });
+  },
+
+  /* ---------- cookie consent ---------- */
+  COOKIE_KEY: 'gline_cookies_v1',
+
+  getCookies() { try { return JSON.parse(localStorage.getItem(this.COOKIE_KEY) || 'null'); } catch { return null; } },
+
+  initCookies() {
+    const link = document.getElementById('cookieSettingsLink');
+    if (link) link.onclick = () => this.openCookieSettings();
+    const saved = this.getCookies();
+    if (saved) return;
+    this.openCookieSettings(true);
+  },
+
+  openCookieSettings(firstTime) {
+    const existing = document.querySelector('.ck');
+    if (existing && !firstTime) { existing.classList.add('ck-open'); existing.querySelector('.ck-panel').hidden = false; existing.querySelector('.ck-settings').setAttribute('aria-expanded', 'true'); return; }
+    if (existing) return;
+
+    const saved = this.getCookies() || { analytics: false, ads: false };
+    const el = document.createElement('div');
+    el.className = 'ck';
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', 'إعدادات الكوكيز');
+    el.innerHTML = `
+      <div class="ck-shell">
+        <div class="ck-bar">
+          <span class="ck-plate" aria-hidden="true">${this.ic.cookie}</span>
+          <p class="ck-text">إحنا بنستخدم كوكيز علشان نعرف إيه اللي بيعجبك، نقيس الزيارات، ونحسّن إعلاناتنا. الموقع شغال عادي تمامًا لو رفضت.</p>
+          <div class="ck-actions">
+            <button type="button" class="ck-btn ck-btn-solid ck-only-closed" data-ck="accept">موافق</button>
+            <button type="button" class="ck-btn ck-btn-line ck-only-closed" data-ck="reject">رفض</button>
+            <button type="button" class="ck-settings ck-only-closed" aria-label="إعدادات الكوكيز" aria-expanded="false">${this.ic.sliders}</button>
+            <button type="button" class="ck-btn ck-btn-line ck-only-open" data-ck="save">احفظ اختياري</button>
+            <button type="button" class="ck-btn ck-btn-solid ck-only-open" data-ck="accept">موافق على الكل</button>
+          </div>
+        </div>
+        <div class="ck-panel" hidden>
+          <h2>إعدادات الكوكيز</h2>
+          <p class="ck-sub">اختاري اللي موافقة عليه. تقدري تغيّري رأيك في أي وقت من «إعدادات الكوكيز» تحت في الفوتر.</p>
+          <ul class="ck-opts">
+            <li class="ck-opt">
+              <span class="ck-opt-ic" aria-hidden="true">${this.ic.lock}</span>
+              <div class="ck-opt-copy"><b>ضرورية</b><p>دي اللي بتخلي الموقع شغال: الحقيبة، الطلب، وتفضيلاتك. مش بتتوقف ومش بتتغير.</p></div>
+              <label class="ck-switch"><input type="checkbox" checked disabled aria-label="ضرورية — مفعّلة دايمًا" /><span></span></label>
+            </li>
+            <li class="ck-opt">
+              <span class="ck-opt-ic" aria-hidden="true">${this.ic.chart}</span>
+              <div class="ck-opt-copy"><b>قياس الزيارات</b><p>بنعرف منها أي صفحة بتتفتح أكتر وأي لون الناس بتحبه، علشان نظبّط الموقع على مزاجك.</p></div>
+              <label class="ck-switch"><input type="checkbox" data-ck-opt="analytics" ${saved.analytics ? 'checked' : ''} aria-label="قياس الزيارات" /><span></span></label>
+            </li>
+            <li class="ck-opt">
+              <span class="ck-opt-ic" aria-hidden="true">${this.ic.mega}</span>
+              <div class="ck-opt-copy"><b>الإعلانات</b><p>بتخلينا نعرض لك العروض اللي تهمك فعلًا، ومش بنبيع بياناتك لحد.</p></div>
+              <label class="ck-switch"><input type="checkbox" data-ck-opt="ads" ${saved.ads ? 'checked' : ''} aria-label="الإعلانات" /><span></span></label>
+            </li>
+          </ul>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add('has-ck');
+    requestAnimationFrame(() => el.classList.add('ck-in'));
+
+    const close = () => {
+      el.classList.add('ck-out');
+      document.body.classList.remove('has-ck');
+      setTimeout(() => el.remove(), 420);
+    };
+    const store = choice => {
+      try { localStorage.setItem(this.COOKIE_KEY, JSON.stringify({ ...choice, ts: Date.now() })); } catch {}
+      close();
+    };
+    const panel = el.querySelector('.ck-panel');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-ck]');
+      if (b) {
+        const act = b.dataset.ck;
+        if (act === 'accept') store({ necessary: true, analytics: true, ads: true });
+        else if (act === 'reject') store({ necessary: true, analytics: false, ads: false });
+        else if (act === 'save') store({
+          necessary: true,
+          analytics: !!el.querySelector('[data-ck-opt="analytics"]').checked,
+          ads: !!el.querySelector('[data-ck-opt="ads"]').checked,
+        });
+        return;
+      }
+      const s = e.target.closest('.ck-settings');
+      if (s) {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        s.setAttribute('aria-expanded', String(open));
+        el.classList.toggle('ck-open', open);
+      }
+    });
+    document.addEventListener('keydown', function esc(e) {
+      if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; el.querySelector('.ck-settings').setAttribute('aria-expanded', 'false'); }
+      if (!document.body.contains(el)) document.removeEventListener('keydown', esc);
+    });
   },
 
   /* ---------- helpers ---------- */
