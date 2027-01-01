@@ -29,7 +29,6 @@
 <main id="main">
   <section class="hero">
     <div class="wrap hero-top">
-      <p class="eyebrow">شنط حريمي مصرية · موديل واحد</p>
       <h1>
         <span class="word" style="--i:0">شنطة</span>
         <span class="word" style="--i:1">واحدة.</span>
@@ -46,12 +45,9 @@
       <a class="cue" href="#collection"><span class="line" aria-hidden="true"></span> اسكرولي تشوفي الست ألوان</a>
     </div>
     <div class="wrap" style="position:relative">
-      <div class="sticker" aria-hidden="true">
-        <span class="sticker-num">700</span>
-        <span class="sticker-lbl">سعر موحّد</span>
-      </div>
       <div class="hero-band" data-parallax="26">
-        <img src="./gl-hero.webp" width="1344" height="756" alt="مجموعة G-LINE — ست ألوان من شنطة واحدة" fetchpriority="high" />
+        <img src="./gl-hero.webp" width="1121" height="642" alt="مجموعة G-LINE — ست ألوان من شنطة واحدة" fetchpriority="high" />
+        <span class="hero-brand"><img src="./gl-logo.webp" width="30" height="30" alt="" /> G-LINE <b>700 ج.م</b></span>
         <span class="hero-band-tag">المجموعة كاملة · 6 ألوان</span>
       </div>
     </div>
@@ -60,6 +56,8 @@
   <div class="ticker-wrap" aria-hidden="true">
   <div class="ticker">
     <div class="marquee-track">
+      <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
+      <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
       <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
       <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
     </div>
@@ -92,22 +90,14 @@
 
   <section class="section-tight">
     <div class="wrap">
-      <div class="editorial" data-reveal>
-        <div>
-          <span class="eyebrow">ليه 700؟</span>
-          <h2 style="margin-top:12px">شلنا كل حاجة<br /><em>مش محتاجة.</em></h2>
-          <p>موديل واحد، خامة واحدة، ستة ألوان. من غير مخزون زايد ولا وسطاء، وبنوصلها لباب البيت في 1–4 أيام.</p>
-          <div class="bullets">
-            <span class="bullet">جلد صناعي مات</span>
-            <span class="bullet">أزرار ذهبية</span>
-            <span class="bullet">حزام 29 سم</span>
-            <span class="bullet">جيب داخلي بسحاب</span>
-          </div>
+      <div class="price-panel" data-reveal>
+        <div class="price-panel-num">700<small>ج.م</small></div>
+        <div class="price-panel-copy">
+          <h2>سعر واحد لكل الألوان</h2>
+          <p>تختاري اللون اللي يعجبك، والسعر مايتغيرش. الشحن بيتحسب على المحافظة في صفحة الطلب.</p>
+          <a class="btn btn-primary" data-magnetic href="product.html">شوفي الشنطة</a>
         </div>
-        <div style="display:grid;gap:24px">
-          <div class="big-num">700<small>ج.م</small></div>
-          <div class="editorial-media"><img src="./gl-group.webp" width="1400" height="1000" alt="الست ألوان مجمّعة" loading="lazy" /></div>
-        </div>
+        <div class="price-panel-media"><img src="./gl-group.webp" width="1400" height="1000" alt="الست ألوان" loading="lazy" /></div>
       </div>
     </div>
   </section>
@@ -128,7 +118,6 @@
         <div data-reveal>
           <div class="chips" id="pickChips"></div>
           <p class="picker-desc" id="pickDesc"></p>
-          <dl class="specs" id="pickSpecs"></dl>
           <a class="btn btn-primary" data-magnetic id="pickCta" href="product.html?color=olive">اطلبي زيتي</a>
         </div>
       </div>
@@ -147,6 +136,18 @@
         <p>تقييم 4.9 / 5 من +180 عميلة.</p>
       </div>
       <div class="reviews" id="homeReviews"></div>
+
+      <form class="panel review-form" id="reviewForm" data-reveal>
+        <h2>اكتبي رأيك</h2>
+        <p class="hint">رأيك بيساعد غيرك يختار. بننشر الآراء بعد المراجعة.</p>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="field"><label for="rvName">اسمك</label><input id="rvName" type="text" required placeholder="مريم طارق" /></div>
+          <div class="field"><label for="rvCity">المدينة</label><input id="rvCity" type="text" placeholder="القاهرة" /></div>
+        </div>
+        <div class="field"><label for="rvColor">اللون اللي جربتيه</label><select id="rvColor"></select></div>
+        <div class="field"><label for="rvText">رأيك</label><textarea id="rvText" rows="3" required placeholder="الخامة، المقاس، والتجربة مع الطلب"></textarea></div>
+        <button type="submit" class="btn btn-primary">إرسال الرأي</button>
+      </form>
     </div>
   </section>
 
@@ -162,7 +163,7 @@
       <div class="acc" data-acc>
         <div class="acc-item">
           <button class="acc-btn" type="button">الشنطة بتشيل إيه؟<span class="plus">+</span></button>
-          <div class="acc-panel"><div>موبايل، محفظة، ميكب أساسي، ومناديل. المقاس 27 × 11 × 7 سم والوزن 340 جم، فمش هتحسي بوزن زيادة على الكتف.</div></div>
+          <div class="acc-panel"><div>موبايل، محفظة، ميكب أساسي، ومفاتيح. شنطة كتف عملية لكل يوم ومش بتتقل على الكتف.</div></div>
         </div>
         <div class="acc-item">
           <button class="acc-btn" type="button">الشحن بيوصل امتى؟<span class="plus">+</span></button>
@@ -203,15 +204,15 @@
       <a class="pcard-media" href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}">
         <span class="pcard-num">0${i + 1}</span>
         <img class="cut" src="${c.img}" width="700" height="700" alt="شنطة G-LINE — ${c.ar}" loading="lazy" />
-        <img class="studio" src="${c.studio}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
+        <img class="alt" src="${c.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
         <span class="pcard-dot" style="background:${c.hex}" aria-hidden="true"></span>
       </a>
       <span class="pcard-en">${c.en}</span>
       <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
       <div class="pcard-price">700 <span>ج.م</span></div>
       <div class="pcard-actions">
-        <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">أضيفي للحقيبة</button>
-        <a class="btn btn-ghost" href="product.html?color=${c.id}">التفاصيل</a>
+        <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">أضيف للحقيبة</button>
+        <button type="button" class="btn btn-ghost" onclick="GLINE.addToCart('${c.id}');location.href='checkout.html'">شراء الآن</button>
       </div>
     </article>`).join('');
 
@@ -229,7 +230,6 @@
   const pickDesc = document.getElementById('pickDesc');
   const pickCta = document.getElementById('pickCta');
   const pickChips = document.getElementById('pickChips');
-  document.getElementById('pickSpecs').innerHTML = GLINE.specsHTML();
   pickChips.innerHTML = GLINE.swatchHTML(pick);
   function renderPick(id) {
     pick = id;
@@ -255,6 +255,14 @@
   const railSet = GLINE.COLORS.concat(GLINE.COLORS);
   document.getElementById('rail').innerHTML = railSet.map(c => `
     <figure><img src="${c.img}" width="120" height="120" alt="" loading="lazy" /><figcaption>${c.ar}</figcaption></figure>`).join('');
+
+  /* review form (front-end only) */
+  document.getElementById('rvColor').innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
+  document.getElementById('reviewForm').onsubmit = e => {
+    e.preventDefault();
+    GLINE.toast('شكراً! رأيك هيظهر بعد المراجعة');
+    e.target.reset();
+  };
 
   /* cards and reviews are injected after the shell: re-observe them */
   GLINE.refreshReveals();
