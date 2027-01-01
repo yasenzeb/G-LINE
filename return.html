@@ -63,11 +63,15 @@
   if (params.get('order')) document.getElementById('retOrder').value = params.get('order');
 
   const opts = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar} (${c.en})</option>`).join('');
-  document.getElementById('retOld').innerHTML = opts;
-  document.getElementById('retNew').innerHTML = opts;
+  document.getElementById('retOld').innerHTML = '<option value="" selected disabled>اختاري اللون اللي عندك</option>' + opts;
+  document.getElementById('retNew').innerHTML = '<option value="" selected disabled>اختاري اللون اللي عايزاه</option>' + opts;
 
   document.getElementById('retForm').onsubmit = e => {
     e.preventDefault();
+    const oldC = document.getElementById('retOld').value;
+    const newC = document.getElementById('retNew').value;
+    if (!oldC || !newC) { GLINE.toast('اختاري اللون الحالي واللون الجديد الأول'); return; }
+    if (oldC === newC) { GLINE.toast('اللون الجديد لازم يكون مختلف عن اللون اللي عندك'); return; }
     const ticket = 'RET-' + Math.floor(1000 + Math.random() * 9000);
     document.getElementById('retCard').innerHTML = `
       <div class="empty" style="padding-block:var(--s7)">
