@@ -441,11 +441,14 @@ window.GLINE = {
   initStickyBuy() {
     const bar = document.getElementById('stickyBuy');
     const anchor = document.getElementById('addBtn');
-    if (!bar || !anchor || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([en]) => {
-      bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
-    }, { threshold: 0 });
-    io.observe(anchor);
+    if (!bar || !anchor) return;
+    const check = () => {
+      const r = anchor.getBoundingClientRect();
+      bar.classList.toggle('show', r.bottom < 0);
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    check();
   },
 
   /* ---------- helpers ---------- */
