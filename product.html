@@ -70,8 +70,10 @@
 
       <div class="product-actions">
         <button type="button" class="btn btn-primary" id="addBtn" data-magnetic>أضيف للحقيبة</button>
-        <button type="button" class="btn btn-ghost" id="buyNowBtn">شراء الآن</button>
+        <button type="button" class="btn btn-ghost" id="buyNowBtn">ابدئي الطلب</button>
       </div>
+
+      <div class="spec-grid" id="specGrid"></div>
 
       <div class="acc" data-acc style="margin-top:var(--s6)">
         <div class="acc-item">
@@ -189,6 +191,18 @@
 
   const stickyAdd = document.getElementById('stickyAdd');
   if (stickyAdd) stickyAdd.onclick = () => GLINE.addToCart(currentColorId, qty);
+
+  const specData = [
+    { ic: 'ruler',  k: 'المقاس',    v: GLINE.SPECS[0].v },
+    { ic: 'swatch', k: 'الخامة',    v: GLINE.SPECS[1].v },
+    { ic: 'truck',  k: 'الشحن',     v: '1–4 أيام عمل لكل المحافظات' },
+    { ic: 'swap',   k: 'الاستبدال', v: '14 يوم من الاستلام' },
+  ];
+  document.getElementById('specGrid').innerHTML = specData.map(sp => `
+    <div class="spec">
+      <span class="spec-ic">${GLINE.ic[sp.ic]}</span>
+      <span class="spec-copy"><b>${sp.k}</b><span>${sp.v}</span></span>
+    </div>`).join('');
 
   render();
   GLINE.refreshReveals();
