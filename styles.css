@@ -1136,3 +1136,7 @@ body.has-ck { padding-bottom: 104px; }
   .site-footer .footer-social a { min-height: 40px; display: inline-flex; align-items: center; }
   .codo-credit a { padding-inline: 6px; }
 }
+@media (max-width: 640px) {
+  .link-arrow { display: inline-flex; align-items: center; min-height: 40px; padding-block: 6px; }
+  .acc-panel a, .acc-q a { padding-block: 7px; }
+}

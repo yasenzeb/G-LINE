@@ -70,7 +70,7 @@
                 <a href="product.html?color=${c.id}"><img src="${c.studio}" width="1200" height="1200" alt="شنطة G-LINE — ${c.ar}" /></a>
                 <div>
                   <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
-                  <div class="sub">${c.en} · 700 ج.م للقطعة</div>
+                  <div class="sub">${c.en}${item.qty > 1 ? ` · ${GLINE.PRICE} ج.م للقطعة` : ''}</div>
                   <div class="qty" style="margin-top:8px">
                     <button type="button" onclick="changeQty('${c.id}',-1)" aria-label="تقليل">−</button>
                     <output>${item.qty}</output>
