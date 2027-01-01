@@ -28,37 +28,15 @@
 
 <main id="main">
   <section class="hero">
-    <div class="wrap hero-top">
-      <h1>
-        <span class="word" style="--i:0">شنطة</span>
-        <span class="word" style="--i:1">واحدة.</span>
-        <br />
-        <span class="word" style="--i:2">ستة</span>
-        <span class="word accent" style="--i:3">أمزجة.</span>
-      </h1>
-      <p class="hero-lede">موديل واحد مخيّط بمزاج، بأزرار ذهبية وحزام كتف مريح. اختاري اللون اللي على مزاجك، وسيب الباقي علينا.</p>
-      <div class="hero-meta">
-        <span class="chip chip-brand"><strong>700 ج.م</strong> سعر موحّد</span>
-        <span class="chip">شحن لكل المحافظات <strong>1–4 أيام</strong></span>
-        <span class="chip">استبدال خلال <strong>14 يوم</strong></span>
-      </div>
-      <a class="cue" href="#collection"><span class="line" aria-hidden="true"></span> انزلي تحت وشوفي الست ألوان</a>
-    </div>
-    <div class="wrap" style="position:relative">
-      <div class="hero-band" data-parallax="26">
-        <img src="./gl-hero.webp" width="1121" height="642" alt="مجموعة G-LINE — ست ألوان من شنطة واحدة" fetchpriority="high" />
-        <span class="hero-brand"><img src="./gl-logo.webp" width="30" height="30" alt="" /> G-LINE <b>700 ج.م</b></span>
-        <span class="hero-band-tag">المجموعة كاملة · 6 ألوان</span>
-      </div>
+    <h1 class="sr-only">G-LINE — شنطة واحدة، ستة أمزجة. سعر موحّد 700 ج.م</h1>
+    <div class="hero-band">
+      <img src="./gl-hero.webp" width="1121" height="642" alt="مجموعة G-LINE — ست ألوان من شنطة واحدة" fetchpriority="high" />
     </div>
   </section>
 
   <div class="ticker-wrap" aria-hidden="true">
   <div class="ticker">
-    <div class="marquee-track">
-      <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
-      <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
-      <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
+    <div class="marquee-track" data-mq="home">
       <span>700 ج.م مش ألف<i>·</i></span><span>شنط حريمي<i>·</i></span><span>أزرار ذهبية<i>·</i></span><span>شحن لكل المحافظات<i>·</i></span>
     </div>
   </div>
@@ -125,7 +103,7 @@
   </section>
 
   <section class="rail" aria-label="الألوان الستة">
-    <div class="rail-track" id="rail"></div>
+    <div class="rail-track" id="rail" data-mq="rail"></div>
   </section>
 
   <section class="section" id="reviews">
@@ -256,8 +234,8 @@
 
   /* bag rail */
   const railItem = c => `<a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`;
-  const railHalf = GLINE.COLORS.map(railItem).join('') + GLINE.COLORS.map(railItem).join('');
-  document.getElementById('rail').innerHTML = railHalf + railHalf;
+  document.getElementById('rail').innerHTML = GLINE.COLORS.map(railItem).join('');
+  GLINE.initTickers();
 
   /* review form (front-end only) */
   document.getElementById('rvColor').innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
