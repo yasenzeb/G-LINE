@@ -37,11 +37,7 @@
         <img id="mainImg" src="./gl-studio-merlot.webp" width="1200" height="1200" alt="شنطة G-LINE" fetchpriority="high" />
         <img class="alt" id="altImg" src="./gl-side-merlot.webp" width="1200" height="1200" alt="" aria-hidden="true" />
       </div>
-      <div class="thumbs" id="thumbRow">
-        <button type="button" class="thumb" aria-pressed="true" aria-label="ستوديو"><img src="./gl-studio-merlot.webp" alt="ستوديو" /></button>
-        <button type="button" class="thumb" aria-pressed="false" aria-label="الشنطة"><img src="./gl-bag-merlot.webp" alt="الشنطة" /></button>
-        <button type="button" class="thumb" aria-pressed="false" aria-label="تفاصيل"><img src="./gl-studio-merlot.webp" alt="تفاصيل" /></button>
-      </div>
+      <div class="thumbs" id="thumbRow"></div>
     </div>
 
     <div class="product-info">
@@ -117,11 +113,12 @@
   let currentTab = 'studio';
   let qty = 1;
 
-  const TABS = [
-    { key: 'studio', label: 'ستوديو', mode: 'cover' },
-    { key: 'img', label: 'الشنطة', mode: 'contain' },
-    { key: 'zoom', label: 'تفاصيل', mode: 'zoom' },
-  ];
+  const defaultViews = c => ([
+    { key: 'studio', label: 'ستوديو', src: c.studio, mode: 'cover' },
+    { key: 'img', label: 'الشنطة', src: c.img, mode: 'contain' },
+    { key: 'side', label: 'من الجنب', src: c.alt, mode: 'cover' },
+  ]);
+  const viewsOf = c => c.views || defaultViews(c);
 
   function setQty(d) {
     qty = Math.max(1, Math.min(9, qty + d));
@@ -139,18 +136,24 @@
 
     const box = document.getElementById('mainBox');
     const img = document.getElementById('mainImg');
-    box.classList.remove('contain', 'zoom');
-    const tab = TABS.find(t => t.key === currentTab);
+    const views = viewsOf(c);
+    const tab = views.find(t => t.key === currentTab) || views[0];
+    currentTab = tab.key;
+    box.classList.remove('contain', 'zoom', 'is-angle');
     if (tab.mode === 'contain') box.classList.add('contain');
-    if (tab.mode === 'zoom') box.classList.add('zoom');
-    img.src = currentTab === 'img' ? c.img : c.studio;
+    img.src = tab.src;
+    img.alt = `شنطة G-LINE — ${c.ar} · ${tab.label}`;
     const altImg = document.getElementById('altImg');
-    if (altImg) altImg.src = c.alt;
-    img.alt = `شنطة G-LINE — ${c.ar}`;
+    if (altImg) {
+      altImg.src = c.alt;
+      box.classList.toggle('is-angle', tab.key === 'angle' || tab.key === 'side');
+    }
 
-    document.getElementById('thumbRow').innerHTML = TABS.map(t => `
+    const row = document.getElementById('thumbRow');
+    row.classList.toggle('four', views.length === 4);
+    row.innerHTML = views.map(t => `
       <button type="button" class="thumb" aria-pressed="${currentTab === t.key}" onclick="pickTab('${t.key}')" aria-label="${t.label}">
-        <img src="${t.key === 'img' ? c.img : c.studio}" alt="${t.label}" loading="lazy" />
+        <img src="${t.src}" alt="${t.label}" loading="lazy" />
       </button>`).join('');
 
     const wrap = document.getElementById('swatchWrap');
