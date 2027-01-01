@@ -1108,3 +1108,31 @@ body.has-ck { padding-bottom: 104px; }
   .chips::-webkit-scrollbar { display: none; }
   .chips .swatch { flex: 0 0 auto; scroll-snap-align: start; }
 }
+
+/* ============================================================
+   v11 — mobile pass: tables, tap targets, footer links
+   ============================================================ */
+@media (max-width: 640px) {
+  /* shipping table was 420px wide on a 360 screen → horizontal scroll */
+  table { min-width: 0; width: 100%; font-size: 12.5px; }
+  th, td { padding: 8px 6px; }
+  .prose table { display: block; overflow-x: auto; }
+
+  /* tap targets: never below 32px tall on a phone */
+  .remove-btn { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 6px; margin-top: 2px; }
+  .crumbs a, .crumbs span, .pcard h3 a { display: inline-block; padding-block: 8px; min-height: 34px; }
+  .site-footer a, .site-footer button { padding-block: 8px; min-height: 34px; }
+  .footer-col a { display: block; }
+  .footer-col a, .footer-col span { padding-block: 9px; }
+  .footer-brand .footer-social a { min-width: 44px; min-height: 44px; padding-block: 0; }
+  .faq-q, .acc-q, .acc-head { min-height: 44px; }
+}
+@media (max-width: 640px) {
+  /* inline links inside prose and cards: grow the hit area without moving the line box */
+  .prose a, .cart-row a, .footer-brand p a, .site-footer .footer-social a + span { padding-block: 7px; }
+  .cart-row a { display: inline-block; }
+}
+@media (max-width: 640px) {
+  .site-footer .footer-social a { min-height: 40px; display: inline-flex; align-items: center; }
+  .codo-credit a { padding-inline: 6px; }
+}
