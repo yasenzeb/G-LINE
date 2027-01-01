@@ -124,7 +124,9 @@
     </div>
   </section>
 
-  <div class="rail" aria-hidden="true"><div class="rail-track" id="rail"></div></div>
+  <section class="rail" aria-label="الألوان الستة">
+    <div class="wrap"><div class="rail-track" id="rail"></div></div>
+  </section>
 
   <section class="section" id="reviews">
     <div class="wrap">
@@ -251,9 +253,8 @@
   renderPick('olive');
 
   /* bag rail */
-  const railSet = GLINE.COLORS.concat(GLINE.COLORS);
-  document.getElementById('rail').innerHTML = railSet.map(c => `
-    <figure><img src="${c.img}" width="120" height="120" alt="" loading="lazy" /><figcaption>${c.ar}</figcaption></figure>`).join('');
+  document.getElementById('rail').innerHTML = GLINE.COLORS.map(c => `
+    <a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`).join('');
 
   /* review form (front-end only) */
   document.getElementById('rvColor').innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
