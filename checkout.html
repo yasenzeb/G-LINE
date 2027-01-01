@@ -82,11 +82,14 @@
             </div>
             <div class="field" style="margin-top:var(--s4)">
               <label for="receiptFile">صورة إيصال التحويل</label>
-              <div class="upload">
-                <input id="receiptFile" type="file" accept="image/*" required />
+              <div class="upload" id="uploadZone">
+                <input id="receiptFile" type="file" accept="image/*" required aria-describedby="uploadHint" />
+                <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+                <span class="upload-title">ارفعي صورة الإيصال</span>
+                <span class="upload-sub">دوسي هنا أو اسحبي الصورة — JPG أو PNG</span>
                 <img id="receiptPrev" class="upload-preview" style="display:none" alt="معاينة الإيصال" />
               </div>
-              <p class="hint">صورة واضحة للتحويل بتسرّع تأكيد الطلب.</p>
+              <p class="hint" id="uploadHint">لسه مفيش صورة مرفوعة — صورة واضحة بتسرّع تأكيد الطلب.</p>
             </div>
           </div>
         </div>
@@ -150,31 +153,27 @@
       r.readAsDataURL(f);
     };
 
+    const upZone = document.getElementById('uploadZone');
+    const upHint = document.getElementById('uploadHint');
+    if (upZone) document.getElementById('receiptFile').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      upZone.classList.add('has-file');
+      if (upHint) upHint.textContent = `اترفعت: ${f.name} — تقدر تغيّرها في أي وقت.`;
+    });
+
     document.getElementById('coForm').onsubmit = e => {
       e.preventDefault();
-      const nameEl = document.getElementById('coName');
-      const phoneEl = document.getElementById('coPhone');
-      const addrEl = document.getElementById('coAddr');
-      const fileEl = document.getElementById('receiptFile');
-      const name = nameEl.value.trim();
-      const phone = phoneEl.value.trim().replace(/\s+/g, '');
-      const addr = addrEl.value.trim();
-
-      if (name.length < 2) { GLINE.toast('من فضلك اكتبي الاسم بالكامل'); nameEl.focus(); return; }
-      if (!/^01[0125]\d{8}$/.test(phone)) { GLINE.toast('من فضلك اكتبي رقم موبايل مصري صحيح (11 رقم)'); phoneEl.focus(); return; }
-      if (addr.length < 5) { GLINE.toast('من فضلك اكتبي العنوان بالتفصيل'); addrEl.focus(); return; }
-      if (!fileEl.files || !fileEl.files.length) { GLINE.toast('من فضلك ارفعي صورة إيصال التحويل'); fileEl.focus(); return; }
-
       const g = GLINE.GOVERNORATES.find(x => x.id === govSel.value) || GLINE.GOVERNORATES[0];
       const sub = GLINE.getCartSubtotal();
       const id = 'GL-' + Math.floor(1000 + Math.random() * 9000);
       const order = {
         id,
         date: new Date().toLocaleDateString('ar-EG'),
-        name,
-        phone,
+        name: document.getElementById('coName').value.trim(),
+        phone: document.getElementById('coPhone').value.trim(),
         governorate: g.name,
-        address: addr,
+        address: document.getElementById('coAddr').value.trim(),
         notes: document.getElementById('coNotes').value.trim(),
         method: GLINE.PAY_INFO[selectedPay].label,
         items: cart.map(i => ({ id: i.id, name: GLINE.getColor(i.id).ar, qty: i.qty, price: GLINE.PRICE })),
