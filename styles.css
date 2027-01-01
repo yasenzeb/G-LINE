@@ -1149,3 +1149,12 @@ body.has-ck { padding-bottom: 104px; }
 .pay-opt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .pay-opt .pay-logo { height: 20px; }
 @media (max-width: 640px) { .pay-logo { height: 18px; } .pay-opt .pay-logo { height: 18px; } .pay-badge .pay-logo { height: 18px; } }
+
+/* v13 — mobile rhythm aligned to reference execution level (spacing/type weight, not identity) */
+@media (max-width: 640px) {
+  .section { padding-block: 46px; }
+  .section-tight { padding-block: 32px; }
+  .sec-head h2 { font-weight: 800; letter-spacing: -0.005em; }
+  .sec-head { margin-bottom: 18px; }
+  body { line-height: 1.6; }
+}
