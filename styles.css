@@ -1140,3 +1140,12 @@ body.has-ck { padding-bottom: 104px; }
   .link-arrow { display: inline-flex; align-items: center; min-height: 40px; padding-block: 6px; }
   .acc-panel a, .acc-q a { padding-block: 7px; }
 }
+
+/* ============================================================
+   v12 — real payment logos (official InstaPay + Vodafone marks)
+   ============================================================ */
+.pay-logo { height: 18px; width: auto; display: block; object-fit: contain; }
+.pay-badge .pay-logo { height: 19px; }
+.pay-opt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pay-opt .pay-logo { height: 20px; }
+@media (max-width: 640px) { .pay-logo { height: 18px; } .pay-opt .pay-logo { height: 18px; } .pay-badge .pay-logo { height: 18px; } }
