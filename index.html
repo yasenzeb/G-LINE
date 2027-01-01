@@ -36,13 +36,13 @@
         <span class="word" style="--i:2">ستة</span>
         <span class="word accent" style="--i:3">أمزجة.</span>
       </h1>
-      <p class="hero-lede">موديل واحد متفصل بعناية، بأزرار ذهبية وحزام كتف مريح. اختاري اللون اللي يشبهك، وخلّي الباقي علينا.</p>
+      <p class="hero-lede">موديل واحد مخيّط بمزاج، بأزرار ذهبية وحزام كتف مريح. اختاري اللون اللي على مزاجك، وسيب الباقي علينا.</p>
       <div class="hero-meta">
         <span class="chip chip-brand"><strong>700 ج.م</strong> سعر موحّد</span>
         <span class="chip">شحن لكل المحافظات <strong>1–4 أيام</strong></span>
         <span class="chip">استبدال خلال <strong>14 يوم</strong></span>
       </div>
-      <a class="cue" href="#collection"><span class="line" aria-hidden="true"></span> اسكرولي تشوفي الست ألوان</a>
+      <a class="cue" href="#collection"><span class="line" aria-hidden="true"></span> انزلي تحت وشوفي الست ألوان</a>
     </div>
     <div class="wrap" style="position:relative">
       <div class="hero-band" data-parallax="26">
@@ -67,10 +67,10 @@
   <section class="section-tight">
     <div class="wrap">
       <div class="stats" data-reveal>
-        <div class="stat"><b data-count="6">0</b><span>ألوان مختارة</span></div>
+        <div class="stat"><b data-count="6">0</b><span>ألوان متاحة</span></div>
         <div class="stat"><b data-count="700">0</b><span>جنيه سعر موحّد</span></div>
         <div class="stat"><b data-count="14">0</b><span>يوم استبدال</span></div>
-        <div class="stat"><b data-count="4">0</b><span>أيام للشحن</span></div>
+        <div class="stat"><b data-count="4">0</b><span>أيام شحن</span></div>
       </div>
     </div>
   </section>
@@ -125,7 +125,7 @@
   </section>
 
   <section class="rail" aria-label="الألوان الستة">
-    <div class="wrap"><div class="rail-track" id="rail"></div></div>
+    <div class="rail-track" id="rail"></div>
   </section>
 
   <section class="section" id="reviews">
@@ -253,8 +253,9 @@
   renderPick('olive');
 
   /* bag rail */
-  document.getElementById('rail').innerHTML = GLINE.COLORS.map(c => `
-    <a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`).join('');
+  const railItem = c => `<a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`;
+  const railHalf = GLINE.COLORS.map(railItem).join('') + GLINE.COLORS.map(railItem).join('');
+  document.getElementById('rail').innerHTML = railHalf + railHalf;
 
   /* review form (front-end only) */
   document.getElementById('rvColor').innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
