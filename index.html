@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="js-motion">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="G-LINE — براند شنط حريمي مصري. تصميم Timeless بـ 6 ألوان مختارة وسعر موحّد 700 ج.م، شحن لكل محافظات مصر ودفع عبر إنستاباي وفودافون كاش." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="G-LINE | بصمتك الخاصة" />
+  <meta property="og:description" content="Timeless pieces crafted for your journey — 6 ألوان بسعر موحّد 700 ج.م." />
+  <meta property="og:image" content="./gline-hero-rouge-style.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "G-LINE",
+    "description": "Timeless women's shoulder bags in Egypt — 6 curated colors, 700 EGP.",
+    "priceRange": "700 EGP",
+    "address": { "@type": "PostalAddress", "addressCountry": "EG" }
+  }
+  </script>
+  <title>G-LINE | بصمتك الخاصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Indicator -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Opening Curtain (hidden when JS disabled or reduced motion) -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <img src="./assets/gline-logo.jpg" alt="G-LINE" />
+    <div class="preloader-track"><div class="preloader-bar" id="preloaderBar"></div></div>
+  </div>
+
+  <!-- Announcement Marquee -->
+  <div class="announcement-bar" aria-label="تنبيهات المتجر">
+    <div class="marquee-track">
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> شحن لكل محافظات مصر خلال 1–4 أيام</span>
+      <span class="marquee-sep">|</span>
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg> الدفع إنستاباي أو فودافون كاش</span>
+      <span class="marquee-sep">|</span>
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg> 6 ألوان مختارة — سعر موحّد 700 ج.م</span>
+      <span class="marquee-sep">|</span>
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> شحن لكل محافظات مصر خلال 1–4 أيام</span>
+      <span class="marquee-sep">|</span>
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg> الدفع إنستاباي أو فودافون كاش</span>
+      <span class="marquee-sep">|</span>
+      <span class="marquee-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg> 6 ألوان مختارة — سعر موحّد 700 ج.م</span>
+      <span class="marquee-sep">|</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#colors">الألوان</a>
+        <a href="#collection">شنطة G-LINE</a>
+        <a href="#reviews">آراء العميلات</a>
+        <a href="#faq">الأسئلة الشائعة</a>
+      </nav>
+
+      <a href="#" class="brand-logo" aria-label="G-LINE الرئيسية">
+        <img src="./assets/gline-logo.jpg" alt="G-LINE — Crafted For Your Journey" />
+      </a>
+
+      <div class="header-actions">
+        <button class="icon-btn" type="button" id="themeToggle" aria-label="تبديل الوضع الليلي والنهاري"></button>
+        <button class="icon-btn" type="button" id="openOrdersBtn" aria-label="طلباتي">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="المفضلة" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19.5 12.6 12 20l-7.5-7.4a5 5 0 0 1 7.1-7.1l.4.4.4-.4a5 5 0 1 1 7.1 7.1Z"/></svg>
+          <span class="badge-count" id="wishCount">0</span>
+        </button>
+        <button class="icon-btn" type="button" id="openCartBtn" aria-label="السلة">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="badge-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner with Scroll Parallax -->
+    <section class="hero-section">
+      <a href="#colors" class="hero-frame" style="display:block;">
+        <img src="./gline-hero-rouge-style.png" alt="G-LINE — اختياراتك تبدأ من هنا" />
+      </a>
+
+      <div class="usp-grid">
+        <div class="usp-card">
+          <div class="usp-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg></div>
+          <div><h3>تصميم Timeless</h3><p>قطعة أساسية تليق بكل يوم</p></div>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="14.5" cy="14" r="1"/></svg></div>
+          <div><h3>6 ألوان مختارة</h3><p>بدرجات البانتون الأصلية</p></div>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+          <div><h3>تحت سقف الـ 1000 ج</h3><p>سعر موحّد 700 ج.م فقط</p></div>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <div><h3>استبدال خلال 14 يوم</h3><p>بسهولة ودون تعقيدات</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Color Picker + Featured Product Showcase -->
+    <section class="section" id="colors">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="accent-bar"></span>
+          <span class="mask-line"><h2 data-heading-reveal>اختاري لونك اليوم</h2></span>
+        </div>
+        <a href="#collection" class="section-link">
+          <span>عرض الـ 6 ألوان</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+        </a>
+      </div>
+
+      <div class="mood-strip" id="moodStrip"></div>
+
+      <div class="featured-box" id="featuredSection">
+        <div class="featured-media" id="featuredMedia">
+          <img id="featuredImg" src="./assets/cutouts/bag-merlot.png" alt="شنطة G-LINE" />
+          <div class="media-tabs">
+            <button type="button" class="media-tab active" data-tab="cutout">الشنطة</button>
+            <button type="button" class="media-tab" data-tab="flatlay">فلات لاي</button>
+            <button type="button" class="media-tab" data-tab="collage">مود بورد</button>
+          </div>
+        </div>
+
+        <div class="featured-info">
+          <div class="featured-tag">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6Z"/></svg>
+            <span>Timeless pieces crafted for your journey</span>
+          </div>
+          <h3 id="featuredTitle">شنطة G-LINE — نبيتي / بوردو</h3>
+          <div class="featured-color-meta" id="featuredColorMeta"></div>
+
+          <div class="price-row">
+            <span class="price-main">700 ج.م</span>
+            <span class="stock-pill">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+              <span id="featuredStock">متوفر — 9 قطع</span>
+            </span>
+          </div>
+
+          <p class="featured-desc" id="featuredDesc"></p>
+
+          <div class="specs-grid">
+            <div class="spec-chip"><span>المقاس</span><strong>27 × 11 × 7 سم</strong></div>
+            <div class="spec-chip"><span>الخامة</span><strong>جلد صناعي مستورد مات</strong></div>
+            <div class="spec-chip"><span>الجيوب</span><strong>جيب رئيسي + داخلي بسحاب</strong></div>
+            <div class="spec-chip"><span>الوزن والحزام</span><strong>340 جم &bull; حزام 29 سم</strong></div>
+          </div>
+
+          <div class="featured-actions">
+            <button type="button" class="btn-primary" id="featuredAddBtn">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+              <span>أضيفي للسلة — 700 ج.م</span>
+            </button>
+            <button type="button" class="btn-wish" id="featuredWishBtn" aria-label="إضافة للمفضلة"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 6 Colors Grid -->
+    <section class="section" id="collection">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="accent-bar"></span>
+          <span class="mask-line"><h2 data-heading-reveal>شنطة G-LINE — الـ 6 ألوان</h2></span>
+        </div>
+        <span style="font-size:12.5px;color:var(--text-muted);font-weight:700;">مرّري على الصورة لمشاهدة الفلات لاي</span>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- Editorial Parallax Split Story -->
+    <section class="section">
+      <div class="story-panel">
+        <div>
+          <span class="promo-badge">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            <span>لأنكِ تستاهلي</span>
+          </span>
+          <h2>شنطة حلوة متبقاش أكتر من 1000 ج.م؟<br />عندنا بـ 700 ج.م بس</h2>
+          <p>موديل واحد متفصل بعناية بأزرار ذهبية وحزام كتف مريح — تشيل موبايلك ومحفظتك وميكبك الأساسي بدون وزن زيادة. اختاري من 6 ألوان تعبّر عن ستايلك كل يوم واطلبيها في أقل من دقيقة.</p>
+          <a href="#collection" class="btn-primary" style="display:inline-flex;padding:13px 32px;">
+            <span>اختاري لونك دلوقتي</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          </a>
+        </div>
+        <div class="story-media">
+          <img src="./assets/real-bags/stack-all-6.jpg" alt="كل ألوان شنطة G-LINE الـ 6" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="section" id="reviews">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="accent-bar"></span>
+          <span class="mask-line"><h2 data-heading-reveal>آراء عميلات G-LINE</h2></span>
+        </div>
+        <span style="font-size:12.5px;color:var(--text-muted);font-weight:700;">تقييم 4.9 / 5 من +180 عميلة</span>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+    </section>
+
+    <!-- How to Order -->
+    <section class="section" id="how">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="accent-bar"></span>
+          <span class="mask-line"><h2 data-heading-reveal>طريقة الأوردر في 3 خطوات</h2></span>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-top"><div class="step-num">1</div><svg class="icon icon-lg step-icon" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+          <h3>اختاري لونك</h3>
+          <p>حدّدي لونك المفضل من الـ 6 درجات وضيفي الشنطة للسلة مباشرة بدون رسايل DM.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-top"><div class="step-num">2</div><svg class="icon icon-lg step-icon" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2"/></svg></div>
+          <h3>اكتبي بياناتك</h3>
+          <p>اختاري المحافظة وهيظهرلك إجمالي السعر مع مصاريف الشحن ومدة التوصيل قبل التأكيد.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-top"><div class="step-num">3</div><svg class="icon icon-lg step-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></div>
+          <h3>حوّلي وارفعي الإيصال</h3>
+          <p>الدفع عن طريق إنستاباي أو فودافون كاش وارفعي صورة الإيصال جوه الموقع مباشرة.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="accent-bar"></span>
+          <span class="mask-line"><h2 data-heading-reveal>الأسئلة الشائعة</h2></span>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary><span>مصاريف الشحن ومدة التوصيل كام؟</span><svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="faq-body">القاهرة والجيزة: <strong>60 ج.م</strong> (1–2 يوم عمل). الإسكندرية والدلتا: <strong>75 ج.م</strong> (2–3 أيام عمل). الصعيد والمحافظات: <strong>95 ج.م</strong> (3–4 أيام عمل).</div>
+        </details>
+        <details class="faq-item">
+          <summary><span>الشنطة مقاسها إيه وبتشيل حاجات قد إيه؟</span><svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="faq-body">مقاسها <strong>27 × 11 × 7 سم</strong> ووزنها 340 جم. بتشيل الموبايل (حتى Max)، المحفظة، المفاتيح، النظارة، وأدوات الميكب اليومية بسهولة.</div>
+        </details>
+        <details class="faq-item">
+          <summary><span>ينفع الاستبدال لو حبيت أغيّر اللون؟</span><svg class="icon icon-sm faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="faq-body">أيوه، متاح الاستبدال خلال <strong>14 يوم</strong> من الاستلام بشرط تكون الشنطة بحالتها الأصلية وغير مستخدمة.</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-logo"><img src="./assets/gline-logo.jpg" alt="G-LINE" /></div>
+      <div class="footer-cols">
+        <div>
+          <h4>تسوّقي</h4>
+          <ul>
+            <li><a href="#colors">اختاري لونك</a></li>
+            <li><a href="#collection">شنطة G-LINE (6 ألوان)</a></li>
+            <li><a href="#reviews">آراء العميلات</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>المساعدة</h4>
+          <ul>
+            <li><a href="#faq">الشحن والتوصيل</a></li>
+            <li><a href="#faq">الاستبدال خلال 14 يوم</a></li>
+            <li><a href="#how">طريقة الأوردر</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>عن G-LINE</h4>
+          <ul>
+            <li>«بصمتك الخاصة.. لأنكِ تستاهلي تكوني مميزة في كل تفصيلة.»</li>
+            <li style="direction:ltr;text-align:right;font-size:11.5px;opacity:.9;">Timeless pieces crafted for your journey.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-social">
+        <div style="font-size:13px;font-weight:700;">تابعينا على</div>
+        <div class="social-row">
+          <a class="social-pill" href="https://www.tiktok.com/@g_line1110" target="_blank" rel="noopener">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+            <span>TikTok @g_line1110</span>
+          </a>
+          <a class="social-pill" href="https://www.instagram.com/gs2315312/" target="_blank" rel="noopener">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg>
+            <span>Instagram</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2027 G-LINE — جميع الحقوق محفوظة</div>
+        <div class="payment-badges">
+          <span class="pay-badge">InstaPay</span>
+          <span class="pay-badge">Vodafone Cash</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Overlay + Cart Drawer -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق">
+    <div class="drawer-head">
+      <h3><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>سلة التسوق</span></h3>
+      <button type="button" class="close-icon-btn" id="closeCartBtn" aria-label="إغلاق"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+      <div class="total-line"><span>المجموع الفرعي</span><span id="cartSubtotal" style="color:var(--accent-text);">0 ج.م</span></div>
+      <button type="button" class="btn-primary" id="goCheckoutBtn" style="width:100%;">
+        <span>إتمام الأوردر</span>
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-label="إتمام الطلب">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h3 style="font-size:19px;font-weight:700;">إتمام الأوردر</h3>
+      <button type="button" class="close-icon-btn" id="closeModalBtn" aria-label="إغلاق"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="checkoutFormWrap">
+      <form id="checkoutForm">
+        <div class="form-group"><label for="custName">الاسم بالكامل</label><input id="custName" type="text" required placeholder="مثال: سلمى أحمد" /></div>
+        <div class="form-group"><label for="custPhone">رقم الموبايل</label><input id="custPhone" type="tel" required placeholder="01001234567" /></div>
+        <div class="form-group">
+          <label for="govSelect">المحافظة</label>
+          <select id="govSelect">
+            <option value="60">القاهرة والجيزة — 60 ج.م (1–2 يوم عمل)</option>
+            <option value="75">الإسكندرية والدلتا — 75 ج.م (2–3 أيام عمل)</option>
+            <option value="95">الصعيد ومحافظات أخرى — 95 ج.م (3–4 أيام عمل)</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="custAddr">العنوان بالتفصيل</label><input id="custAddr" type="text" required placeholder="المنطقة، الشارع، رقم العمارة والشقة" /></div>
+        <div class="form-group">
+          <label>طريقة الدفع</label>
+          <div class="pay-methods">
+            <button type="button" class="pay-option active" data-pay="instapay"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg><span>إنستاباي</span></button>
+            <button type="button" class="pay-option" data-pay="vfcash"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg><span>فودافون كاش</span></button>
+          </div>
+          <p id="payHint" style="font-size:11.5px;color:var(--text-muted);margin-top:8px;"></p>
+          <div class="copy-dest">
+            <strong id="payDestVal">gline.eg@instapay</strong>
+            <button type="button" class="copy-btn" id="copyPayBtn">نسخ</button>
+          </div>
+        </div>
+        <div class="summary-box">
+          <div><span>قيمة الشنط</span><strong id="coSubtotal">0 ج.م</strong></div>
+          <div><span>مصاريف الشحن</span><strong id="coShipping">60 ج.م</strong></div>
+          <div style="border-top:1px solid rgba(184,45,88,.22);padding-top:6px;margin-top:6px;font-size:15px;"><span>الإجمالي النهائي</span><strong id="coTotal" style="color:var(--accent-text);">60 ج.م</strong></div>
+        </div>
+        <div class="form-group">
+          <label for="receiptInput">ارفعي صورة إيصال التحويل</label>
+          <div class="upload-box">
+            <input id="receiptInput" type="file" accept="image/*" required />
+            <img id="receiptPreview" class="upload-preview" style="display:none;" alt="معاينة الإيصال" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><span>تأكيد الأوردر الآن</span></button>
+      </form>
+    </div>
+    <div id="orderSuccess" style="display:none;text-align:center;padding:24px 8px;">
+      <div class="success-icon"><svg class="icon icon-lg" style="width:32px;height:32px;" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></div>
+      <h4 style="font-size:20px;font-weight:700;color:var(--accent-text);margin-bottom:8px;">تم استلام طلبك بنجاح</h4>
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px;">رقم الأوردر بتاعك: <strong id="confirmOrderId" style="color:var(--text);">GL-1234</strong></p>
+      <button type="button" class="btn-primary" onclick="closeAll()" style="padding:12px 36px;">رجوع للمتجر</button>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-label="طلباتي">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h3 style="font-size:19px;font-weight:700;">طلباتي السابقة</h3>
+      <button type="button" class="close-icon-btn" onclick="closeAll()" aria-label="إغلاق"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <div class="mobile-spacer"></div>
+  <nav class="mobile-bottom-bar" aria-label="تنقل الموبايل">
+    <a href="#" class="mob-tab active"><svg class="icon" viewBox="0 0 24 24"><path d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a>
+    <a href="#colors" class="mob-tab"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="14" r="1"/></svg><span>الألوان</span></a>
+    <button type="button" class="mob-tab" onclick="openOrdersModal()"><svg class="icon" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span>طلباتي</span></button>
+    <button type="button" class="mob-tab" onclick="openCart()"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="mob-badge" id="mobCartCount">0</span><span>السلة</span></button>
+  </nav>
+
+  <div class="toast" id="toast"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><span id="toastText"></span></div>
+
+  <!-- GSAP + ScrollTrigger + Lenis -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

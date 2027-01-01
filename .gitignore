@@ -1,0 +1,9 @@
+# Local agent skills & scratch render helpers
+.claude/
+render-hero.html
+render-hero-rouge.html
+hero-banner-preview.html
+gline-hero-final.png
+assets/cutouts/preview-sheet*.jpg
+.DS_Store
+Thumbs.db
