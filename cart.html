@@ -1,106 +1,103 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حقيبة التسوق | G-LINE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حقيبة التسوق | G-LINE</title>
+<meta name="description" content="راجعي اختياراتك من شنط G-LINE قبل إتمام الطلب." />
+<meta name="theme-color" content="#C42D5C" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div id="shellHeader"></div>
+<div id="shellHeader"></div>
 
-  <main class="container">
-    <nav class="breadcrumb">
-      <a href="index.html">الرئيسية</a>
-      <span>/</span>
-      <strong>حقيبة التسوق</strong>
-    </nav>
-
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span>/</span><strong>الحقيبة</strong></nav>
     <div class="page-head">
       <h1>حقيبة التسوق</h1>
-      <p>راجعي اختياراتك قبل الانتقال لصفحة تأكيد الأوردر والشحن.</p>
+      <p>راجعي اختياراتك قبل ما تكمّلي بيانات الشحن.</p>
     </div>
-
     <div id="cartView"></div>
-  </main>
+  </div>
+</main>
 
-  <div id="shellFooter"></div>
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('cart');
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="./store.js"></script>
-  <script>
-    GLINE.initShell('cart');
-
-    function changeQty(id, delta) {
-      let cart = GLINE.getCart();
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      GLINE.saveCart(cart);
-      renderCartPage();
-    }
-
-    function renderCartPage() {
-      const wrap = document.getElementById('cartView');
-      const cart = GLINE.getCart();
-
-      if (cart.length === 0) {
-        wrap.innerHTML = `
-          <div class="panel-card" style="text-align:center;padding:56px 24px;margin-bottom:48px;">
-            <h2 style="font-size:22px;margin-bottom:8px;">حقيبة التسوق فارغة</h2>
-            <p style="color:var(--text-muted);margin-bottom:22px;">لسه مختارتيش لونك المفضل من شنطة G-LINE.</p>
-            <a href="index.html#collection" class="btn-primary">تصفحي الـ 6 ألوان</a>
-          </div>`;
-        return;
-      }
-
-      const sub = GLINE.getCartSubtotal();
-      const count = GLINE.getCartCount();
-
-      wrap.innerHTML = `
-        <div class="two-col-layout">
-          <div class="panel-card">
-            ${cart.map(item => {
-              const c = GLINE.getColor(item.id);
-              return `
-                <div class="cart-row">
-                  <a href="product.html?color=${c.id}"><img src="${c.cutout}" alt="${c.ar}" /></a>
-                  <div>
-                    <a href="product.html?color=${c.id}" style="font-size:16px;font-weight:700;">شنطة G-LINE — ${c.ar}</a>
-                    <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${c.en} &bull; ${GLINE.PRICE} ج.م للقطعة</div>
-                    <div class="qty-box">
-                      <button type="button" class="qty-btn" onclick="changeQty('${c.id}', -1)">−</button>
-                      <strong style="min-width:20px;text-align:center;">${item.qty}</strong>
-                      <button type="button" class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
-                    </div>
-                  </div>
-                  <div style="text-align:left;">
-                    <div style="font-size:16px;font-weight:800;color:var(--accent-text);">${item.qty * GLINE.PRICE} ج.م</div>
-                    <button type="button" onclick="changeQty('${c.id}', -999)" style="border:none;background:none;color:var(--text-muted);font-size:12px;margin-top:8px;text-decoration:underline;">حذف</button>
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>
-
-          <aside class="panel-card">
-            <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;">ملخص الحقيبة</h2>
-            <div class="summary-line"><span>عدد القطع</span><strong>${count}</strong></div>
-            <div class="summary-line"><span>المجموع الفرعي</span><strong>${sub} ج.م</strong></div>
-            <div class="summary-line"><span>الشحن</span><span>يُحسب حسب المحافظة</span></div>
-            <div class="summary-total"><span>الإجمالي المبدئي</span><span style="color:var(--accent-text);">${sub} ج.م</span></div>
-            <a href="checkout.html" class="btn-primary" style="width:100%;margin-bottom:10px;">إتمام الأوردر الآن</a>
-            <a href="index.html#collection" class="btn-outline" style="width:100%;">إضافة لون آخر</a>
-          </aside>
-        </div>`;
-    }
-
+  function changeQty(id, delta) {
+    let cart = GLINE.getCart();
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+    GLINE.saveCart(cart);
     renderCartPage();
-  </script>
+  }
+
+  function renderCartPage() {
+    const wrap = document.getElementById('cartView');
+    const cart = GLINE.getCart();
+
+    if (!cart.length) {
+      wrap.innerHTML = `
+        <div class="panel empty">
+          <h2>الحقيبة فاضية</h2>
+          <p>لسه ماختارتيش لونك من شنطة G-LINE.</p>
+          <a href="index.html#collection" class="btn btn-primary">شوفي الست ألوان</a>
+        </div>`;
+      return;
+    }
+
+    const sub = GLINE.getCartSubtotal();
+    const count = GLINE.getCartCount();
+
+    wrap.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          ${cart.map(item => {
+            const c = GLINE.getColor(item.id);
+            return `
+              <div class="cart-row">
+                <a href="product.html?color=${c.id}"><img src="${c.studio}" width="1200" height="1200" alt="شنطة G-LINE — ${c.ar}" /></a>
+                <div>
+                  <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
+                  <div class="sub">${c.en} · 700 ج.م للقطعة</div>
+                  <div class="qty" style="margin-top:8px">
+                    <button type="button" onclick="changeQty('${c.id}',-1)" aria-label="تقليل">−</button>
+                    <output>${item.qty}</output>
+                    <button type="button" onclick="changeQty('${c.id}',1)" aria-label="زيادة">+</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="cart-line-total">${item.qty * GLINE.PRICE} ج.م</div>
+                  <button type="button" class="remove-btn" onclick="changeQty('${c.id}',-99)">حذف</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+
+        <aside class="panel sticky-side">
+          <h2 style="font-size:var(--t-lg);margin-bottom:var(--s4)">ملخص الحقيبة</h2>
+          <div class="sum-line"><span>عدد القطع</span><strong>${count}</strong></div>
+          <div class="sum-line"><span>المجموع الفرعي</span><strong>${sub} ج.م</strong></div>
+          <div class="sum-line"><span>الشحن</span><span>بيتحسب حسب المحافظة</span></div>
+          <div class="sum-total"><span>الإجمالي المبدئي</span><span style="color:var(--brand)">${sub} ج.م</span></div>
+          <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:var(--s4)">إتمام الطلب</a>
+          <a href="index.html#collection" class="btn btn-ghost btn-block" style="margin-top:var(--s2)">أضيفي لون تاني</a>
+        </aside>
+      </div>`;
+  }
+
+  renderCartPage();
+</script>
 </body>
 </html>

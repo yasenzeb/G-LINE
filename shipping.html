@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الشحن والتوصيل | G-LINE</title>
+<meta name="description" content="مصاريف الشحن لكل محافظة ومدة التوصيل وطرق الدفع في G-LINE." />
+<meta name="theme-color" content="#C42D5C" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="shellHeader"></div>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span>/</span><strong>الشحن والتوصيل</strong></nav>
+    <div class="page-head">
+      <h1>الشحن والتوصيل</h1>
+      <p>بنشحن لكل محافظات مصر. المصاريف والمدة بتختلف حسب المحافظة، وبتظهرلك بالظبط في صفحة الطلب قبل ما تأكدي.</p>
+    </div>
+  </div>
+
+  <div class="wrap prose">
+    <aside class="toc" aria-label="محتويات الصفحة">
+      <h2>المحتويات</h2>
+      <a href="#times">المدة</a>
+      <a href="#fees">المصاريف</a>
+      <a href="#pay">الدفع</a>
+      <a href="#track">تتبع الطلب</a>
+      <a href="#notes">ملاحظات</a>
+    </aside>
+
+    <div class="prose-body">
+      <section id="times">
+        <h2>مدة التوصيل</h2>
+        <p>بنشحن في نفس اليوم أو اليوم اللي بعده حسب وقت الطلب، وبعدها مدة الشحن بتتوقف على المحافظة:</p>
+        <ul>
+          <li>القاهرة والجيزة: 1–2 يوم عمل.</li>
+          <li>الإسكندرية والدلتا: 2–3 أيام عمل.</li>
+          <li>الصعيد والمحافظات البعيدة (البحر الأحمر، مطروح، سيناء، الوادي الجديد): 3–5 أيام عمل.</li>
+        </ul>
+        <div class="callout">أيام العمل من السبت للخميس، والجمعة والعطلات الرسمية مش بتتحسب.</div>
+      </section>
+
+      <section id="fees">
+        <h2>مصاريف الشحن لكل محافظة</h2>
+        <p>السعر موحّد 700 ج.م للشنطة، ومصاريف الشحن بتتضاف حسب المحافظة:</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">مصاريف الشحن ومدة التوصيل لكل محافظة</caption>
+            <thead><tr><th>المحافظة</th><th>الشحن</th><th>المدة</th></tr></thead>
+            <tbody id="govRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="pay">
+        <h2>طرق الدفع</h2>
+        <p>الدفع حاليًا بتحويل يدوي على إنستاباي أو فودافون كاش، وبعدها بترفعي صورة الإيصال في صفحة الطلب.</p>
+        <ul>
+          <li>إنستاباي: عنوان التحويل بيظهرلك في صفحة الطلب مع زرار نسخ.</li>
+          <li>فودافون كاش: رقم المحفظة بيظهرلك في صفحة الطلب مع زرار نسخ.</li>
+        </ul>
+        <div class="callout">الطلب بيتأكد بعد مراجعة الإيصال، وهنتواصل معاكي على الموبايل لو فيه أي استفسار.</div>
+      </section>
+
+      <section id="track">
+        <h2>تتبع الطلب</h2>
+        <p>بعد إرسال الطلب بيظهرلك رقم الطلب (زي GL-1234). تقدر ترجعي لصفحة <a href="my-orders.html" style="color:var(--brand);text-decoration:underline">طلباتي</a> في أي وقت وتشوفي حالة الطلب والفاتورة.</p>
+      </section>
+
+      <section id="notes">
+        <h2>ملاحظات مهمة</h2>
+        <ul>
+          <li>اتأكدي من رقم الموبايل والعنوان، لأن المندوب بيتواصل عليه.</li>
+          <li>لو العنوان في منطقة بعيدة عن مركز المحافظة، ممكن المدة تزيد يوم.</li>
+          <li>مفيش شحن خارج مصر حاليًا.</li>
+        </ul>
+        <p style="margin-top:var(--s4)">عندك سؤال تاني؟ شوفي <a href="faq.html" style="color:var(--brand);text-decoration:underline">الأسئلة الشائعة</a> أو <a href="contact.html" style="color:var(--brand);text-decoration:underline">كلّمينا</a>.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('shipping');
+  document.getElementById('govRows').innerHTML = GLINE.GOVERNORATES
+    .map(g => `<tr><td>${g.name}</td><td class="num">${g.fee} ج.م</td><td>${g.eta}</td></tr>`).join('');
+</script>
+</body>
+</html>

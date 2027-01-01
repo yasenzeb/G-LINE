@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تواصل معنا | G-LINE</title>
+<meta name="description" content="طرق التواصل مع G-LINE ومواعيد الرد." />
+<meta name="theme-color" content="#C42D5C" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="shellHeader"></div>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span>/</span><strong>تواصل</strong></nav>
+    <div class="page-head">
+      <h1>تواصل معنا</h1>
+      <p>سؤال عن المقاس؟ استفسار عن طلب؟ استبدال؟ اختاري الطريقة الأسهل ليكي.</p>
+    </div>
+  </div>
+
+  <div class="wrap contact-grid" style="padding-bottom:var(--s8)">
+    <div>
+      <div class="contact-card" id="waCard" hidden>
+        <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L4 20l1.2-4.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+        <div><strong>واتساب</strong><span id="waText"></span></div>
+      </div>
+
+      <a class="contact-card" href="https://www.tiktok.com/@g_line1110" target="_blank" rel="noopener" style="margin-top:var(--s3)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3v9.5a3.5 3.5 0 1 1-3-3.46"/><path d="M15 3c.4 2.2 1.8 3.6 4 4"/></svg>
+        <div><strong>تيك توك</strong><span>@g_line1110 — أحدث الألوان والفيديوهات</span></div>
+      </a>
+
+      <a class="contact-card" href="https://www.instagram.com/gs2315312/" target="_blank" rel="noopener" style="margin-top:var(--s3)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        <div><strong>إنستجرام</strong><span>صور الشنطة على الطبيعة وأسئلة سريعة</span></div>
+      </a>
+
+      <div class="panel" style="margin-top:var(--s5)">
+        <h2 style="font-size:var(--t-base);margin-bottom:8px">مواعيد الرد</h2>
+        <p style="font-size:var(--t-sm);color:var(--muted)">من السبت للخميس، من 10 صباحًا لـ10 مساءً. الجمعة بنرد على الرسايل المهمة بس.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:var(--t-lg);margin-bottom:var(--s3)">أسرع طريق لحل مشكلتك</h2>
+      <div style="display:flex;flex-direction:column;gap:var(--s3)">
+        <a class="btn btn-ghost btn-block" href="faq.html">الأسئلة الشائعة</a>
+        <a class="btn btn-ghost btn-block" href="my-orders.html">أتابع طلبي</a>
+        <a class="btn btn-ghost btn-block" href="return.html">أطلب استبدال</a>
+        <a class="btn btn-primary btn-block" href="product.html">شوفي الشنطة</a>
+      </div>
+      <p class="hint" style="margin-top:var(--s4)">قبل ما تبعتي، جهّزي رقم الطلب (زي GL-1234) عشان نساعدك أسرع.</p>
+    </div>
+  </div>
+</main>
+
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('contact');
+  /* WhatsApp card appears only when a real number is set in store.js */
+  if (GLINE.CONTACT.whatsapp) {
+    const card = document.getElementById('waCard');
+    const num = GLINE.CONTACT.whatsapp.replace(/\D/g, '');
+    card.hidden = false;
+    card.style.cursor = 'pointer';
+    document.getElementById('waText').textContent = GLINE.CONTACT.whatsapp;
+    card.addEventListener('click', () => window.open(`https://wa.me/${num}`, '_blank', 'noopener'));
+  }
+</script>
+</body>
+</html>

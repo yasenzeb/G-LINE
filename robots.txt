@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /invoice.html
+
+Sitemap: https://yasenzeb.github.io/G-LINE/sitemap.xml

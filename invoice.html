@@ -1,84 +1,89 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فاتورة الطلب | G-LINE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <style>
-    @media print {
-      #shellHeader, #shellFooter, .no-print { display: none !important; }
-      body { background: #fff; color: #000; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>فاتورة الطلب | G-LINE</title>
+<meta name="description" content="تأكيد طلب G-LINE." />
+<meta name="theme-color" content="#C42D5C" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
+<style>
+  @media print {
+    #shellHeader, #shellFooter, .bottom-bar, .bottom-spacer, .no-print { display: none !important; }
+    body { background: #fff; }
+  }
+</style>
 </head>
 <body>
-  <div id="shellHeader"></div>
+<div id="shellHeader"></div>
 
-  <main class="container" style="padding:28px 20px 64px;max-width:780px;">
+<main id="main">
+  <div class="wrap-narrow" style="padding-block:var(--s6) var(--s8)">
     <div id="invoiceWrap"></div>
-  </main>
+  </div>
+</main>
 
-  <div id="shellFooter"></div>
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('orders');
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="./store.js"></script>
-  <script>
-    GLINE.initShell('orders');
+  const id = new URLSearchParams(location.search).get('id');
+  const orders = GLINE.getOrders();
+  const order = orders.find(o => o.id === id);
+  const wrap = document.getElementById('invoiceWrap');
 
-    const id = new URLSearchParams(location.search).get('id');
-    const orders = GLINE.getOrders();
-    const order = orders.find(o => o.id === id) || orders[0];
-    const wrap = document.getElementById('invoiceWrap');
-
-    if (!order) {
-      wrap.innerHTML = `
-        <div class="panel-card" style="text-align:center;padding:48px;">
-          <h2>لم يتم العثور على الفاتورة</h2>
-          <p style="color:var(--text-muted);margin:10px 0 20px;">تأكدي من رقم الطلب أو ارجعي لصفحة طلباتي.</p>
-          <a href="my-orders.html" class="btn-primary">طلباتي</a>
-        </div>`;
-    } else {
-      wrap.innerHTML = `
-        <div class="panel-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <img src="./assets/gline-logo.jpg" alt="G-LINE" style="width:52px;height:52px;border-radius:14px;" />
-              <div>
-                <h1 style="font-size:22px;font-weight:800;">تأكيد طلب #${order.id}</h1>
-                <div style="font-size:12.5px;color:var(--text-muted);">${order.date || ''} &bull; ${order.eta || ''}</div>
-              </div>
+  if (!order) {
+    wrap.innerHTML = `
+      <div class="panel empty">
+        <h2>مفيش فاتورة بالرقم ده</h2>
+        <p>اتأكدي من رقم الطلب، أو ارجعي لصفحة طلباتي.</p>
+        <a href="my-orders.html" class="btn btn-primary">طلباتي</a>
+      </div>`;
+  } else {
+    wrap.innerHTML = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--hair);padding-bottom:var(--s4);margin-bottom:var(--s5)">
+          <div style="display:flex;align-items:center;gap:12px">
+            <img src="./gl-logo.webp" width="52" height="52" alt="G-LINE" style="border-radius:14px" />
+            <div>
+              <h1 style="font-size:var(--t-xl)">تأكيد طلب #<bdi>${order.id}</bdi></h1>
+              <div style="font-size:var(--t-xs);color:var(--muted-2)">${order.date || ''} · ${order.eta || ''}</div>
             </div>
-            <span class="status-pill">${order.status}</span>
           </div>
+          <span class="status-pill">${order.status}</span>
+        </div>
 
-          <div class="form-grid-2" style="margin-bottom:18px;font-size:13.5px;">
-            <div><span style="color:var(--text-muted);">العميلة:</span> <strong>${order.name || '—'}</strong></div>
-            <div><span style="color:var(--text-muted);">الموبايل:</span> <strong>${order.phone || '—'}</strong></div>
-            <div><span style="color:var(--text-muted);">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
-            <div><span style="color:var(--text-muted);">الدفع:</span> <strong>${order.method}</strong></div>
-          </div>
+        <div class="grid-2" style="font-size:var(--t-sm);margin-bottom:var(--s5)">
+          <div><span style="color:var(--muted-2)">العميلة:</span> <strong>${order.name || '—'}</strong></div>
+          <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${order.phone || '—'}</bdi></strong></div>
+          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
+          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${order.method}</strong></div>
+        </div>
 
-          <div style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:14px;">
-            ${(Array.isArray(order.items) ? order.items : []).map(i => `
-              <div class="summary-line"><span>شنطة G-LINE — ${i.name} (×${i.qty})</span><strong>${i.qty * i.price} ج.م</strong></div>
-            `).join('')}
-            <div class="summary-line"><span>الشحن</span><strong>${order.shipping || 0} ج.م</strong></div>
-            <div class="summary-total"><span>الإجمالي المدفوع</span><span style="color:var(--accent-text);">${order.total} ج.م</span></div>
-          </div>
+        <div style="border-top:1px solid var(--hair);padding-top:var(--s4)">
+          ${(Array.isArray(order.items) ? order.items : []).map(i => `
+            <div class="sum-line"><span>شنطة G-LINE — ${i.name} (×${i.qty})</span><strong>${i.qty * i.price} ج.م</strong></div>`).join('')}
+          <div class="sum-line"><span>الشحن</span><strong>${order.shipping || 0} ج.م</strong></div>
+          <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${order.total} ج.م</span></div>
+        </div>
 
-          <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
-            <button type="button" class="btn-primary" onclick="window.print()">طباعة الفاتورة</button>
-            <a href="my-orders.html" class="btn-outline">متابعة طلباتي</a>
-            <a href="index.html" class="btn-outline">العودة للمتجر</a>
-          </div>
-        </div>`;
-    }
-  </script>
+        <p class="hint" style="margin-top:var(--s4)">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
+
+        <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:var(--s5)">
+          <button type="button" class="btn btn-primary" onclick="window.print()">طباعة الفاتورة</button>
+          <a href="my-orders.html" class="btn btn-ghost">متابعة طلباتي</a>
+          <a href="index.html" class="btn btn-ghost">العودة للمتجر</a>
+        </div>
+      </div>`;
+  }
+</script>
 </body>
 </html>

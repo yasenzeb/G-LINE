@@ -1,92 +1,82 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استبدال منتج | G-LINE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>طلب استبدال | G-LINE</title>
+<meta name="description" content="اطلبي استبدال شنطة G-LINE خلال 14 يوم من الاستلام." />
+<meta name="theme-color" content="#C42D5C" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div id="shellHeader"></div>
+<div id="shellHeader"></div>
 
-  <main class="container" style="padding-bottom:64px;">
-    <nav class="breadcrumb">
-      <a href="index.html">الرئيسية</a>
-      <span>/</span>
-      <strong>استبدال منتج</strong>
-    </nav>
-
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span>/</span><a href="returns.html">الاستبدال والاسترجاع</a><span>/</span><strong>طلب استبدال</strong></nav>
     <div class="page-head">
-      <h1>طلب استبدال خلال 14 يوم</h1>
-      <p>حابة تغيّري لون الشنطة؟ ابعتي طلب الاستبدال من هنا مباشرة بدون رسايل DM.</p>
+      <h1>طلب استبدال</h1>
+      <p>حابة تغيّري اللون؟ ابعتي الطلب من هنا بدل الرسايل، وهنرجعلك خلال 24 ساعة عمل.</p>
     </div>
 
-    <div class="two-col-layout">
-      <div class="panel-card" id="retCard">
+    <div class="two-col">
+      <div class="panel" id="retCard">
         <form id="retForm">
-          <div class="form-grid-2">
-            <div class="form-group"><label for="retOrder">رقم الطلب</label><input id="retOrder" type="text" required placeholder="GL-1234" /></div>
-            <div class="form-group"><label for="retPhone">رقم الموبايل</label><input id="retPhone" type="tel" required placeholder="01012345678" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="retOrder">رقم الطلب</label><input id="retOrder" type="text" required placeholder="GL-1234" /></div>
+            <div class="field"><label for="retPhone">رقم الموبايل</label><input id="retPhone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
           </div>
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label for="retOld">اللون الحالي</label>
-              <select id="retOld"></select>
-            </div>
-            <div class="form-group">
-              <label for="retNew">اللون الجديد المطلوب</label>
-              <select id="retNew"></select>
-            </div>
+          <div class="grid-2">
+            <div class="field"><label for="retOld">اللون الحالي</label><select id="retOld"></select></div>
+            <div class="field"><label for="retNew">اللون الجديد</label><select id="retNew"></select></div>
           </div>
-          <div class="form-group">
-            <label for="retReason">سبب الاستبدال</label>
-            <textarea id="retReason" rows="3" required placeholder="مثال: أرغب في تبديل اللون للبيج الكريمي"></textarea>
-          </div>
-          <button type="submit" class="btn-primary" style="width:100%;">إرسال طلب الاستبدال</button>
+          <div class="field"><label for="retReason">سبب الاستبدال</label><textarea id="retReason" rows="3" required placeholder="مثال: عايزة أبدّل للبيج الكريمي"></textarea></div>
+          <button type="submit" class="btn btn-primary btn-block">إرسال طلب الاستبدال</button>
         </form>
       </div>
 
-      <aside class="panel-card">
-        <h2 style="font-size:18px;font-weight:700;margin-bottom:12px;">شروط الاستبدال</h2>
-        <ul style="padding-right:18px;font-size:13.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:10px;">
-          <li>متاح الاستبدال خلال <strong>14 يوم</strong> من تاريخ الاستلام.</li>
-          <li>تكون الشنطة بحالتها الأصلية وغير مستخدمة وبالتغليف بتاعها.</li>
-          <li>بيتم مراجعة الطلب وتأكيد موعد المندوب خلال 24 ساعة عمل.</li>
+      <aside class="panel">
+        <h2 style="font-size:var(--t-lg);margin-bottom:var(--s3)">شروط الاستبدال</h2>
+        <ul style="display:flex;flex-direction:column;gap:10px;font-size:var(--t-sm);color:var(--muted)">
+          <li>الاستبدال متاح خلال 14 يوم من تاريخ الاستلام.</li>
+          <li>الشنطة تكون بحالتها الأصلية، غير مستخدمة، وبتغليفها.</li>
+          <li>بنراجع الطلب ونأكد ميعاد المندوب خلال 24 ساعة عمل.</li>
         </ul>
+        <p class="hint" style="margin-top:var(--s4)">التفاصيل الكاملة في <a href="returns.html" style="color:var(--brand);text-decoration:underline">سياسة الاستبدال والاسترجاع</a>.</p>
       </aside>
     </div>
-  </main>
+  </div>
+</main>
 
-  <div id="shellFooter"></div>
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('return');
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="./store.js"></script>
-  <script>
-    GLINE.initShell('return');
+  const params = new URLSearchParams(location.search);
+  if (params.get('order')) document.getElementById('retOrder').value = params.get('order');
 
-    const params = new URLSearchParams(location.search);
-    if (params.get('order')) document.getElementById('retOrder').value = params.get('order');
+  const opts = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar} (${c.en})</option>`).join('');
+  document.getElementById('retOld').innerHTML = opts;
+  document.getElementById('retNew').innerHTML = opts;
 
-    const opts = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar} (${c.en})</option>`).join('');
-    document.getElementById('retOld').innerHTML = opts;
-    document.getElementById('retNew').innerHTML = opts;
-
-    document.getElementById('retForm').onsubmit = e => {
-      e.preventDefault();
-      const ticket = 'RET-' + Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('retCard').innerHTML = `
-        <div style="text-align:center;padding:28px 12px;">
-          <span class="status-pill">تم تسجيل الطلب</span>
-          <h2 style="font-size:22px;margin:14px 0 8px;">تم استلام طلب الاستبدال بنجاح</h2>
-          <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">رقم المتابعة: <strong>${ticket}</strong> — هنتواصل معاكي لتحديد موعد المندوب.</p>
-          <a href="index.html" class="btn-primary">رجوع للمتجر</a>
-        </div>`;
-    };
-  </script>
+  document.getElementById('retForm').onsubmit = e => {
+    e.preventDefault();
+    const ticket = 'RET-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('retCard').innerHTML = `
+      <div class="empty" style="padding-block:var(--s7)">
+        <span class="status-pill">تم تسجيل الطلب</span>
+        <h2 style="margin-top:14px">وصلنا طلب الاستبدال</h2>
+        <p>رقم المتابعة <strong><bdi>${ticket}</bdi></strong>. هنتواصل معاكي لتحديد ميعاد المندوب.</p>
+        <a href="index.html" class="btn btn-primary">رجوع للمتجر</a>
+      </div>`;
+  };
+</script>
 </body>
 </html>
