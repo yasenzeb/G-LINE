@@ -170,6 +170,7 @@ window.GLINE = {
           <nav class="nav" aria-label="التنقل الرئيسي">${navHTML}</nav>
           <a href="index.html" class="brand" aria-label="G-LINE — الرئيسية">
             <img src="./gl-logo.webp" width="44" height="44" alt="G-LINE" />
+            <span class="brand-price">700 <small>ج.م</small></span>
           </a>
           <div class="header-actions">
             <button class="icon-btn" type="button" id="themeToggle" aria-label="تبديل الوضع الليلي"></button>
@@ -250,29 +251,13 @@ window.GLINE = {
           <span class="tab-badge-wrap">${ic.bag}<span class="badge" data-cart-badge>0</span></span><span>الحقيبة</span>
         </a>
       </nav>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-      <a class="brandmark" href="index.html" aria-label="G-LINE — 700 ج.م">
-        <img src="./gl-logo.webp" width="34" height="34" alt="" />
-        <span>700 <small>ج.م</small></span>
-      </a>`;
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
     const hSlot = document.getElementById('shellHeader');
     const fSlot = document.getElementById('shellFooter');
     if (hSlot) hSlot.innerHTML = headerHTML;
     if (fSlot) fSlot.innerHTML = footerHTML;
     document.body.insertAdjacentHTML('beforeend', bottomHTML);
-
-    /* the fixed watermark only appears once the hero (which carries its own badge) is out of view */
-    const bm = document.querySelector('.brandmark');
-    const heroEl = document.querySelector('.hero');
-    if (bm) {
-      if (!heroEl) bm.classList.add('on');
-      else {
-        const bmTick = () => bm.classList.toggle('on', window.scrollY > window.innerHeight * 0.6);
-        bmTick();
-        window.addEventListener('scroll', bmTick, { passive: true });
-      }
-    }
 
 
     /* theme */
