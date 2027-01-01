@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>فاتورة الطلب | G-LINE</title>
-<meta name="description" content="تأكيد طلب G-LINE." />
+<meta name="description" content="وصلنا طلبك في G-LINE، والإيصال قيد المراجعة." />
 <meta name="theme-color" content="#C42D5C" />
 <meta name="robots" content="noindex" />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
@@ -54,7 +54,7 @@
           <div style="display:flex;align-items:center;gap:12px">
             <img src="./gl-logo.webp" width="52" height="52" alt="G-LINE" style="border-radius:14px" />
             <div>
-              <h1 style="font-size:var(--t-xl)">تأكيد طلب #<bdi>${order.id}</bdi></h1>
+              <h1 style="font-size:var(--t-xl)">وصلنا طلبك #<bdi>${order.id}</bdi></h1>
               <div style="font-size:var(--t-xs);color:var(--muted-2)">${order.date || ''} · ${order.eta || ''}</div>
             </div>
           </div>
@@ -75,7 +75,7 @@
           <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${order.total} ج.م</span></div>
         </div>
 
-        <p class="hint" style="margin-top:var(--s4)">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
+        <p class="hint" style="margin-top:var(--s4)">طلبك بيتأكد بعد ما نراجع الإيصال، وهنتواصل معاكي على الموبايل.</p>
 
         <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:var(--s5)">
           <button type="button" class="btn btn-primary" onclick="window.print()">طباعة الفاتورة</button>
