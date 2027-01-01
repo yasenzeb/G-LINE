@@ -671,8 +671,7 @@ td.num { font-variant-numeric: tabular-nums; }
   .pcard-actions { flex-direction: column; }
   .pcard-actions .btn { width: 100%; }
   .pcard-actions .btn-ghost { min-height: 40px; }
-  .hero-band { aspect-ratio: 4 / 3; border-radius: var(--r-lg); }
-  .hero-band img { object-position: 62% center; }
+  .hero-band { aspect-ratio: 1121 / 642; border-radius: var(--r-lg); }
   .footer-top { grid-template-columns: 1fr; }
   .specs { grid-template-columns: 1fr; }
   .pay-opts { grid-template-columns: 1fr; }
@@ -788,6 +787,8 @@ td.num { font-variant-numeric: tabular-nums; }
   padding: 5px 12px 5px 5px; box-shadow: var(--shadow-1);
   backdrop-filter: blur(10px);
 }
+.brandmark { opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.brandmark.on { opacity: 1; transform: none; }
 .brandmark img { width: 34px; height: 34px; border-radius: 50%; }
 .brandmark span { font-size: 13px; font-weight: 800; color: var(--brand); direction: ltr; }
 .brandmark small { font-size: 10px; font-weight: 700; color: var(--muted); }
@@ -831,7 +832,7 @@ td.num { font-variant-numeric: tabular-nums; }
 
 /* ---------- hero brand chip ---------- */
 .hero-brand {
-  position: absolute; inset-block-end: 14px; inset-inline-start: 14px; z-index: 3;
+  position: absolute; top: 14px; left: 14px; z-index: 3;
   display: inline-flex; align-items: center; gap: 8px;
   background: rgba(255, 255, 255, 0.92); color: var(--ink);
   border-radius: var(--r-pill); padding: 5px 14px 5px 6px;
