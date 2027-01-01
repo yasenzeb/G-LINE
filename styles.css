@@ -415,7 +415,7 @@ svg.icon-filled { fill: currentColor; }
   transition: border-color 0.2s ease;
 }
 .thumb-btn.active { border-color: var(--brand-600); }
-.thumb-btn img { max-height: 100%; max-width: 100%; object-fit: cover; border-radius: 10px; }
+.thumb-btn img { max-height: 100%; max-width: 100%; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
 
 .color-swatches { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 22px; }
 .swatch-pill {
