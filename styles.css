@@ -1040,3 +1040,68 @@ body.has-ck { padding-bottom: 104px; }
   .ck-panel { border-radius: 24px; }
   .ck.ck-open .ck-btn { flex: 1 1 auto; }
 }
+
+/* ---------- product spec cards ---------- */
+.spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: var(--s6); }
+.spec {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+.spec-ic {
+  flex: none; width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand-deep);
+}
+.spec-ic .ic { width: 21px; height: 21px; stroke-width: 1.6; }
+.spec-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.spec-copy b { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted-2); text-transform: uppercase; }
+.spec-copy span { font-size: var(--t-sm); font-weight: 700; color: var(--fg); }
+@media (max-width: 560px) { .spec-grid { grid-template-columns: 1fr; } }
+
+/* ---------- v8: mobile hero, tickers, rail, chips ---------- */
+@media (max-width: 640px) {
+  /* hero: show the whole composition instead of cropping the model and the bags */
+  .hero-band {
+    height: auto; aspect-ratio: 1102 / 631;
+    background: #1f9be8; border-radius: 0;
+  }
+  .hero-band img { object-fit: contain; object-position: center; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .hero-band { height: clamp(300px, 46vw, 460px); }
+  .hero-band img { object-fit: cover; object-position: center 42%; }
+}
+
+/* tickers: never clip the Arabic glyphs vertically */
+.marquee { padding-block: 11px; }
+.marquee span { padding-block: 2px; }
+.ticker { padding-block: 4px; }
+.ticker span { padding-block: 4px; }
+
+/* rail: fade the edges so a passing bag never looks chopped, tighter on mobile */
+.rail { position: relative; }
+.rail::before, .rail::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: clamp(24px, 6vw, 64px);
+  z-index: 2; pointer-events: none;
+}
+.rail::before { left: 0; background: linear-gradient(90deg, var(--bg) 12%, transparent); }
+.rail::after { right: 0; background: linear-gradient(270deg, var(--bg) 12%, transparent); }
+@media (max-width: 640px) {
+  .rail { padding-block: 10px 14px; }
+  .rail figure { width: 88px; }
+  .rail figcaption { font-size: 10.5px; }
+  #reviews.section { padding-top: 26px; }
+}
+
+/* colour chips: one swipeable row on mobile instead of three ragged rows */
+@media (max-width: 640px) {
+  .picker > * { min-width: 0; }
+  .chips {
+    max-width: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; margin-block: var(--s4);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips .swatch { flex: 0 0 auto; scroll-snap-align: start; }
+}
