@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شنطة G-LINE | التفاصيل والألوان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="shellHeader"></div>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="مسار الصفحة">
+      <a href="index.html">الرئيسية</a>
+      <span>/</span>
+      <a href="index.html#collection">المجموعة</a>
+      <span>/</span>
+      <strong id="crumbColor">شنطة G-LINE</strong>
+    </nav>
+
+    <section class="product-layout">
+      <!-- Gallery -->
+      <div>
+        <div class="gallery-main-box" id="mainBox">
+          <img id="mainImg" src="./assets/cutouts/bag-merlot.png" alt="شنطة G-LINE" />
+        </div>
+        <div class="thumb-row" id="thumbRow"></div>
+      </div>
+
+      <!-- Product Info & Actions -->
+      <div>
+        <span class="status-pill" id="stockBadge">متوفر</span>
+        <h1 id="prodTitle" style="font-size:30px;font-weight:800;margin:10px 0 6px;">شنطة G-LINE</h1>
+        <p id="prodMeta" style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;"></p>
+
+        <div style="font-size:30px;font-weight:900;color:var(--accent-text);margin-bottom:14px;">700 ج.م</div>
+        <p id="prodDesc" style="font-size:14.5px;color:var(--text-muted);margin-bottom:18px;"></p>
+
+        <div style="font-size:13px;font-weight:700;">اختاري اللون:</div>
+        <div class="color-swatches" id="swatchWrap"></div>
+
+        <div class="specs-grid">
+          <div class="spec-chip"><span>المقاس</span><strong>27 × 11 × 7 سم</strong></div>
+          <div class="spec-chip"><span>الخامة</span><strong>جلد صناعي مستورد مات</strong></div>
+          <div class="spec-chip"><span>الجيوب</span><strong>جيب رئيسي + داخلي بسحاب</strong></div>
+          <div class="spec-chip"><span>الوزن والحزام</span><strong>340 جم &bull; حزام 29 سم</strong></div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin:20px 0;">
+          <span style="font-size:13px;font-weight:700;">الكمية:</span>
+          <div class="qty-box" style="margin-top:0;">
+            <button type="button" class="qty-btn" onclick="setQty(-1)">−</button>
+            <strong id="qtyVal" style="min-width:22px;text-align:center;">1</strong>
+            <button type="button" class="qty-btn" onclick="setQty(1)">+</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" style="flex:1;" id="addBtn">أضيفي إلى السلة</button>
+          <button type="button" class="btn-outline" style="flex:1;" id="buyNowBtn">اشتري الآن</button>
+        </div>
+
+        <div class="panel-card" style="margin-top:24px;padding:18px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">الشحن والاستبدال</div>
+          <p style="font-size:12.5px;color:var(--text-muted);">توصيل لجميع محافظات مصر خلال 1–4 أيام عمل. متاح الاستبدال خلال 14 يوم من صفحة <a href="return.html" style="color:var(--accent-text);text-decoration:underline;">استبدال منتج</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="shellFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="./store.js"></script>
+  <script>
+    GLINE.initShell('product');
+
+    const params = new URLSearchParams(location.search);
+    let currentColorId = params.get('color') || 'merlot';
+    let currentTab = 'cutout';
+    let qty = 1;
+
+    function setQty(d) {
+      qty = Math.max(1, qty + d);
+      document.getElementById('qtyVal').textContent = qty;
+    }
+
+    function renderProduct() {
+      const c = GLINE.getColor(currentColorId);
+      document.getElementById('crumbColor').textContent = `شنطة G-LINE — ${c.ar}`;
+      document.getElementById('stockBadge').textContent = c.stock;
+      document.getElementById('prodTitle').textContent = `شنطة G-LINE — ${c.ar}`;
+      document.getElementById('prodMeta').textContent = `${c.en} • Pantone ${c.pantone}`;
+      document.getElementById('prodDesc').textContent = c.desc;
+
+      const mainBox = document.getElementById('mainBox');
+      const mainImg = document.getElementById('mainImg');
+      mainImg.src = c[currentTab];
+      mainImg.alt = `شنطة G-LINE — ${c.ar}`;
+      mainBox.classList.toggle('cover-mode', currentTab !== 'cutout');
+
+      document.getElementById('thumbRow').innerHTML = [
+        { key: 'cutout', label: 'الشنطة' },
+        { key: 'flatlay', label: 'فلات لاي' },
+        { key: 'collage', label: 'مود بورد' },
+      ].map(t => `
+        <button type="button" class="thumb-btn ${currentTab === t.key ? 'active' : ''}" onclick="pickTab('${t.key}')">
+          <img src="${c[t.key]}" alt="${t.label}" />
+        </button>
+      `).join('');
+
+      document.getElementById('swatchWrap').innerHTML = GLINE.COLORS.map(col => `
+        <button type="button" class="swatch-pill ${col.id === currentColorId ? 'active' : ''}" onclick="pickColor('${col.id}')">
+          <span class="dot" style="background:${col.hex}"></span>
+          <span>${col.ar}</span>
+        </button>
+      `).join('');
+    }
+
+    function pickTab(tab) {
+      currentTab = tab;
+      renderProduct();
+    }
+
+    function pickColor(id) {
+      currentColorId = id;
+      history.replaceState(null, '', `product.html?color=${id}`);
+      renderProduct();
+    }
+
+    document.getElementById('addBtn').onclick = () => GLINE.addToCart(currentColorId, qty);
+    document.getElementById('buyNowBtn').onclick = () => {
+      GLINE.addToCart(currentColorId, qty);
+      location.href = 'checkout.html';
+    };
+
+    renderProduct();
+  </script>
+</body>
+</html>

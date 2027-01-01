@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلباتي وتتبع الشحن | G-LINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="shellHeader"></div>
+
+  <main class="container" style="padding-bottom:64px;">
+    <nav class="breadcrumb">
+      <a href="index.html">الرئيسية</a>
+      <span>/</span>
+      <strong>طلباتي</strong>
+    </nav>
+
+    <div class="page-head">
+      <h1>تتبع طلباتك</h1>
+      <p>ابحثي برقم الطلب أو رقم الموبايل أو استعرضي كل الطلبات المسجّلة على جهازك.</p>
+    </div>
+
+    <div class="panel-card" style="max-width:680px;">
+      <form id="searchForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="qInput" type="text" placeholder="رقم الطلب (مثال: GL-1234) أو رقم الموبايل" style="flex:1;min-width:220px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border-strong);background:var(--bg);color:var(--text);font-family:inherit;" />
+        <button type="submit" class="btn-primary">بحث</button>
+        <button type="button" class="btn-outline" onclick="renderOrders('')">عرض الكل</button>
+      </form>
+    </div>
+
+    <div id="ordersWrap"></div>
+  </main>
+
+  <div id="shellFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="./store.js"></script>
+  <script>
+    GLINE.initShell('orders');
+
+    function renderOrders(query = '') {
+      const q = query.trim().toLowerCase();
+      let list = GLINE.getOrders();
+      if (q) {
+        list = list.filter(o =>
+          (o.id || '').toLowerCase().includes(q) ||
+          (o.phone || '').toLowerCase().includes(q)
+        );
+      }
+
+      const wrap = document.getElementById('ordersWrap');
+      if (list.length === 0) {
+        wrap.innerHTML = `
+          <div class="panel-card" style="text-align:center;padding:48px 24px;">
+            <h2 style="font-size:20px;margin-bottom:8px;">لا توجد طلبات مطابقة</h2>
+            <p style="color:var(--text-muted);margin-bottom:20px;">لو لسه مطلبتيش، اختاري لونك واعملي أول أوردر في دقيقة.</p>
+            <a href="index.html#collection" class="btn-primary">استعراض الشنط</a>
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(o => `
+        <article class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
+            <div>
+              <strong style="font-size:17px;">طلب #${o.id}</strong>
+              <span style="font-size:12.5px;color:var(--text-muted);margin-right:10px;">${o.date || ''}</span>
+            </div>
+            <span class="status-pill">${o.status}</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:13.5px;margin-bottom:16px;">
+            <div><span style="color:var(--text-muted);">المنتجات:</span> <strong>${Array.isArray(o.items) ? o.items.map(i => `${i.name} (×${i.qty})`).join('، ') : o.items}</strong></div>
+            <div><span style="color:var(--text-muted);">المحافظة:</span> <strong>${o.governorate || '—'}</strong></div>
+            <div><span style="color:var(--text-muted);">طريقة الدفع:</span> <strong>${o.method}</strong></div>
+            <div><span style="color:var(--text-muted);">الإجمالي:</span> <strong style="color:var(--accent-text);">${o.total} ج.م</strong></div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="invoice.html?id=${encodeURIComponent(o.id)}" class="btn-primary" style="padding:9px 18px;font-size:12.5px;">عرض الفاتورة</a>
+            <a href="return.html?order=${encodeURIComponent(o.id)}" class="btn-outline" style="padding:9px 18px;font-size:12.5px;">طلب استبدال</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('searchForm').onsubmit = e => {
+      e.preventDefault();
+      renderOrders(document.getElementById('qInput').value);
+    };
+
+    renderOrders();
+  </script>
+</body>
+</html>

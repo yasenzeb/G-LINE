@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إتمام الأوردر | G-LINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="shellHeader"></div>
+
+  <main class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">الرئيسية</a>
+      <span>/</span>
+      <a href="cart.html">الحقيبة</a>
+      <span>/</span>
+      <strong>إتمام الأوردر</strong>
+    </nav>
+
+    <div class="page-head">
+      <h1>إتمام الأوردر</h1>
+      <p>اكتبي بيانات التوصيل، اختاري المحافظة، وارفعي صورة إيصال التحويل لتأكيد طلبك فوراً.</p>
+    </div>
+
+    <div id="checkoutRoot"></div>
+  </main>
+
+  <div id="shellFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="./store.js"></script>
+  <script>
+    GLINE.initShell('cart');
+
+    let selectedPay = 'instapay';
+    let receiptDataUrl = '';
+    const root = document.getElementById('checkoutRoot');
+    const cart = GLINE.getCart();
+
+    if (cart.length === 0) {
+      root.innerHTML = `
+        <div class="panel-card" style="text-align:center;padding:56px 24px;">
+          <h2 style="font-size:22px;margin-bottom:8px;">حقيبتك فارغة حالياً</h2>
+          <p style="color:var(--text-muted);margin-bottom:20px;">اختاري شنطتك الأول عشان تقدري تكملي بيانات الشحن.</p>
+          <a href="index.html#collection" class="btn-primary">العودة للمجموعة</a>
+        </div>`;
+    } else {
+      root.innerHTML = `
+        <form id="coForm" class="two-col-layout">
+          <div>
+            <div class="panel-card">
+              <div class="panel-head"><span class="step-circle">1</span><h2 style="font-size:17px;">بيانات التواصل</h2></div>
+              <div class="form-grid-2">
+                <div class="form-group"><label for="coName">الاسم بالكامل</label><input id="coName" type="text" required placeholder="سلمى أحمد" /></div>
+                <div class="form-group"><label for="coPhone">رقم الموبايل</label><input id="coPhone" type="tel" required placeholder="01012345678" /></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head"><span class="step-circle">2</span><h2 style="font-size:17px;">عنوان التوصيل</h2></div>
+              <div class="form-group">
+                <label for="coGov">المحافظة</label>
+                <select id="coGov" required>
+                  ${GLINE.GOVERNORATES.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label for="coAddr">العنوان بالتفصيل</label><input id="coAddr" type="text" required placeholder="المنطقة، اسم الشارع، رقم العمارة والشقة" /></div>
+              <div class="form-group"><label for="coNotes">ملاحظات للمندوب (اختياري)</label><input id="coNotes" type="text" placeholder="مثال: الاتصال قبل الوصول بنص ساعة" /></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head"><span class="step-circle">3</span><h2 style="font-size:17px;">الدفع ورفع الإيصال</h2></div>
+              <div class="pay-methods">
+                <button type="button" class="pay-option active" data-pay="instapay">إنستاباي (InstaPay)</button>
+                <button type="button" class="pay-option" data-pay="vfcash">فودافون كاش</button>
+              </div>
+              <p id="payHint" style="font-size:12.5px;color:var(--text-muted);margin-top:10px;"></p>
+              <div class="copy-dest">
+                <strong id="payDest">gline.eg@instapay</strong>
+                <button type="button" class="copy-btn" id="copyBtn">نسخ</button>
+              </div>
+              <div class="form-group" style="margin-top:16px;">
+                <label for="receiptFile">صورة إيصال التحويل</label>
+                <div class="upload-box">
+                  <input id="receiptFile" type="file" accept="image/*" required />
+                  <img id="receiptPrev" class="upload-preview" style="display:none;" alt="معاينة الإيصال" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel-card" style="position:sticky;top:84px;">
+            <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;">ملخص الطلب</h2>
+            <div style="margin-bottom:14px;">
+              ${cart.map(i => {
+                const c = GLINE.getColor(i.id);
+                return `<div class="summary-line"><span>شنطة G-LINE — ${c.ar} (×${i.qty})</span><strong>${i.qty * GLINE.PRICE} ج.م</strong></div>`;
+              }).join('')}
+            </div>
+            <div class="summary-line"><span>المجموع الفرعي</span><strong id="sumSub"></strong></div>
+            <div class="summary-line"><span>مصاريف الشحن</span><strong id="sumShip"></strong></div>
+            <div class="summary-line"><span>مدة التوصيل المتوقعة</span><strong id="sumEta"></strong></div>
+            <div class="summary-total"><span>الإجمالي النهائي</span><span id="sumTotal" style="color:var(--accent-text);"></span></div>
+            <button type="submit" class="btn-primary" style="width:100%;">تأكيد الأوردر الآن</button>
+          </aside>
+        </form>`;
+
+      const govSel = document.getElementById('coGov');
+      const refreshTotals = () => {
+        const g = GLINE.GOVERNORATES.find(x => x.id === govSel.value) || GLINE.GOVERNORATES[0];
+        const sub = GLINE.getCartSubtotal();
+        document.getElementById('sumSub').textContent = `${sub} ج.م`;
+        document.getElementById('sumShip').textContent = `${g.fee} ج.م`;
+        document.getElementById('sumEta').textContent = g.eta;
+        document.getElementById('sumTotal').textContent = `${sub + g.fee} ج.م`;
+      };
+
+      const refreshPay = () => {
+        const info = GLINE.PAY_INFO[selectedPay];
+        document.getElementById('payHint').textContent = info.hint;
+        document.getElementById('payDest').textContent = info.value;
+      };
+
+      govSel.onchange = refreshTotals;
+      document.querySelectorAll('.pay-option').forEach(b => {
+        b.onclick = () => {
+          selectedPay = b.dataset.pay;
+          document.querySelectorAll('.pay-option').forEach(o => o.classList.toggle('active', o === b));
+          refreshPay();
+        };
+      });
+
+      document.getElementById('copyBtn').onclick = () => {
+        const v = GLINE.PAY_INFO[selectedPay].value;
+        if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {});
+        GLINE.toast(`تم نسخ ${v}`);
+      };
+
+      document.getElementById('receiptFile').onchange = e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          receiptDataUrl = r.result;
+          const prev = document.getElementById('receiptPrev');
+          prev.src = receiptDataUrl;
+          prev.style.display = 'block';
+        };
+        r.readAsDataURL(f);
+      };
+
+      document.getElementById('coForm').onsubmit = e => {
+        e.preventDefault();
+        const g = GLINE.GOVERNORATES.find(x => x.id === govSel.value) || GLINE.GOVERNORATES[0];
+        const sub = GLINE.getCartSubtotal();
+        const id = 'GL-' + Math.floor(1000 + Math.random() * 9000);
+        const order = {
+          id,
+          date: new Date().toLocaleDateString('ar-EG'),
+          name: document.getElementById('coName').value.trim(),
+          phone: document.getElementById('coPhone').value.trim(),
+          governorate: g.name,
+          address: document.getElementById('coAddr').value.trim(),
+          notes: document.getElementById('coNotes').value.trim(),
+          method: GLINE.PAY_INFO[selectedPay].label,
+          items: cart.map(i => ({ id: i.id, name: GLINE.getColor(i.id).ar, qty: i.qty, price: GLINE.PRICE })),
+          subtotal: sub,
+          shipping: g.fee,
+          total: sub + g.fee,
+          eta: g.eta,
+          status: 'تم استلام الإيصال — قيد المراجعة',
+        };
+        GLINE.saveOrder(order);
+        GLINE.saveCart([]);
+        location.href = `invoice.html?id=${encodeURIComponent(id)}`;
+      };
+
+      refreshTotals();
+      refreshPay();
+    }
+  </script>
+</body>
+</html>
