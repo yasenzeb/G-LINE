@@ -62,12 +62,12 @@ window.GLINE = {
   ],
 
   COLORS: [
-    { id: 'merlot',    ar: 'نبيتي / بوردو', en: 'Merlot',        hex: '#6B1F2A', pantone: '19-1534 TCX',  stock: 'متوفر — 9 قطع',   desc: 'درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.', img: './gl-bag-merlot.webp',    studio: './gl-studio-merlot.webp' },
-    { id: 'yellow',    ar: 'أصفر زبدي',     en: 'Mellow Yellow', hex: '#EBD69F', pantone: '12-0720 TCX',  stock: 'متوفر — 6 قطع',   desc: 'لون هادي وفرش، بيضيف لمسة صيفية لطيفة على أي أوتفيت.',         img: './gl-bag-yellow.webp',    studio: './gl-studio-yellow.webp' },
-    { id: 'olive',     ar: 'زيتي',          en: 'Olive Branch',  hex: '#5A5A42', pantone: '18-0627 TCX',  stock: 'الأكثر مبيعاً',   desc: 'درجة ترابية ترند جداً، وبتليق مع البيج والأسود والجينز.',        img: './gl-bag-olive.webp',     studio: './gl-studio-olive.webp' },
-    { id: 'chocolate', ar: 'بني شوكولاتة',  en: 'Chocolate',     hex: '#4F3C35', pantone: 'Classic Tone', stock: 'متوفر — 7 قطع',   desc: 'دافي وفخم، بديل شيك جداً للأسود في الإطلالات اليومية.',          img: './gl-bag-chocolate.webp', studio: './gl-studio-chocolate.webp' },
-    { id: 'cream',     ar: 'بيج كريمي',     en: 'Cream / Beige', hex: '#D3BFA6', pantone: 'Neutral Tone', stock: 'متوفر — 11 قطعة', desc: 'القطعة الأساسية اللي بتمشي مع كل الألوان في دولابك.',            img: './gl-bag-cream.webp',     studio: './gl-studio-cream.webp' },
-    { id: 'black',     ar: 'أسود',          en: 'Black',         hex: '#2F2F2D', pantone: 'Timeless',     stock: 'متوفر — 14 قطعة', desc: 'الكلاسيك اللي مينفعش يغيب، عملي لكل يوم وكل مناسبة.',            img: './gl-bag-black.webp',     studio: './gl-studio-black.webp' },
+    { id: 'merlot',    ar: 'برغندي', en: 'Merlot',        hex: '#6B1F2A', pantone: '19-1534 TCX',  stock: 'متوفر — 9 قطع',   desc: 'درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.', img: './gl-bag-merlot.webp',    studio: './gl-studio-merlot.webp', alt: './gl-alt-merlot.webp' },
+    { id: 'yellow',    ar: 'أصفر زبدي',     en: 'Mellow Yellow', hex: '#EBD69F', pantone: '12-0720 TCX',  stock: 'متوفر — 6 قطع',   desc: 'لون هادي وفرش، بيضيف لمسة صيفية لطيفة على أي أوتفيت.',         img: './gl-bag-yellow.webp',    studio: './gl-studio-yellow.webp', alt: './gl-alt-yellow.webp' },
+    { id: 'olive',     ar: 'زيتي',          en: 'Olive Branch',  hex: '#5A5A42', pantone: '18-0627 TCX',  stock: 'الأكثر مبيعاً',   desc: 'درجة ترابية ترند جداً، وبتليق مع البيج والأسود والجينز.',        img: './gl-bag-olive.webp',     studio: './gl-studio-olive.webp', alt: './gl-alt-olive.webp' },
+    { id: 'chocolate', ar: 'بني شيكولاتة',  en: 'Chocolate',     hex: '#4F3C35', pantone: 'Classic Tone', stock: 'متوفر — 7 قطع',   desc: 'دافي وفخم، بديل شيك جداً للأسود في الإطلالات اليومية.',          img: './gl-bag-chocolate.webp', studio: './gl-studio-chocolate.webp', alt: './gl-alt-chocolate.webp' },
+    { id: 'cream',     ar: 'بيتش كريمي',     en: 'Cream / Beige', hex: '#D3BFA6', pantone: 'Neutral Tone', stock: 'متوفر — 11 قطعة', desc: 'القطعة الأساسية اللي بتمشي مع كل الألوان في دولابك.',            img: './gl-bag-cream.webp',     studio: './gl-studio-cream.webp', alt: './gl-alt-cream.webp' },
+    { id: 'black',     ar: 'أسود',          en: 'Black',         hex: '#2F2F2D', pantone: 'Timeless',     stock: 'متوفر — 14 قطعة', desc: 'الكلاسيك اللي مينفعش يغيب، عملي لكل يوم وكل مناسبة.',            img: './gl-bag-black.webp',     studio: './gl-studio-black.webp', alt: './gl-alt-black.webp' },
   ],
 
   REVIEWS: [
@@ -156,7 +156,7 @@ window.GLINE = {
       'استبدال خلال 14 يوم',
       'سعر موحّد 700 ج.م',
     ];
-    const tickerHTML = ticker.concat(ticker).map(t => `<span>${t}<i>·</i></span>`).join('');
+    const tickerHTML = ticker.concat(ticker, ticker, ticker).map(t => `<span>${t}<i>·</i></span>`).join('');
 
     const navHTML = this.NAV.map(n =>
       `<a href="${n.href}" ${activePage === n.key ? 'aria-current="page"' : ''}>${n.label}</a>`
@@ -196,6 +196,7 @@ window.GLINE = {
       </div>`;
 
     const footerHTML = `
+      <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-top">
           <div class="footer-brand">
@@ -229,7 +230,6 @@ window.GLINE = {
             <a href="return.html">طلب استبدال</a>
           </div>
         </div>
-        <div class="footer-word" aria-hidden="true">G-LINE</div>
         <div class="footer-bottom">
           <span>© 2027 G-LINE — كل الحقوق محفوظة</span>
           <div class="pay-badges">
@@ -237,7 +237,8 @@ window.GLINE = {
             <span class="pay-badge">Vodafone Cash</span>
           </div>
         </div>
-      </div>`;
+      </div>
+      </footer>`;
 
     const bottomHTML = `
       <div class="bottom-spacer"></div>
@@ -249,7 +250,11 @@ window.GLINE = {
           <span class="tab-badge-wrap">${ic.bag}<span class="badge" data-cart-badge>0</span></span><span>الحقيبة</span>
         </a>
       </nav>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <a class="brandmark" href="index.html" aria-label="G-LINE — 700 ج.م">
+        <img src="./gl-logo.webp" width="34" height="34" alt="" />
+        <span>700 <small>ج.م</small></span>
+      </a>`;
 
     const hSlot = document.getElementById('shellHeader');
     const fSlot = document.getElementById('shellFooter');
@@ -290,7 +295,6 @@ window.GLINE = {
     this.syncBadges();
     this.initMotion();
     this.initAccordions();
-    this.initCursor();
     this.initMagnetic();
     this.initStickyBuy();
   },
@@ -395,8 +399,8 @@ window.GLINE = {
     els.forEach(el => io.observe(el));
   },
 
-  /* ---------- custom cursor (fine pointers only) ---------- */
-  initCursor() {
+  /* ---------- custom cursor (disabled) ---------- */
+  initCursorOff() {
     if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (document.querySelector('.cursor-ring')) return;
@@ -464,7 +468,4 @@ window.GLINE = {
       </button>`).join('');
   },
 
-  specsHTML() {
-    return this.SPECS.map(s => `<div class="spec"><dt>${s.k}</dt><dd>${s.v}</dd></div>`).join('');
-  },
 };

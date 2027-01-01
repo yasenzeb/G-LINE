@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>شنطة G-LINE | التفاصيل والألوان</title>
-<meta name="description" content="شنطة G-LINE — موديل baguette بستة ألوان، مقاس 27 × 11 × 7 سم، جلد صناعي مات وأزرار ذهبية. سعر موحّد 700 ج.م." />
+<meta name="description" content="شنطة G-LINE — موديل baguette بستة ألوان وأزرار ذهبية، سعر موحّد 700 ج.م، وشحن لكل محافظات مصر." />
 <meta name="theme-color" content="#C42D5C" />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <meta property="og:type" content="product" />
@@ -35,6 +35,7 @@
     <div class="gallery">
       <div class="gallery-main" id="mainBox">
         <img id="mainImg" src="./gl-studio-merlot.webp" width="1200" height="1200" alt="شنطة G-LINE" fetchpriority="high" />
+        <img class="alt" id="altImg" src="./gl-alt-merlot.webp" width="1200" height="1200" alt="" aria-hidden="true" />
       </div>
       <div class="thumbs" id="thumbRow">
         <button type="button" class="thumb" aria-pressed="true" aria-label="ستوديو"><img src="./gl-studio-merlot.webp" alt="ستوديو" /></button>
@@ -45,27 +46,22 @@
 
     <div class="product-info">
       <span class="stock" id="stockBadge">متوفر — 9 قطع</span>
-      <h1 id="prodTitle">شنطة G-LINE — نبيتي / بوردو</h1>
+      <h1 id="prodTitle">شنطة G-LINE — برغندي</h1>
       <p class="product-meta" id="prodMeta">MERLOT · Pantone 19-1534 TCX</p>
       <div class="product-price">700 <span>ج.م</span></div>
       <p class="product-desc" id="prodDesc">درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.</p>
 
       <p style="font-size:var(--t-sm);font-weight:700;margin-top:var(--s5)">اختاري اللون</p>
       <div class="chips" id="swatchWrap">
-        <button type="button" class="swatch" data-color="merlot" aria-pressed="true"><span class="dot" style="background:#6B1F2A" aria-hidden="true"></span><span>نبيتي / بوردو</span></button>
+        <button type="button" class="swatch" data-color="merlot" aria-pressed="true"><span class="dot" style="background:#6B1F2A" aria-hidden="true"></span><span>برغندي</span></button>
         <button type="button" class="swatch" data-color="yellow" aria-pressed="false"><span class="dot" style="background:#EBD69F" aria-hidden="true"></span><span>أصفر زبدي</span></button>
         <button type="button" class="swatch" data-color="olive" aria-pressed="false"><span class="dot" style="background:#5A5A42" aria-hidden="true"></span><span>زيتي</span></button>
-        <button type="button" class="swatch" data-color="chocolate" aria-pressed="false"><span class="dot" style="background:#4F3C35" aria-hidden="true"></span><span>بني شوكولاتة</span></button>
-        <button type="button" class="swatch" data-color="cream" aria-pressed="false"><span class="dot" style="background:#D3BFA6" aria-hidden="true"></span><span>بيج كريمي</span></button>
+        <button type="button" class="swatch" data-color="chocolate" aria-pressed="false"><span class="dot" style="background:#4F3C35" aria-hidden="true"></span><span>بني شيكولاتة</span></button>
+        <button type="button" class="swatch" data-color="cream" aria-pressed="false"><span class="dot" style="background:#D3BFA6" aria-hidden="true"></span><span>بيتش كريمي</span></button>
         <button type="button" class="swatch" data-color="black" aria-pressed="false"><span class="dot" style="background:#2F2F2D" aria-hidden="true"></span><span>أسود</span></button>
       </div>
 
-      <dl class="specs" id="specWrap">
-        <div class="spec"><dt>المقاس</dt><dd>27 × 11 × 7 سم</dd></div>
-        <div class="spec"><dt>الخامة</dt><dd>جلد صناعي مستورد مات</dd></div>
-        <div class="spec"><dt>الجيوب</dt><dd>جيب رئيسي + داخلي بسحاب</dd></div>
-        <div class="spec"><dt>الوزن والحزام</dt><dd>340 جم · حزام 29 سم</dd></div>
-      </dl>
+
 
       <div class="qty-row">
         <span style="font-size:var(--t-sm);font-weight:700">الكمية</span>
@@ -77,8 +73,8 @@
       </div>
 
       <div class="product-actions">
-        <button type="button" class="btn btn-primary" id="addBtn" data-magnetic>أضيفي للحقيبة</button>
-        <button type="button" class="btn btn-ghost" id="buyNowBtn">اشتري دلوقتي</button>
+        <button type="button" class="btn btn-primary" id="addBtn" data-magnetic>أضيف للحقيبة</button>
+        <button type="button" class="btn btn-ghost" id="buyNowBtn">شراء الآن</button>
       </div>
 
       <div class="acc" data-acc style="margin-top:var(--s6)">
@@ -86,10 +82,7 @@
           <button class="acc-btn" type="button">الشحن والاستبدال<span class="plus">+</span></button>
           <div class="acc-panel"><div>توصيل لكل محافظات مصر خلال 1–4 أيام عمل، ومصاريف الشحن بتتحسب حسب المحافظة في صفحة الطلب. الاستبدال متاح خلال 14 يوم من الاستلام. <a href="shipping.html" style="color:var(--brand);text-decoration:underline">تفاصيل الشحن</a> · <a href="returns.html" style="color:var(--brand);text-decoration:underline">سياسة الاستبدال</a>.</div></div>
         </div>
-        <div class="acc-item">
-          <button class="acc-btn" type="button">الخامة والعناية<span class="plus">+</span></button>
-          <div class="acc-panel"><div>جلد صناعي مستورد مات. امسحيها بقماشة ناعمة جافة، وبعّديها عن الشمس المباشرة والمياه. الأزرار الذهبية مطليّة ومقاومة للصدأ.</div></div>
-        </div>
+
         <div class="acc-item">
           <button class="acc-btn" type="button">إيه اللي جوه العلبة؟<span class="plus">+</span></button>
           <div class="acc-panel"><div>الشنطة نفسها في كيس قماش، حزام كتف قابل للتعديل، وكارت ضمان الاستبدال 14 يوم.</div></div>
@@ -111,7 +104,7 @@
 
 <div class="sticky-buy" id="stickyBuy">
   <span class="price">700 ج.م</span>
-  <button class="btn btn-primary" type="button" id="stickyAdd">أضيفي للحقيبة</button>
+  <button class="btn btn-primary" type="button" id="stickyAdd">أضيف للحقيبة</button>
 </div>
 
 <div id="shellFooter"></div>
@@ -151,6 +144,8 @@
     if (tab.mode === 'contain') box.classList.add('contain');
     if (tab.mode === 'zoom') box.classList.add('zoom');
     img.src = currentTab === 'img' ? c.img : c.studio;
+    const altImg = document.getElementById('altImg');
+    if (altImg) altImg.src = c.alt;
     img.alt = `شنطة G-LINE — ${c.ar}`;
 
     document.getElementById('thumbRow').innerHTML = TABS.map(t => `
@@ -167,7 +162,7 @@
         <a class="pcard-media" href="product.html?color=${x.id}" aria-label="شنطة G-LINE — ${x.ar}">
           <span class="pcard-num">0${i + 1}</span>
           <img class="cut" src="${x.img}" width="700" height="700" alt="شنطة G-LINE — ${x.ar}" loading="lazy" />
-          <img class="studio" src="${x.studio}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
+          <img class="alt" src="${x.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
           <span class="pcard-dot" style="background:${x.hex}" aria-hidden="true"></span>
         </a>
         <span class="pcard-en">${x.en}</span>
