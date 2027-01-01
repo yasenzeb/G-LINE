@@ -262,6 +262,19 @@ window.GLINE = {
     if (fSlot) fSlot.innerHTML = footerHTML;
     document.body.insertAdjacentHTML('beforeend', bottomHTML);
 
+    /* the fixed watermark only appears once the hero (which carries its own badge) is out of view */
+    const bm = document.querySelector('.brandmark');
+    const heroEl = document.querySelector('.hero');
+    if (bm) {
+      if (!heroEl) bm.classList.add('on');
+      else {
+        const bmTick = () => bm.classList.toggle('on', window.scrollY > window.innerHeight * 0.6);
+        bmTick();
+        window.addEventListener('scroll', bmTick, { passive: true });
+      }
+    }
+
+
     /* theme */
     const toggle = document.getElementById('themeToggle');
     const applyTheme = t => {
