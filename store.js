@@ -828,7 +828,7 @@ window.GLINE = {
       <div class="ck-shell">
         <div class="ck-bar">
           <span class="ck-plate" aria-hidden="true">${this.ic.cookie}</span>
-          <p class="ck-text">بنستخدم كوكيز ضرورية لتشغيل الموقع (زي سلة الطلب وتفضيل الوضع الليلي) وكوكيز إحصائية مجهولة علشان نعرف الصفحات اللي بتتفوق. مفيش إعلانات ولا بيع بيانات، والموقع شغال عادي لو رفضت.</p>
+          <p class="ck-text"><span class="ck-long">بنستخدم كوكيز ضرورية لتشغيل الموقع (زي سلة الطلب وتفضيل الوضع الليلي) وكوكيز إحصائية مجهولة علشان نعرف الصفحات اللي بتتفوق. مفيش إعلانات ولا بيع بيانات، والموقع شغال عادي لو رفضت.</span><span class="ck-short">كوكيز ضرورية وإحصائية بس — مفيش إعلانات ولا بيع بيانات.</span></p>
           <div class="ck-actions">
             <button type="button" class="ck-btn ck-btn-solid ck-only-closed" data-ck="accept">موافق</button>
             <button type="button" class="ck-btn ck-btn-line ck-only-closed" data-ck="reject">رفض</button>

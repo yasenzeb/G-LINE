@@ -109,8 +109,8 @@ async function showApp(){
 }
 function doLogout(){localStorage.removeItem(SESSION_KEY);location.reload();}
 /* ══ SIDEBAR ══ */
-function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-overlay').classList.toggle('show');}
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-overlay').classList.remove('show');}
+function toggleSidebar(){var sb=document.getElementById('sidebar'),ov=document.getElementById('sidebar-overlay'),bt=document.getElementById('menu-toggle');var open=!sb.classList.contains('open');sb.classList.toggle('open',open);ov.classList.toggle('show',open);if(bt)bt.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'':'';}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-overlay').classList.remove('show');var bt=document.getElementById('menu-toggle');if(bt)bt.setAttribute('aria-expanded','false');}
 
 /* ══ PANELS ══ */
 function switchPanel(el){

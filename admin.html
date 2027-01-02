@@ -63,9 +63,13 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199}
 .sidebar-overlay.show{display:block}
 
-.mobile-topbar{display:none;position:fixed;top:0;left:0;right:0;height:58px;background:var(--surface);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 16px;z-index:198}
+.mobile-topbar{display:none;position:fixed;top:0;left:0;right:0;height:calc(58px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--surface);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 16px;z-index:198}
 .mobile-topbar .brand{font-size:1.1rem;font-weight:900;font-style:italic;color:var(--gold)}
-.menu-toggle{background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;padding:6px}
+.menu-toggle{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);font-size:.78rem;font-weight:800;cursor:pointer;padding:9px 12px;border-radius:11px;min-height:42px}
+.menu-toggle:active{transform:scale(.97)}
+.hamburger{display:flex;flex-direction:column;justify-content:space-between;width:20px;height:14px}
+.hamburger span{display:block;height:2.5px;border-radius:2px;background:currentColor}
+.menu-toggle-label{font-size:.78rem}
 
 .main{margin-right:var(--sidebar-w);min-height:100vh;padding:28px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
@@ -255,7 +259,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <!-- ADMIN APP -->
 <div id="admin-app">
   <div class="mobile-topbar">
-    <button class="menu-toggle" data-ev="click" data-fn="toggleSidebar"><i class="fas fa-bars"></i></button>
+    <button class="menu-toggle" id="menu-toggle" aria-label="القائمة" aria-expanded="false" data-ev="click" data-fn="toggleSidebar"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-toggle-label">القائمة</span></button>
     <div class="brand"><img src="./codo-mark.webp" alt="" style="height:20px;width:auto;vertical-align:-3px;margin-left:6px" />codo</div>
     <div style="width:32px"></div>
   </div>
@@ -322,9 +326,12 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <p style="font-size:.82rem;color:var(--muted);margin:6px 0 12px">فعّلي الإشعارات على الجهاز ده عشان يوصلك تنبيه مع كل أوردر جديد أو إيصال بيترفع — من غير ما تفتحي الصفحة.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="btn btn-gold" id="push-enable-btn" data-ev="click" data-fn="enablePush"><i class="fas fa-bell"></i> فعّل الإشعارات</button>
+          <button class="btn btn-ghost" id="push-retry-btn" data-ev="click" data-fn="enablePush" style="display:none"><i class="fas fa-rotate-right"></i> أعد المحاولة</button>
           <button class="btn btn-ghost" data-ev="click" data-fn="testPush"><i class="fas fa-paper-plane"></i> إشعار تجريبي</button>
-          <span id="push-status" style="font-size:.8rem"></span>
+          <button class="btn btn-ghost" id="push-install-help" data-ev="click" data-fn="pwaInstall" style="display:none"><i class="fas fa-mobile-screen"></i> إزاي تثبّت التطبيق</button>
         </div>
+        <div id="push-status" style="font-size:.82rem;margin-top:10px;line-height:1.7"></div>
+        <div id="push-diag" style="font-size:.7rem;color:var(--muted);margin-top:6px;opacity:.8"></div>
       </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-tshirt"></i></div><div><div class="stat-val" id="stat-total">—</div><div class="stat-lbl">إجمالي المنتجات</div></div></div>
@@ -895,10 +902,10 @@ tbody td{padding:12px 14px;vertical-align:middle}
 </div>
 
 <script src="./js/csp.js?v=20270102c"></script>
-<script src="./js/admin.js?v=20270102c"></script>
+<script src="./js/admin.js?v=20270102e"></script>
 <script src="./js/cms.js?v=20270102c"></script>
-<script src="./js/pwa.js?v=20270102c"></script>
-<script src="./js/push.js?v=20270102d"></script>
+<script src="./js/pwa.js?v=20270102e"></script>
+<script src="./js/push.js?v=20270102e"></script>
 
 <!-- ORDER DETAILS -->
 <div id="order-details-modal" style="display:none">
