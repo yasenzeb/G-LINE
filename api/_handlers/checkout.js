@@ -4,7 +4,6 @@ import { setCors, fail, newOrderCode, clientIp, cleanText } from '../_lib/http.j
 import { decodeReceipt, shrinkReceipt } from '../_lib/image.js';
 import { isRateLimited } from '../_lib/auth.js';
 import { notifyNewOrder } from '../_lib/notify.js';
-import { verifyCaptcha } from '../_lib/captcha.js';
 
 const PHONE_RE = /^01[0125][0-9]{8}$/;
 const PAYMENT_METHODS = ['cod', 'instapay', 'vfcash', 'full'];
@@ -60,9 +59,9 @@ export default async function handler(req, res) {
       if (item.qty > MAX_QTY) return fail(res, 400, `أقصى كمية للّون الواحد ${MAX_QTY}.`);
     }
 
-    // simple captcha: the checkout page asks an easy sum before the order goes through
-    if (!verifyCaptcha(body.captchaToken, body.captchaAnswer)) {
-      return fail(res, 400, 'جاوبي سؤال التحقق (الجمع) وجرّبي تاني.');
+    // honeypot: a field no customer ever sees; only bots fill it in
+    if (String(body.coWebsite || '').trim()) {
+      return fail(res, 400, 'مش قادرين نسجل الطلب ده. جرّبي تاني أو كلّمينا على واتساب.');
     }
 
     // the same phone cannot flood the shop with orders either

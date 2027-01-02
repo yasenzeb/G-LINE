@@ -60,9 +60,9 @@
       <div class="qty-row">
         <span style="font-size:var(--t-sm);font-weight:700">الكمية</span>
         <div class="qty">
-          <button type="button" onclick="setQty(-1)" aria-label="تقليل الكمية">−</button>
+          <button type="button" data-ev="click" data-fn="setQty" data-args='[-1]' aria-label="تقليل الكمية">−</button>
           <output id="qtyVal">1</output>
-          <button type="button" onclick="setQty(1)" aria-label="زيادة الكمية">+</button>
+          <button type="button" data-ev="click" data-fn="setQty" data-args='[1]' aria-label="زيادة الكمية">+</button>
         </div>
       </div>
 
@@ -104,120 +104,8 @@
 </div>
 
 <div id="shellFooter"></div>
+<script src="./js/csp.js"></script>
 <script src="./store.js"></script>
-<script>
-  GLINE.initShell('product');
-  GLINE.loadData();
-
-  const params = new URLSearchParams(location.search);
-  let currentColorId = GLINE.getColor(params.get('color') || 'merlot').id;
-  let currentTab = 'studio';
-  let qty = 1;
-
-  const defaultViews = c => ([
-    { key: 'studio', label: 'ستوديو', src: c.studio, mode: 'cover' },
-    { key: 'img', label: 'الشنطة', src: c.img, mode: 'contain' },
-    { key: 'side', label: 'من الجنب', src: c.alt, mode: 'cover' },
-  ]);
-  const viewsOf = c => c.views || defaultViews(c);
-
-  function setQty(d) {
-    qty = Math.max(1, Math.min(9, qty + d));
-    document.getElementById('qtyVal').textContent = qty;
-  }
-
-  function render() {
-    const c = GLINE.getColor(currentColorId);
-    document.getElementById('crumbColor').textContent = `شنطة G-LINE — ${c.ar}`;
-    document.getElementById('stockBadge').textContent = c.stock;
-    document.getElementById('prodTitle').textContent = `شنطة G-LINE — ${c.ar}`;
-    document.getElementById('prodMeta').textContent = `${c.en} · Pantone ${c.pantone}`;
-    document.getElementById('prodDesc').textContent = c.desc;
-    document.title = `شنطة G-LINE ${c.ar} | التفاصيل`;
-
-    const price = GLINE.priceOf(c.id) || GLINE.PRICE;
-    const prodPrice = document.getElementById('prodPrice');
-    if (prodPrice) prodPrice.innerHTML = `${price} <span>ج.م</span>`;
-    const stickyPrice = document.getElementById('stickyPrice');
-    if (stickyPrice) stickyPrice.textContent = `${price} ج.م`;
-
-    const box = document.getElementById('mainBox');
-    const img = document.getElementById('mainImg');
-    const views = viewsOf(c);
-    const tab = views.find(t => t.key === currentTab) || views[0];
-    currentTab = tab.key;
-    box.classList.remove('contain', 'zoom', 'is-angle');
-    if (tab.mode === 'contain') box.classList.add('contain');
-    img.src = tab.src;
-    img.alt = `شنطة G-LINE — ${c.ar} · ${tab.label}`;
-    const altImg = document.getElementById('altImg');
-    if (altImg) {
-      altImg.src = c.alt;
-      box.classList.toggle('is-angle', tab.key === 'angle' || tab.key === 'side');
-    }
-
-    const row = document.getElementById('thumbRow');
-    row.classList.toggle('four', views.length === 4);
-    row.innerHTML = views.map(t => `
-      <button type="button" class="thumb" aria-pressed="${currentTab === t.key}" onclick="pickTab('${GLINE.esc(t.key)}')" aria-label="${GLINE.esc(t.label)}">
-        <img src="${GLINE.esc(t.src)}" alt="${GLINE.esc(t.label)}" loading="lazy" />
-      </button>`).join('');
-
-    const wrap = document.getElementById('swatchWrap');
-    wrap.innerHTML = GLINE.swatchHTML(currentColorId);
-    wrap.querySelectorAll('.swatch').forEach(b => b.onclick = () => pickColor(b.dataset.color));
-
-    document.getElementById('otherGrid').innerHTML = GLINE.COLORS.filter(x => x.id !== c.id).slice(0, 3).map((x, i) => `
-      <article class="pcard">
-        <a class="pcard-media" href="product.html?color=${encodeURIComponent(x.id)}" aria-label="شنطة G-LINE — ${GLINE.esc(x.ar)}">
-          <span class="pcard-num">0${i + 1}</span>
-          <img class="cut" src="${GLINE.esc(x.img)}" width="700" height="700" alt="شنطة G-LINE — ${GLINE.esc(x.ar)}" loading="lazy" />
-          <img class="alt" src="${GLINE.esc(x.alt)}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
-          <span class="pcard-dot" style="background:${GLINE.esc(x.hex)}" aria-hidden="true"></span>
-        </a>
-        <span class="pcard-en">${GLINE.esc(x.en)}</span>
-        <h3><a href="product.html?color=${encodeURIComponent(x.id)}">شنطة G-LINE — ${GLINE.esc(x.ar)}</a></h3>
-        <div class="pcard-price">${GLINE.priceOf(x.id)} <span>ج.م</span></div>
-      </article>`).join('');
-  }
-
-  function pickTab(tab) { currentTab = tab; render(); }
-  function pickColor(id) {
-    currentColorId = id;
-    history.replaceState(null, '', `product.html?color=${id}`);
-    render();
-  }
-
-  document.getElementById('addBtn').onclick = () => GLINE.addToCart(currentColorId, qty);
-  document.getElementById('buyNowBtn').onclick = () => {
-    GLINE.addToCart(currentColorId, qty);
-    location.href = 'checkout.html';
-  };
-
-  const stickyAdd = document.getElementById('stickyAdd');
-  if (stickyAdd) stickyAdd.onclick = () => GLINE.addToCart(currentColorId, qty);
-
-  const specData = [
-    { ic: 'ruler',  k: 'المقاس',    v: GLINE.SPECS[0].v },
-    { ic: 'swatch', k: 'الخامة',    v: GLINE.SPECS[1].v },
-    { ic: 'truck',  k: 'الشحن',     v: 'حسب المحافظة — من 1 لـ 6 أيام عمل' },
-    { ic: 'box',    k: 'مصاريف الشحن', v: '80 ج.م · 120 ج.م للصعيد والحدودية' },
-  ];
-  document.getElementById('specGrid').innerHTML = specData.map(sp => `
-    <div class="spec">
-      <span class="spec-ic">${GLINE.ic[sp.ic]}</span>
-      <span class="spec-copy"><b>${sp.k}</b><span>${sp.v}</span></span>
-    </div>`).join('');
-
-  render();
-  GLINE.refreshReveals();
-
-  /* the admin panel may own the catalogue — re-render when live data lands */
-  GLINE.onData(() => {
-    if (!GLINE.COLORS.some(c => c.id === currentColorId)) currentColorId = GLINE.COLORS[0].id;
-    render();
-    GLINE.refreshReveals();
-  });
-</script>
+<script src="./js/product.js"></script>
 </body>
 </html>

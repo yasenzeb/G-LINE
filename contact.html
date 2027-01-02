@@ -60,18 +60,8 @@
 </main>
 
 <div id="shellFooter"></div>
+<script src="./js/csp.js"></script>
 <script src="./store.js"></script>
-<script>
-  GLINE.initShell('contact');
-  /* WhatsApp card appears only when a real number is set in store.js */
-  if (GLINE.CONTACT.whatsapp) {
-    const card = document.getElementById('waCard');
-    const num = GLINE.CONTACT.whatsapp.replace(/\D/g, '');
-    card.hidden = false;
-    card.style.cursor = 'pointer';
-    document.getElementById('waText').textContent = GLINE.CONTACT.whatsapp;
-    card.addEventListener('click', () => window.open(`https://wa.me/${num}`, '_blank', 'noopener'));
-  }
-</script>
+<script src="./js/contact.js"></script>
 </body>
 </html>

@@ -88,11 +88,8 @@
 </main>
 
 <div id="shellFooter"></div>
+<script src="./js/csp.js"></script>
 <script src="./store.js"></script>
-<script>
-  GLINE.initShell('shipping');
-  document.getElementById('govRows').innerHTML = GLINE.GOVERNORATES
-    .map(g => `<tr><td>${g.name}</td><td class="num">${g.fee} ج.م</td><td>${g.eta}</td></tr>`).join('');
-</script>
+<script src="./js/shipping.js"></script>
 </body>
 </html>

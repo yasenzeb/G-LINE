@@ -63,7 +63,7 @@ export async function shrinkReceipt(buffer, declaredMime = '') {
     throw err;
   }
 
-  const OPTS = { failOn: false, limitInputPixels: 40_000_000 };
+  const OPTS = { failOn: 'none', limitInputPixels: 40_000_000 };
   let meta = null;
   try {
     meta = await sharp(buffer, OPTS).metadata();
@@ -73,14 +73,16 @@ export async function shrinkReceipt(buffer, declaredMime = '') {
 
   let makePipeline = null;
   let sourceFormat = meta && meta.format ? meta.format : null;
+  const looksHeic = sniffImage(buffer) === 'image/heic'
+    || /hei/i.test(String(declaredMime || ''))
+    || /^hei/i.test(String(sourceFormat || ''));
 
-  if (meta && meta.width && meta.height && meta.format) {
+  if (!looksHeic && meta && meta.width && meta.height && meta.format) {
     makePipeline = (w, quality) => sharp(buffer, OPTS)
       .rotate().resize({ width: w, withoutEnlargement: true }).jpeg({ quality, mozjpeg: true });
   } else {
     // HEIC/HEIF: the sharp build on the server has no HEVC decoder, so decode it in WASM first
-    const isHeic = (declaredMime || '').toLowerCase().includes('hei') || sniffImage(buffer) === 'image/heic';
-    if (!isHeic) throw new Error(IMAGE_ERRORS.notImage);
+    if (!looksHeic) throw new Error(IMAGE_ERRORS.notImage);
     let raw = null;
     try {
       const mod = await import('heic-decode');
