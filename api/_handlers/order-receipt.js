@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     }
     let shrunk;
     try {
-      shrunk = await shrinkReceipt(decoded.buffer);
+      shrunk = await shrinkReceipt(decoded.buffer, decoded.declaredMime || decoded.mime || '');
     } catch (imgErr) {
       return fail(res, imgErr.statusCode || 400, imgErr.message);
     }

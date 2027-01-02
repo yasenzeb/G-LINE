@@ -52,7 +52,7 @@ export function decodeReceipt(dataUrl) {
 }
 
 /** Shrink to max 1600px wide JPEG around 80% quality, stepping down until it is under the target. */
-export async function shrinkReceipt(buffer) {
+export async function shrinkReceipt(buffer, declaredMime = '') {
   let sharp;
   try {
     sharp = (await import('sharp')).default;
@@ -62,22 +62,56 @@ export async function shrinkReceipt(buffer) {
     err.statusCode = 503;
     throw err;
   }
-  let meta;
+
+  const OPTS = { failOn: false, limitInputPixels: 40_000_000 };
+  let meta = null;
   try {
-    meta = await sharp(buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+    meta = await sharp(buffer, OPTS).metadata();
   } catch (e) {
-    throw new Error(IMAGE_ERRORS.notImage);
+    meta = null;
   }
-  // anything sharp cannot read as a picture (video, pdf, text) is not a receipt
-  if (!meta || !meta.width || !meta.height || !meta.format) throw new Error(IMAGE_ERRORS.notImage);
+
+  let makePipeline = null;
+  let sourceFormat = meta && meta.format ? meta.format : null;
+
+  if (meta && meta.width && meta.height && meta.format) {
+    makePipeline = (w, quality) => sharp(buffer, OPTS)
+      .rotate().resize({ width: w, withoutEnlargement: true }).jpeg({ quality, mozjpeg: true });
+  } else {
+    // HEIC/HEIF: the sharp build on the server has no HEVC decoder, so decode it in WASM first
+    const isHeic = (declaredMime || '').toLowerCase().includes('hei') || sniffImage(buffer) === 'image/heic';
+    if (!isHeic) throw new Error(IMAGE_ERRORS.notImage);
+    let raw = null;
+    try {
+      const mod = await import('heic-decode');
+      const decode = mod.default || mod;
+      raw = await decode({ buffer });
+    } catch (e) {
+      console.error('[image] heic decode failed', e && e.message);
+    }
+    if (!raw || !raw.width || !raw.height || !raw.data) throw new Error(IMAGE_ERRORS.notImage);
+    sourceFormat = 'heic';
+    const { width, height, data } = raw;
+    makePipeline = (w, quality) => {
+      const target = Math.min(w, width);
+      return sharp(Buffer.from(data), { raw: { width, height, channels: 4 }, limitInputPixels: 40_000_000 })
+        .resize({ width: target, withoutEnlargement: true }).jpeg({ quality, mozjpeg: true });
+    };
+    meta = { width, height };
+  }
+
   const width = Math.min(MAX_WIDTH, meta.width);
   let quality = 82;
-  let out = await sharp(buffer, { limitInputPixels: 40_000_000 })
-    .rotate().resize({ width, withoutEnlargement: true }).jpeg({ quality, mozjpeg: true }).toBuffer();
-  while (out.length > TARGET_BYTES && quality > 35) {
-    quality -= 10;
-    out = await sharp(buffer, { limitInputPixels: 40_000_000 })
-      .rotate().resize({ width, withoutEnlargement: true }).jpeg({ quality, mozjpeg: true }).toBuffer();
+  let out;
+  try {
+    out = await makePipeline(width, quality).toBuffer();
+    while (out.length > TARGET_BYTES && quality > 35) {
+      quality -= 10;
+      out = await makePipeline(width, quality).toBuffer();
+    }
+  } catch (e) {
+    console.error('[image] shrink failed', e && e.message);
+    throw new Error(IMAGE_ERRORS.broken);
   }
-  return { buffer: out, mime: 'image/jpeg', width, quality, bytes: out.length, sourceFormat: meta.format };
+  return { buffer: out, mime: 'image/jpeg', width, quality, bytes: out.length, sourceFormat };
 }
