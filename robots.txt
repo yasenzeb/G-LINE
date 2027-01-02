@@ -1,10 +1,7 @@
+# ── SEO switch: indexing is OFF until the real domain is live ──
+# To turn indexing back on for the new domain:
+#   1. replace the two lines under "User-agent: *" with:  Allow: /
+#   2. add:  Sitemap: https://<new-domain>/sitemap.xml
+#   3. remove the X-Robots-Tag header from vercel.json (one block, see SEO.md)
 User-agent: *
-Allow: /
-Disallow: /invoice.html
-Disallow: /admin.html
-Disallow: /checkout.html
-Disallow: /cart.html
-Disallow: /my-orders.html
-Disallow: /api/
-
-Sitemap: https://g-line-eta.vercel.app/sitemap.xml
+Disallow: /
