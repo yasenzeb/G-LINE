@@ -398,7 +398,7 @@ window.GLINE = {
         <div class="footer-top">
           <div class="footer-brand">
             <img src="./gl-logo.webp" width="56" height="56" alt="G-LINE" />
-            <p>شنطة واحدة، ستة أمزجة، وسعر واحد. بنصنع قطعة تنفع كل يوم وكل لبس.</p>
+            <p>شنطة واحدة، سبعة أمزجة، وسعر واحد. بنصنع قطعة تنفع كل يوم وكل لبس.</p>
             <div class="footer-social">
               ${this.CONTACT.tiktok ? `<a href="${this.CONTACT.tiktok}" target="_blank" rel="noopener" aria-label="تيك توك" title="تيك توك">${ic.tiktok}</a>` : ''}
               ${this.CONTACT.instagram ? `<a href="${this.CONTACT.instagram}" target="_blank" rel="noopener" aria-label="إنستجرام" title="إنستجرام">${ic.instagram}</a>` : ''}

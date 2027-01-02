@@ -21,7 +21,7 @@ GLINE.initShell('cart');
         <div class="panel empty">
           <h2>الحقيبة فاضية</h2>
           <p>لسه ماختارتيش لونك من شنطة G-LINE.</p>
-          <a href="index.html#collection" class="btn btn-primary">شوفي الست ألوان</a>
+          <a href="index.html#collection" class="btn btn-primary">شوفي السبع ألوان</a>
         </div>`;
       return;
     }
