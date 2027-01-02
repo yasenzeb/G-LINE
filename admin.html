@@ -274,7 +274,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
       <div class="nav-item" data-panel="files" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-folder-open"></i> إدارة الملفات</div>
       <div class="nav-item" data-panel="reviews" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-star"></i> إدارة الآراء</div>
       <div class="nav-item" data-panel="settings" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]' style="display:none"><i class="fas fa-sliders-h"></i> الإعدادات</div>
-      <a class="nav-item" href="admin-settings.html"><i class="fas fa-palette"></i> شكل المتجر والنصوص</a>
+      <div class="nav-item" data-panel="cms" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-palette"></i> شكل المتجر والنصوص</div>
     </nav>
     <div class="sidebar-footer">
       <a href="index.html" target="_blank"><i class="fas fa-external-link-alt"></i> عرض المتجر</a>
@@ -333,6 +333,10 @@ tbody td{padding:12px 14px;vertical-align:middle}
             <label>سعر التكلفة بالجملة (ج.م) *</label>
             <input type="number" id="f-cost-price" placeholder="1500" min="0">
             <div class="form-error" id="err-cost-price"></div>
+          </div>
+          <div class="form-group">
+            <label>المخزون (عدد القطع)</label>
+            <input type="number" id="f-stock" min="0" placeholder="10">
           </div>
           <div class="form-group full">
             <label>وصف المنتج (اختياري)</label>
@@ -608,6 +612,71 @@ tbody td{padding:12px 14px;vertical-align:middle}
     </section>
 
     <!-- SETTINGS -->
+
+    <section class="panel" id="panel-cms">
+      <div class="form-card">
+        <h3><i class="fas fa-palette"></i> ألوان المتجر</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اللون الأساسي (Primary)</label>
+            <input type="color" id="cms-primary" style="height:44px;padding:4px">
+            <input type="text" id="cms-primary-hex" dir="ltr" maxlength="7" placeholder="#C42D5C" style="margin-top:8px">
+          </div>
+          <div class="form-group">
+            <label>لون التمييز (Accent)</label>
+            <input type="color" id="cms-accent" style="height:44px;padding:4px">
+            <input type="text" id="cms-accent-hex" dir="ltr" maxlength="7" placeholder="#D64471" style="margin-top:8px">
+          </div>
+          <div class="form-group">
+            <label>لون الخلفية</label>
+            <input type="color" id="cms-background" style="height:44px;padding:4px">
+            <input type="text" id="cms-background-hex" dir="ltr" maxlength="7" placeholder="#FBF6F3" style="margin-top:8px">
+          </div>
+          <div class="form-group">
+            <label>لون النص</label>
+            <input type="color" id="cms-text" style="height:44px;padding:4px">
+            <input type="text" id="cms-text-hex" dir="ltr" maxlength="7" placeholder="#17100F" style="margin-top:8px">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h3><i class="fas fa-image"></i> اللوجو</h3>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <img id="cms-logo-preview" src="./gl-logo.webp" alt="اللوجو الحالي" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--border);background:var(--surface)" />
+          <input type="file" id="cms-logo-file" accept="image/png,image/jpeg,image/webp" style="flex:1;min-width:180px" />
+          <button class="btn btn-ghost" data-ev="click" data-fn="cmsUploadLogo" id="cms-logo-btn"><i class="fas fa-upload"></i> رفع اللوجو</button>
+        </div>
+        <div class="form-error" id="cms-logo-status" style="margin-top:10px"></div>
+      </div>
+
+      <div class="form-card">
+        <h3><i class="fas fa-font"></i> نصوص الواجهة</h3>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>عنوان الصفحة الرئيسية</label>
+            <input type="text" id="cms-hero-title" maxlength="120">
+          </div>
+          <div class="form-group full">
+            <label>الوصف تحت العنوان</label>
+            <textarea id="cms-hero-subtitle" maxlength="300"></textarea>
+          </div>
+          <div class="form-group">
+            <label>تسمية السعر (الشريط المتحرك)</label>
+            <input type="text" id="cms-price-label" maxlength="60">
+          </div>
+          <div class="form-group">
+            <label>سطر الفوتر</label>
+            <input type="text" id="cms-footer-line" maxlength="200">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-gold" data-ev="click" data-fn="cmsSave" id="cms-save-btn"><i class="fas fa-save"></i> حفظ التغييرات</button>
+        </div>
+        <div class="form-error" id="cms-status" style="margin-top:10px"></div>
+      </div>
+    </section>
+
     <section class="panel" id="panel-settings">
       <div class="form-card">
         <h3><i class="fas fa-wallet"></i> بيانات الدفع</h3>
@@ -700,6 +769,11 @@ tbody td{padding:12px 14px;vertical-align:middle}
           </label>
         </div>
 
+        <div class="form-group">
+          <label>المخزون (عدد القطع)</label>
+          <input type="number" id="edit-stock" min="0" placeholder="10">
+        </div>
+
         <!-- EDIT GALLERY -->
         <div class="form-group full">
           <label>صور المنتج (حتى 4 صور — اضغط "رئيسية" لتحديد صورة الواجهة)</label>
@@ -781,6 +855,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 
 <script src="./js/csp.js"></script>
 <script src="./js/admin.js"></script>
+<script src="./js/cms.js"></script>
 
 <!-- ORDER DETAILS -->
 <div id="order-details-modal" style="display:none">

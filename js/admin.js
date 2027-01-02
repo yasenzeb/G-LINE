@@ -127,6 +127,7 @@ function switchPanel(el){
   if(p==='orders')loadOrders();
   if(p==='files')loadFiles();
   if(p==='settings')loadSettingsPanel();
+  if(p==='cms'&&typeof loadCmsPanel==='function')loadCmsPanel();
 }
 function switchPanelById(id){const el=document.querySelector(`[data-panel="${id}"]`);if(el)switchPanel(el);}
 
@@ -676,6 +677,8 @@ async function submitAddProduct(){
     gallery:gallery,
     main_image_index:mIdx
   };
+  const stockVal=document.getElementById('f-stock')?document.getElementById('f-stock').value.trim():'';
+  if(stockVal!=='')payload.stock_qty=Math.max(0,parseInt(stockVal)||0);
   console.log('[submitAddProduct] → POST /api/products payload:', payload);
   try{
    const data=await api('POST','/api/products',payload);
@@ -738,6 +741,9 @@ function openEditModal(id){
   document.getElementById('edit-sizes').value=(Array.isArray(p.sizes)&&p.sizes.length)?p.sizes.join(','):'';
   setColorsInContainer('edit-colors-builder',p.colors||[]);
 
+  const stockBox = document.getElementById('edit-stock');
+  if (stockBox) stockBox.value = (p.stock_qty === null || p.stock_qty === undefined) ? '' : p.stock_qty;
+
   // Out of stock state
   const oosCheckbox = document.getElementById('edit-out-of-stock');
   if (oosCheckbox) {
@@ -782,6 +788,8 @@ async function submitEditProduct(){
     main_image_index:mIdx,
     is_out_of_stock:isOutOfStock
   };
+  const stockEdit=document.getElementById('edit-stock')?document.getElementById('edit-stock').value.trim():'';
+  if(stockEdit!=='')payload.stock_qty=Math.max(0,parseInt(stockEdit)||0);
   console.log('[submitEditProduct] → PUT /api/products/'+editingProductId+' payload:', payload);
   try{
     const data=await api('PUT',`/api/products?id=${editingProductId}`,payload);
