@@ -8,14 +8,27 @@
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 
+  const BUTTONS = ['pwa-install-btn', 'pwa-install-login'];
+
   function setLabel(text) {
-    const b = el('pwa-install-btn');
-    if (b) b.innerHTML = '<i class="fas fa-mobile-screen"></i> ' + text;
+    BUTTONS.forEach(id => {
+      const b = el(id);
+      if (b) b.innerHTML = '<i class="fas fa-mobile-screen"></i> ' + text;
+    });
   }
 
   function showButton() {
-    const b = el('pwa-install-btn');
-    if (b) b.style.display = '';
+    BUTTONS.forEach(id => {
+      const b = el(id);
+      if (b) b.style.display = 'flex';
+    });
+  }
+
+  function hideButtons() {
+    BUTTONS.forEach(id => {
+      const b = el(id);
+      if (b) b.style.display = 'none';
+    });
   }
 
   window.addEventListener('beforeinstallprompt', e => {
@@ -26,8 +39,7 @@
   });
 
   window.addEventListener('appinstalled', () => {
-    const b = el('pwa-install-btn');
-    if (b) b.style.display = 'none';
+    hideButtons();
     if (typeof toast === 'function') toast('✓ التطبيق اتثبّت على جهازك', 'success');
   });
 
@@ -36,10 +48,7 @@
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       deferredPrompt = null;
-      if (choice && choice.outcome === 'accepted') {
-        const b = el('pwa-install-btn');
-        if (b) b.style.display = 'none';
-      }
+      if (choice && choice.outcome === 'accepted') hideButtons();
       return;
     }
     /* iOS has no install API: show the exact taps instead of a dead button */
@@ -56,9 +65,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
-    const b = el('pwa-install-btn');
-    if (!b) return;
-    if (isStandalone()) { b.style.display = 'none'; return; }
+    if (isStandalone()) { hideButtons(); return; }
     if (isIOS) {
       showButton();
       setLabel('ثبّت على الآيفون');
