@@ -82,7 +82,11 @@ function buildPayload(body, { partial = false } = {}) {
     if (body[key] === '') { out[key] = null; continue; }
     out[key] = FREE_TEXT[key] ? cleanText(body[key], FREE_TEXT[key]) : String(body[key]).trim();
   }
+  /* an explicit null on stock_qty means "no stock limit" (the admin never typed a
+     count) — the order API treats null as unlimited, while 0 still means sold out */
+  if (body.stock_qty === null) out.stock_qty = null;
   for (const key of NUMBER_FIELDS) {
+    if (body.stock_qty === null && key === 'stock_qty') continue;
     if (body[key] !== undefined && body[key] !== '') {
       const n = parseInt(body[key], 10);
       if (Number.isNaN(n) || n < 0) throw new Error(`القيمة ${key} غير صالحة.`);
