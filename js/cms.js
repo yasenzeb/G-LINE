@@ -167,8 +167,6 @@
     p.addEventListener('input', () => { h.value = p.value.toUpperCase(); });
     h.addEventListener('input', () => { if (HEX_RE.test(h.value.trim())) p.value = h.value.trim(); });
   });
-})();
-
   window.cmsRestore = async function () {
     const t = token();
     if (!t) { say('سجّلي دخولك الأول.', true); return; }
@@ -188,3 +186,7 @@
       say(err.message || 'الاستعادة فشلت.', true);
     }
   };
+
+})();
+
+

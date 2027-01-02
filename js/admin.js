@@ -389,8 +389,11 @@ async function loadReviews(){
 
     allReviews=data.reviews||[];
   }catch(err){
-    allReviews=[];
-    toast('فشل تحميل الآراء: '+err.message,'error');
+    const box=document.getElementById('reviews-container');
+    if(box)box.innerHTML='<div class="empty-state">مقدرناش نجيب الآراء — '+htmlEsc(err.message)+'</div>';
+    showPanelError('reviews','loadReviews',err.message);
+    updateStats();
+    return;
   }
   renderReviews();updateStats();
 }
@@ -1069,8 +1072,8 @@ async function loadPromoCodes() {
     allPromoCodes = data.promocodes || [];
     renderPromoCodesTable();
   } catch (err) {
-    allPromoCodes = [];
-    renderPromoCodesTable();
+    const tbody = document.getElementById('promocodes-table-body');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">مقدرناش نجيب الأكواد — ' + htmlEsc(err.message) + '</div></td></tr>';
     showPanelError('promocodes','loadPromoCodes',err.message);
   }
 }

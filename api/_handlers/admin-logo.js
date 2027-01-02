@@ -8,6 +8,15 @@ const ALLOWED = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', '
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_EDGE = 512;
 
+/* magic bytes, not the browser's word for it */
+function sniffImage(buf) {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'image/png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+  return null;
+}
+
 async function readRaw(req) {
   if (Buffer.isBuffer(req.body)) return req.body;
   if (typeof req.body === 'string' && req.body.length) return Buffer.from(req.body, 'binary');
@@ -77,8 +86,14 @@ export default async function handler(req, res) {
       mime = parsed.mime;
     }
 
-    if (!ALLOWED[mime]) return fail(res, 400, 'صيغة اللوجو لازم تكون PNG أو JPG أو WEBP.');
     if (buffer.length > MAX_BYTES) return fail(res, 400, 'اللوجو كبير — الحد الأقصى 5 ميجا.');
+
+    /* the declared Content-Type is whatever the browser says; trust the bytes.
+       SVG is refused on purpose: it can carry script. */
+    const sniff = sniffImage(buffer);
+    if (!sniff) return fail(res, 400, 'الملف مش صورة PNG أو JPG أو WEBP — ارفعي صورة حقيقية.');
+    if (!ALLOWED[mime] && !ALLOWED[sniff]) return fail(res, 400, 'صيغة اللوجو لازم تكون PNG أو JPG أو WEBP.');
+    mime = sniff;
 
     const shrunk = await sharp(buffer)
       .rotate()
@@ -95,6 +110,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, logo_url: `${data.publicUrl}?v=${Date.now()}`, path });
   } catch (err) {
     console.error('[admin-logo]', err);
-    return fail(res, err.statusCode || 400, err.message || 'رفع اللوجو فشل.');
+    const raw = String((err && err.message) || '');
+    const message = /unsupported image format|Input buffer/i.test(raw)
+      ? 'الملف مش صورة مقروءة — ارفعي PNG أو JPG أو WEBP.'
+      : (raw || 'رفع اللوجو فشل.');
+    return fail(res, err.statusCode || 400, message);
   }
 }

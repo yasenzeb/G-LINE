@@ -38,6 +38,24 @@
           "value": "noindex, nofollow, noarchive, nosnippet"
         }
       ]
+    },
+    {
+      "source": "/(.*).html",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://g-line-eta.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://g-line-eta.vercel.app"
+        }
+      ]
     }
   ],
   "functions": {
