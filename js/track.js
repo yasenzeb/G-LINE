@@ -90,6 +90,13 @@ GLINE.initShell('orders');
           </div>
         </div>`}
 
+        ${order.receipt_state === 'rejected' ? `
+        <div class="receipt-rejected" style="margin-top:var(--s4);padding:14px 16px;border:1px solid #dc2626;border-radius:12px;background:#fef2f2;color:#991b1b">
+          <b>إيصال التحويل مرفوض.</b>
+          <div style="margin-top:6px;font-size:14px">السبب: ${esc(order.receipt_reason || 'مش واضح')}</div>
+          <div style="margin-top:6px;font-size:13px">ارفعي صورة واضحة تانية من قسم الدفع تحت، أو كلّمينا على واتساب برقم الطلب.</div>
+        </div>` : ''}
+
         ${order.status === 'canceled' ? `
         <div class="warn-note" style="margin-top:var(--s4);background:#FDECEC;border-color:#F0B4B4;color:#8A1F1F">
           <strong>الطلب ده ملغي.</strong> لو ده مش صح كلّمينا على واتساب برقم الطلب.
