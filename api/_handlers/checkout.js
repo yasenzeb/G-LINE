@@ -185,12 +185,9 @@ export default async function handler(req, res) {
       } catch (e) { console.error('[promo count]', e.message); }
     }
 
-    /* a serverless function freezes as soon as it answers, so the alert has to
-       finish (or time out) before the response goes out */
-    await Promise.race([
-      notifyNewOrder(order).catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 3000)),
-    ]);
+    /* notifications are Web Push now; the hook stays so the order path is one
+       line away from it and an order is never held up by a failed alert */
+    notifyNewOrder(order).catch(() => {});
 
     return res.status(201).json({
       success: true,

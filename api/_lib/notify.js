@@ -1,64 +1,7 @@
-// api/_lib/notify.js — order notifications with no paid service:
-// SMTP email to the shop owner (the same mailbox the Codo site uses) and a
-// WhatsApp-ready text for the customer. Nothing here may break an order.
-import nodemailer from 'nodemailer';
-import { supabase } from './supabase.js';
-
-const CACHE_MS = 60 * 1000;
-let cache = { at: 0, value: null };
-let transport = null;
-
-async function notifySettings() {
-  if (Date.now() - cache.at < CACHE_MS) return cache.value;
-  let value = {};
-  try {
-    const { data } = await supabase.from('gline_settings').select('value').eq('key', 'notify').maybeSingle();
-    if (data && data.value && typeof data.value === 'object') value = data.value;
-  } catch (e) {
-    value = {};
-  }
-  value.email_to = process.env.NOTIFY_EMAIL_TO || value.email_to || '';
-  cache = { at: Date.now(), value };
-  return value;
-}
-
-function mailer() {
-  /* Google shows app passwords in groups of four with spaces — the SMTP login
-     must use them without spaces, and a trailing newline breaks the command */
-  const user = String(process.env.SMTP_USER || '').trim();
-  const pass = String(process.env.SMTP_APP_PASSWORD || '').replace(/\s+/g, '');
-  if (!user || !pass) return null;
-  if (!transport) {
-    transport = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      auth: { user, pass },
-    });
-  }
-  return transport;
-}
-
-/** Email the owner about something that happened in the shop. Never throws. */
-export async function notifyOwner(subject, text) {
-  try {
-    const t = mailer();
-    if (!t) return false;
-    const cfg = await notifySettings();
-    const to = cfg.email_to || process.env.SMTP_USER;
-    if (!to) return false;
-    await t.sendMail({
-      from: `"G-LINE" <${process.env.SMTP_USER}>`,
-      to,
-      subject,
-      text,
-    });
-    return true;
-  } catch (err) {
-    console.error('[notify] email failed', err && err.message);
-    return false;
-  }
-}
+// api/_lib/notify.js — order notifications. No email, no Telegram:
+// the owner hears about an order through Web Push on the installed admin app
+// and the new-orders counter in the panel. The helpers below stay because the
+// order page and the admin copy the customer's confirmation text from them.
 
 /** The text the owner sends the customer on WhatsApp once the order lands. */
 export function customerMessage(order) {
@@ -82,29 +25,10 @@ export function ownerMessage(order) {
     `${order.governorate || ''} · ${order.address || ''}`,
     items,
     `الإجمالي ${order.total} ج.م (${order.payment_method === 'cod' ? 'دفع عند الاستلام' : 'دفع كامل'})`,
-    '',
-    customerMessage(order),
   ].filter(Boolean).join('\n');
 }
 
-/** the hook checkout.js calls after an order is stored */
+/** The hook checkout.js calls after an order is stored: Web Push lands here. */
 export async function notifyNewOrder(order) {
-  await notifyOwner(`G-LINE — أوردر جديد ${order.code}`, ownerMessage(order));
-}
-
-/** admin diagnostic: same path as a real alert, but it reports the failure text */
-export async function sendTestEmail() {
-  const t = mailer();
-  if (!t) return { ok: false, error: 'SMTP_USER / SMTP_APP_PASSWORD مش متظبطين' };
-  try {
-    await t.sendMail({
-      from: `"G-LINE" <${process.env.SMTP_USER}>`,
-      to: process.env.NOTIFY_EMAIL_TO || process.env.SMTP_USER,
-      subject: 'اختبار إشعار G-LINE',
-      text: 'دي رسالة تجريبية للتأكد إن إشعارات الأوردر شغالة.',
-    });
-    return { ok: true, error: null };
-  } catch (err) {
-    return { ok: false, error: String((err && (err.response || err.message)) || err).slice(0, 300) };
-  }
+  return { queued: false, reason: 'push-not-wired-yet', code: order && order.code };
 }
