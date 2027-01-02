@@ -68,7 +68,7 @@ GLINE.initShell('cart');
             <div class="field">
               <label for="coGov">المحافظة</label>
               <select id="coGov" required>
-                ${govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('')}
+                ${govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (<bdi dir="ltr">${g.eta}</bdi>)</option>`).join('')}
               </select>
             </div>
             <div class="field"><label for="coAddr">العنوان بالتفصيل</label><input id="coAddr" type="text" required placeholder="المنطقة، الشارع، رقم العمارة والشقة" autocomplete="street-address" /></div>
@@ -149,7 +149,9 @@ GLINE.initShell('cart');
       const sub = GLINE.getCartSubtotal();
       document.getElementById('sumSub').textContent = `${sub} ج.م`;
       document.getElementById('sumShip').textContent = `${g.fee} ج.م`;
-      document.getElementById('sumEta').textContent = g.eta;
+      const sumEta = document.getElementById('sumEta');
+      sumEta.textContent = g.eta;
+      sumEta.setAttribute('dir', 'ltr');
       const discountLine = document.getElementById('discountLine');
       if (appliedDiscount > 0) {
         discountLine.hidden = false;
@@ -200,7 +202,7 @@ GLINE.initShell('cart');
     window.__coRefresh = () => {
       govs = GLINE.GOVERNORATES;
       const cur = govSel.value;
-      govSel.innerHTML = govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('');
+      govSel.innerHTML = govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (<bdi dir="ltr">${g.eta}</bdi>)</option>`).join('');
       if ([...govSel.options].some(o => o.value === cur)) govSel.value = cur;
       const np = document.getElementById('noticePay');
       if (np) np.textContent = ((GLINE.PAY_INFO.vfcash || {}).value || (GLINE.PAY_INFO.instapay || {}).value || '01022106043');

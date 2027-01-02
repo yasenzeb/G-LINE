@@ -1298,7 +1298,7 @@ function renderShippingRows(){
     <tr>
       <td><input type="text" value="${htmlEsc(g.name||'')}" data-ship="name" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px"></td>
       <td><input type="number" min="0" value="${Number(g.fee||0)}" data-ship="fee" data-i="${i}" style="width:90px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px"></td>
-      <td><input type="text" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px"></td>
+      <td><input type="text" dir="ltr" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px;text-align:right"></td>
       <td><button class="btn btn-red btn-sm" data-ev="click" data-fn="removeShippingRow" data-args='[${i}]'><i class="fas fa-trash"></i></button></td>
     </tr>`).join('');
   tbody.querySelectorAll('input[data-ship]').forEach(inp=>{
