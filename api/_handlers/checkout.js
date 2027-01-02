@@ -227,9 +227,10 @@ export default async function handler(req, res) {
        once it answers, and the owner should not have to refresh anything */
     await Promise.race([
       pushAll({
+        order: order.code,
         title: `G-LINE — أوردر جديد ${order.code}`,
         body: `${order.customer_name || ''} · ${order.governorate || ''} · ${order.total} ج.م`,
-        url: '/admin.html',
+        url: `/admin.html?order=${encodeURIComponent(order.code)}`,
       }).catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 3000)),
     ]);

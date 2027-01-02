@@ -1,5 +1,5 @@
 /* G-LINE admin service worker — makes the admin installable and receives push */
-const CACHE = 'gline-admin-v1';
+const CACHE = 'gline-admin-v2';
 const SHELL = ['/admin.html', '/admin.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -33,16 +33,26 @@ self.addEventListener('push', event => {
     badge: '/icon-192.png',
     dir: 'rtl',
     lang: 'ar',
-    data: { url: data.url || '/admin.html' },
+    data: { url: data.url || '/admin.html', order: data.order || null },
   }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/admin.html';
+  const data = event.notification.data || {};
+  /* a new order carries its code, so the tap lands on that order's details */
+  const target = data.order ? `/admin.html?order=${encodeURIComponent(data.order)}` : (data.url || '/admin.html');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) if (c.url.includes(target)) return c.focus();
+      const base = target.split('?')[0];
+      for (const c of list) {
+        if (c.url.includes(base)) {
+          /* tell the open tab which order to show, then focus it */
+          try { c.postMessage({ type: 'open-order', order: data.order || null }); } catch (e) {}
+          if (data.order && c.navigate) { c.navigate(target).catch(() => {}); }
+          return c.focus();
+        }
+      }
       return self.clients.openWindow(target);
     })
   );

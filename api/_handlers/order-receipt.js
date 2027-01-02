@@ -69,9 +69,10 @@ export default async function handler(req, res) {
     /* the owner hears about the receipt before the response goes out */
     await Promise.race([
       pushAll({
+        order: code,
         title: `G-LINE — إيصال مرفوع ${data.code}`,
         body: 'في إيصال جديد مستني المراجعة.',
-        url: '/admin.html',
+        url: `/admin.html?order=${encodeURIComponent(String(code || req.query?.code || ''))}`,
       }).catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 2500)),
     ]);

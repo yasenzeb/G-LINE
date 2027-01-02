@@ -66,7 +66,7 @@ async function doLogin() {
             loginAttempts = 0;
             localStorage.setItem(SESSION_KEY, JSON.stringify({
                 token: data.token,
-                exp: Date.now() + (Number(data.expires_in) || 43200) * 1000
+                exp: Date.now() + (Number(data.expires_in) || 5184000) * 1000
             }));
             showApp();
             return;
@@ -108,6 +108,19 @@ async function showApp(){
   loadPromoCodes();
   /* the push card can only tell the truth once there is an admin token */
   if (typeof window.pushRefresh === 'function') setTimeout(window.pushRefresh, 500);
+  /* a notification tap carries ?order=CODE — land on that order */
+  setTimeout(() => { try { openOrderFromUrl(); } catch (e) { console.error(e); } }, 400);
+  /* the service worker can ask an open tab to jump to an order */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', ev => {
+      const d = ev.data || {};
+      if (d.type === 'open-order' && d.order) {
+        const list = window.allOrders || [];
+        const o = list.find(x => String(x.code || '').toUpperCase() === String(d.order).toUpperCase());
+        if (o) { window.switchPanelById && window.switchPanelById('orders'); openOrderDetails(o.id); }
+      }
+    });
+  }
 }
 function doLogout(){localStorage.removeItem(SESSION_KEY);location.reload();}
 /* ══ SIDEBAR ══ */
@@ -1102,11 +1115,11 @@ function renderOrdersTable(){
     return true;
   });
   if (!allOrders.length) {
-    tbody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-shopping-bag"></i>لا توجد طلبات بعد.</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-shopping-bag"></i>لا توجد طلبات بعد.</div></td></tr>';
     return;
   }
   if (!visible.length) {
-    tbody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-filter"></i>مفيش طلبات مطابقة للفلتر ده.</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-filter"></i>مفيش طلبات مطابقة للفلتر ده.</div></td></tr>';
     return;
   }
   renderOrdersCards(visible);
@@ -1145,15 +1158,13 @@ function renderOrdersTable(){
     return `<tr>
       <td><strong>${htmlEsc(o.order_number)}</strong></td>
       <td style="min-width:150px">${thumbs || '<span style="font-size:.7rem;color:var(--muted)">—</span>'}</td>
-      <td>${htmlEsc(o.customer_name)}</td>
-      <td dir="ltr">${htmlEsc(o.phone || o.customer_phone || '—')}</td>
+      <td><div style="font-weight:700">${htmlEsc(o.customer_name)}</div><div dir="ltr" style="font-size:.72rem;color:var(--muted);text-align:right">${htmlEsc(o.phone || o.customer_phone || '—')}</div></td>
       <td>${htmlEsc(o.governorate || '—')}</td>
       <td class="price-col">${htmlEsc(String(o.total))} ج.م</td>
       <td>${htmlEsc(payLabel)}</td>
       <td><span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span></td>
       <td>${receiptCell}</td>
       <td>${htmlEsc(date)}</td>
-      <td><strong style="color:${profitColor}">${profitText}</strong></td>
       <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">
         <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
           data-ev="change" data-fn="updateOrderStatus" data-args='[${JSON.stringify(htmlEsc(o.id))},{"value":true}]'>
@@ -1572,6 +1583,31 @@ function openOrderWhatsApp(phone){
   const url = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
   window.open(url, '_blank', 'noopener');
 }
+
+/* a notification tap lands on /admin.html?order=CODE: open the orders tab,
+   show that order's details, then clean the URL so a refresh does not repeat it */
+async function openOrderFromUrl(){
+  const params = new URLSearchParams(location.search);
+  const code = (params.get('order') || '').trim();
+  if (!code) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    if (typeof window.switchPanelById === 'function') window.switchPanelById('orders');
+    await new Promise(r => setTimeout(r, 900));
+    if (typeof window.loadOrders === 'function') { try { await window.loadOrders(); } catch (e) {} }
+    await new Promise(r => setTimeout(r, 600));
+    const list = window.allOrders || [];
+    const order = list.find(o => String(o.code || '').toUpperCase() === code.toUpperCase() || String(o.order_number || '').toUpperCase() === code.toUpperCase());
+    if (order) {
+      openOrderDetails(order.id);
+      toast('فتحنا تفاصيل الأوردر ' + code, 'success');
+    } else {
+      toast('مفيش أوردر بالكود ' + code + ' — دي كل الطلبات', 'error');
+    }
+  } catch (e) { console.error('[deep-link]', e); }
+}
+
+window.openOrderFromUrl = openOrderFromUrl;
 
 function openOrderDetails(id){
   const o = (allOrders||[]).find(x => String(x.id) === String(id) || String(x.uuid) === String(id));

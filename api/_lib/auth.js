@@ -1,7 +1,7 @@
 // api/_lib/auth.js — admin password check + signed session token
 import crypto from 'crypto';
 
-const TTL_SECONDS = 60 * 60 * 12; // 12 hours
+const TTL_SECONDS = 60 * 24 * 60 * 60; // 60 days — the owner should not retype the password
 const rateBuckets = new Map();
 
 function b64url(input) {
