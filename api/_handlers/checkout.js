@@ -182,8 +182,7 @@ export default async function handler(req, res) {
 
     /* the order is stored: now the units actually leave the stock.
        awaited — a serverless function freezes as soon as it answers */
-    let stockTrace = null;
-    try { stockTrace = await decrementStock(items, bySlug); } catch (e) { stockTrace = { error: String(e && e.message) }; }
+    try { await decrementStock(items, bySlug); } catch (e) { console.error('[stock]', e && e.message); }
 
     if (promoCode) {
       try {
@@ -208,7 +207,6 @@ export default async function handler(req, res) {
 
     return res.status(201).json({
       success: true,
-      stock_debug: stockTrace,
       order: {
         code: order.code,
         status: order.status,
