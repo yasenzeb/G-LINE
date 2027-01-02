@@ -8,6 +8,16 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   const EXPIRY_KEY = 'promo_expiry';
+  const LIMIT_KEY = 'promo_limits';
+  const readMap = async (db, key) => {
+    const { data } = await db.from('gline_settings').select('value').eq('key', key).maybeSingle();
+    return (data && data.value && typeof data.value === 'object') ? data.value : {};
+  };
+  const writeMap = async (db, key, code, value) => {
+    const map = await readMap(db, key);
+    if (value) map[code] = value; else delete map[code];
+    await db.from('gline_settings').upsert([{ key, value: map, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+  };
   const readExpiry = async (db) => {
     const { data } = await db.from('gline_settings').select('value').eq('key', EXPIRY_KEY).maybeSingle();
     return (data && data.value && typeof data.value === 'object') ? data.value : {};
@@ -27,10 +37,20 @@ export default async function handler(req, res) {
       const { data, error } = await db.from('gline_promocodes').select('*').order('created_at', { ascending: false });
       if (error) throw error;
       const expiry = await readExpiry(db);
+      const limits = await readMap(db, LIMIT_KEY);
       const now = Date.now();
       const rows = (data || []).map(row => {
         const until = expiry[row.code] || null;
-        return { ...row, expires_at: until, is_expired: !!(until && Date.parse(until) <= now) };
+        const maxUses = Number(limits[row.code]) || 0;
+        const used = Number(row.used_count) || 0;
+        return {
+          ...row,
+          expires_at: until,
+          is_expired: !!(until && Date.parse(until) <= now),
+          max_uses: maxUses,
+          uses_left: maxUses > 0 ? Math.max(0, maxUses - used) : null,
+          is_used_up: !!(maxUses > 0 && used >= maxUses),
+        };
       });
       return res.status(200).json({ success: true, promocodes: rows });
     }
@@ -59,6 +79,8 @@ export default async function handler(req, res) {
       const { data, error } = await db.from('gline_promocodes').upsert([row], { onConflict: 'code' }).select().single();
       if (error) throw error;
       if (expiresAt !== undefined) await writeExpiry(db, code, expiresAt || null);
+      const maxUses = Math.max(0, parseInt(req.body?.max_uses, 10) || 0);
+      if (req.body?.max_uses !== undefined) await writeMap(db, LIMIT_KEY, code, maxUses > 0 ? maxUses : null);
       const expiry = await readExpiry(db);
       return res.status(200).json({ success: true, promocode: { ...data, expires_at: expiry[code] || null } });
     }
@@ -69,6 +91,7 @@ export default async function handler(req, res) {
       const { error } = await db.from('gline_promocodes').delete().eq('code', code);
       if (error) throw error;
       await writeExpiry(db, code, null);
+      await writeMap(db, LIMIT_KEY, code, null);
       return res.status(200).json({ success: true });
     }
 

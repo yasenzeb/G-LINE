@@ -1111,7 +1111,7 @@ async function loadPromoCodes() {
     renderPromoCodesTable();
   } catch (err) {
     const tbody = document.getElementById('promocodes-table-body');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">مقدرناش نجيب الأكواد — ' + htmlEsc(err.message) + '</div></td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">مقدرناش نجيب الأكواد — ' + htmlEsc(err.message) + '</div></td></tr>';
     showPanelError('promocodes','loadPromoCodes',err.message);
   }
 }
@@ -1120,7 +1120,7 @@ function renderPromoCodesTable() {
   const tbody = document.getElementById('promocodes-table-body');
   if (!tbody) return;
   if (!allPromoCodes.length) {
-    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-ticket-alt"></i>لا توجد أكواد خصم حالية</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-ticket-alt"></i>لا توجد أكواد خصم حالية</div></td></tr>';
     return;
   }
   tbody.innerHTML = allPromoCodes.map(p => {
@@ -1135,6 +1135,11 @@ function renderPromoCodesTable() {
       <td>${isPercent ? 'نسبة مئوية' : 'مبلغ ثابت'}</td>
       <td><strong style="color:var(--gold)">${valText}</strong></td>
       <td>${minSpendText}</td>
+      <td style="font-size:.78rem">${
+        p.is_used_up ? '<span style="color:#ef4444;font-weight:800">خلص (' + (Number(p.used_count)||0) + ' استخدام)</span>'
+        : p.max_uses > 0 ? (Number(p.used_count)||0) + ' من ' + p.max_uses
+        : (Number(p.used_count)||0) + ' استخدام · بدون حد'
+      }</td>
       <td>${activeBadge}</td>
       <td>
         <div class="actions-col">
@@ -1174,7 +1179,8 @@ async function submitAddPromoCode() {
       discount_value: Number(value),
       min_spend: Number(minSpend || 0),
       is_active: true,
-      expires_at: expiresAt
+      expires_at: expiresAt,
+      max_uses: Number((document.getElementById('promo-max-uses')||{}).value||0)||0
     });
 
     if (!data.success) throw new Error(data.error);
@@ -1183,6 +1189,7 @@ async function submitAddPromoCode() {
     document.getElementById('promo-value').value = '';
     document.getElementById('promo-min-spend').value = '';
     if (expiresEl) expiresEl.value = '';
+    const mu = document.getElementById('promo-max-uses'); if (mu) mu.value = '';
     await loadPromoCodes();
   } catch (err) {
     toast('خطأ: ' + err.message, 'error');
@@ -1296,6 +1303,7 @@ async function loadSettingsPanel(){
     const i2=document.getElementById('set-vfcash');   if(i2)i2.value=(pay.vfcash&&pay.vfcash.value)||'';
     const cf=document.getElementById('set-cod-fee');  if(cf)cf.value=Number(pay.cod_fee)>0?Number(pay.cod_fee):'';
     const fm=document.getElementById('set-freeship-min'); if(fm)fm.value=Number(pay.free_ship_min)>0?Number(pay.free_ship_min):'';
+    const fo=document.getElementById('set-first-order'); if(fo){const v=Number((settingsState.offers||{}).first_order_percent)||0; fo.value=v>0?v:'';}
     renderFreeShipGovs(pay.free_ship_govs);
     renderShippingRows();
   }catch(err){failTableRows('shipping-rows','loadSettingsPanel',err.message);
@@ -1364,7 +1372,9 @@ async function saveSettingsPanel(){
       free_ship_min:(()=>{const v=((document.getElementById('set-freeship-min')||{}).value||'').trim();return v===''?0:Math.max(0,Math.round(Number(v)||0));})(),
       free_ship_govs:[...document.querySelectorAll('[data-freeship-gov]')].filter(c=>c.checked).map(c=>c.dataset.freeshipGov),
     };
-    const data=await api('PUT','/api/settings',{shipping,pay});
+    const firstOrderEl=document.getElementById('set-first-order');
+    const offers={...(settingsState.offers||{}), first_order_percent:Math.max(0,Math.min(90,Math.round(Number((firstOrderEl||{}).value||0))||0))};
+    const data=await api('PUT','/api/settings',{shipping,pay,offers});
     if(!data.success)throw new Error(data.error);
     toast('✓ تم حفظ الإعدادات','success');
     await loadSettingsPanel();

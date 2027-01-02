@@ -488,6 +488,10 @@ tbody td{padding:12px 14px;vertical-align:middle}
             <label>ينتهي في (اختياري)</label>
             <input type="date" id="promo-expires">
           </div>
+          <div class="form-group">
+            <label>حد الاستخدام (عدد الأوردرات)</label>
+            <input type="number" id="promo-max-uses" placeholder="فاضي = بدون حد" min="0">
+          </div>
         </div>
         <div class="form-actions">
           <button class="btn btn-gold" data-ev="click" data-fn="submitAddPromoCode" id="btn-promo-submit"><i class="fas fa-plus"></i> إضافة البرومو كود</button>
@@ -500,7 +504,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         </div>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>الكود</th><th>نوع الخصم</th><th>القيمة</th><th>أقل مبلغ</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+            <thead><tr><th>الكود</th><th>نوع الخصم</th><th>القيمة</th><th>أقل مبلغ</th><th>الاستخدام</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
             <tbody id="promocodes-table-body">
               <tr><td colspan="6"><div class="empty-state"><i class="fas fa-spinner fa-spin" style="color:var(--gold)"></i>جارٍ التحميل...</div></td></tr>
             </tbody>
@@ -752,6 +756,11 @@ tbody td{padding:12px 14px;vertical-align:middle}
             <input type="number" min="0" id="set-freeship-min" placeholder="فاضي = مقفول" />
             <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">سيبها فاضية والشحن المجاني يفضل مقفول.</p>
           </div>
+          <div class="form-group">
+            <label>خصم أول أوردر (%)</label>
+            <input type="number" min="0" max="90" id="set-first-order" placeholder="فاضي = مقفول" />
+            <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">بينزل مرة واحدة للرقم اللي ماعملش أي أوردر قبل كده. فاضي = مقفول.</p>
+          </div>
         </div>
         <div class="form-group" style="margin-top:12px">
           <label>الشحن المجاني على أنهي محافظات؟</label>
@@ -922,7 +931,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 </div>
 
 <script src="./js/csp.js?v=20270102c"></script>
-<script src="./js/admin.js?v=20270102m"></script>
+<script src="./js/admin.js?v=20270102n"></script>
 <script src="./js/cms.js?v=20270102c"></script>
 <script src="./js/pwa.js?v=20270102e"></script>
 <script src="./js/push.js?v=20270102g"></script>

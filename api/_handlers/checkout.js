@@ -108,18 +108,37 @@ export default async function handler(req, res) {
       const { data: promo } = await db.from('gline_promocodes').select('*').eq('code', promoWanted).maybeSingle();
       const { data: expiryRow } = await db.from('gline_settings').select('value').eq('key', 'promo_expiry').maybeSingle();
       const until = expiryRow && expiryRow.value ? expiryRow.value[promoWanted] : null;
-      const promoLive = promo && promo.is_active && !(until && Date.parse(until) <= Date.now());
+      const { data: limitRow } = await db.from('gline_settings').select('value').eq('key', 'promo_limits').maybeSingle();
+      const maxUses = Number((limitRow && limitRow.value && limitRow.value[promoWanted]) || 0);
+      const usedUp = maxUses > 0 && Number(promo && promo.used_count || 0) >= maxUses;
+      const promoLive = promo && promo.is_active && !(until && Date.parse(until) <= Date.now()) && !usedUp;
       if (promoLive && subtotal >= Number(promo.min_spend || 0)) {
         discount = promo.discount_type === 'fixed'
           ? Math.min(subtotal, Math.round(Number(promo.discount_value) || 0))
           : Math.min(subtotal, Math.round((subtotal * Number(promo.discount_value || 0)) / 100));
         promoCode = promo.code;
+      } else if (promo && usedUp) {
+        return fail(res, 400, 'الكود ده خلص — استخدم حد أقصى ' + maxUses + ' مرة.');
       } else if (promo) {
         return fail(res, 400, 'كود الخصم مش متاح على الطلب ده.');
       } else {
         return fail(res, 400, 'كود الخصم غير صحيح.');
       }
     }
+
+    /* first-order offer: a phone that never ordered before gets it, once */
+    let firstOrder = false;
+    try {
+      const { data: offersRow } = await db.from('gline_settings').select('value').eq('key', 'offers').maybeSingle();
+      const firstPct = Math.max(0, Math.min(90, Number((offersRow && offersRow.value && offersRow.value.first_order_percent) || 0)));
+      if (firstPct > 0 && !promoCode) {
+        const { data: prev } = await db.from('gline_orders').select('id').eq('phone', phone).limit(1);
+        if (!prev || !prev.length) {
+          const firstDisc = Math.min(subtotal, Math.round((subtotal * firstPct) / 100));
+          if (firstDisc > discount) { discount = firstDisc; firstOrder = true; }
+        }
+      }
+    } catch (e) { console.error('[first-order]', e && e.message); }
 
     const { data: settingsRows } = await db.from('gline_settings').select('key,value').eq('key', 'shipping');
     const shippingTable = settingsRows?.[0]?.value || [];
@@ -220,6 +239,7 @@ export default async function handler(req, res) {
       success: true,
       cod_fee: codFee,
       free_shipping: freeShipping,
+      first_order: firstOrder,
       order: {
         code: order.code,
         status: order.status,
