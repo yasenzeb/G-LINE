@@ -11,6 +11,7 @@ import stats from './_handlers/stats.js';
 import categories from './_handlers/categories.js';
 import promocodes from './_handlers/promocodes.js';
 import reviews from './_handlers/reviews.js';
+import files from './_handlers/files.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -46,6 +47,7 @@ export default async function handler(req, res) {
     categories,
     promocodes,
     reviews,
+    files,
   };
 
   const target = routes[head];

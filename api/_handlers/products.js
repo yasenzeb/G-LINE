@@ -3,7 +3,7 @@ import { supabase, requireDb } from '../_lib/supabase.js';
 import { setCors, fail } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 
-const TEXT_FIELDS = ['slug', 'name_ar', 'name_en', 'hex', 'pantone', 'stock_label', 'description', 'main_image', 'studio_image', 'alt_image'];
+const TEXT_FIELDS = ['slug', 'name_ar', 'name_en', 'hex', 'pantone', 'stock_label', 'description', 'main_image', 'studio_image', 'alt_image', 'category'];
 const NUMBER_FIELDS = ['price', 'cost_price', 'stock_qty', 'sort_order'];
 
 function cleanImage(value) {
@@ -33,6 +33,7 @@ function cleanViews(views) {
 function fromVexis(body) {
   const b = { ...body };
   if (b.name !== undefined && b.name_ar === undefined) b.name_ar = b.name;
+  if (b.type !== undefined && b.category === undefined) b.category = String(b.type || 'bags').trim() || 'bags';
   if (b.image_url !== undefined && b.main_image === undefined) b.main_image = b.image_url;
   if (b.gallery !== undefined && b.views === undefined) {
     b.views = (Array.isArray(b.gallery) ? b.gallery : [])
@@ -47,7 +48,8 @@ function fromVexis(body) {
   }
   if (!b.slug) {
     const base = (b.name_en || b.name || '').toString().trim().toLowerCase();
-    b.slug = base ? base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) : `color-${Date.now().toString(36)}`;
+    const cleaned = base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    b.slug = cleaned || `color-${Date.now().toString(36)}`;
   }
   return b;
 }
@@ -59,7 +61,7 @@ function toVexis(row) {
   return {
     ...row,
     name: row.name_ar,
-    type: 'bags',
+    type: row.category || 'bags',
     image_url: row.main_image,
     gallery: views.map(v => v && v.src).filter(Boolean),
     main_image_index: 0,
@@ -129,7 +131,7 @@ export default async function handler(req, res, ctx) {
     }
 
     if (req.method === 'PUT' || req.method === 'PATCH') {
-      const id = ctx.id || req.body?.id;
+      const id = ctx.id || req.query?.id || req.body?.id;
       if (!id) return fail(res, 400, 'محتاجين رقم المنتج.');
       const payload = buildPayload(fromVexis(req.body || {}), { partial: true });
       payload.updated_at = new Date().toISOString();

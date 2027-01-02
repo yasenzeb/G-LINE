@@ -59,13 +59,31 @@ export default async function handler(req, res) {
     }
     const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+    // ── promo code (validated on the server, never trusted from the browser) ──
+    let discount = 0;
+    let promoCode = null;
+    const promoWanted = String(body.promoCode || '').trim().toUpperCase();
+    if (promoWanted) {
+      const { data: promo } = await db.from('gline_promocodes').select('*').eq('code', promoWanted).maybeSingle();
+      if (promo && promo.is_active && subtotal >= Number(promo.min_spend || 0)) {
+        discount = promo.discount_type === 'fixed'
+          ? Math.min(subtotal, Math.round(Number(promo.discount_value) || 0))
+          : Math.min(subtotal, Math.round((subtotal * Number(promo.discount_value || 0)) / 100));
+        promoCode = promo.code;
+      } else if (promo) {
+        return fail(res, 400, 'كود الخصم مش متاح على الطلب ده.');
+      } else {
+        return fail(res, 400, 'كود الخصم غير صحيح.');
+      }
+    }
+
     const { data: settingsRows } = await db.from('gline_settings').select('key,value').eq('key', 'shipping');
     const shippingTable = settingsRows?.[0]?.value || [];
     const gov = Array.isArray(shippingTable)
       ? shippingTable.find(g => String(g.id) === governorateId) || shippingTable[0]
       : null;
     const shipping = gov ? Number(gov.fee) || 0 : 0;
-    const total = subtotal + shipping;
+    const total = Math.max(0, subtotal - discount) + shipping;
 
     // ── receipt image → private bucket ──
     let receiptPath = null;
@@ -92,6 +110,8 @@ export default async function handler(req, res) {
         payment_method: paymentMethod,
         items,
         subtotal,
+        discount,
+        promo_code: promoCode,
         shipping,
         total,
         eta: gov ? gov.eta : null,
@@ -104,6 +124,13 @@ export default async function handler(req, res) {
     }
     if (!order) return fail(res, 500, 'مقدرناش نسجل الطلب. جرّبي تاني.');
 
+    if (promoCode) {
+      try {
+        const { data: current } = await db.from('gline_promocodes').select('used_count').eq('code', promoCode).maybeSingle();
+        await db.from('gline_promocodes').update({ used_count: Number(current?.used_count || 0) + 1 }).eq('code', promoCode);
+      } catch (e) { console.error('[promo count]', e.message); }
+    }
+
     notifyNewOrder(order).catch(() => {});
 
     return res.status(201).json({
@@ -112,6 +139,8 @@ export default async function handler(req, res) {
         code: order.code,
         status: order.status,
         subtotal,
+        discount,
+        promo_code: promoCode,
         shipping,
         total,
         eta: order.eta,
