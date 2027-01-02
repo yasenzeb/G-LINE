@@ -76,7 +76,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 
 /* kill the blue tap flash / focus ring; brand-coloured focus for keyboard users only */
 *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
@@ -552,6 +552,14 @@ bdi, .ltr { direction: ltr; unicode-bidi: isolate; }
 .cart-row .sub { font-size: var(--t-xs); color: var(--muted-2); }
 .cart-line-total { font-weight: 800; color: var(--brand); text-align: end; }
 .remove-btn { font-size: var(--t-xs); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; margin-top: 8px; }
+
+/* honeypot: hidden from people and screen readers, and it must never widen the
+   document (an off-screen left:-9999px box does exactly that in RTL) */
+.hp-field {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  top: 0; inset-inline-start: 0;
+}
 
 .field { margin-bottom: var(--s4); }
 .field label { display: block; font-size: var(--t-xs); font-weight: 700; margin-bottom: 6px; }

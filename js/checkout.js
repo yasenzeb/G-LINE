@@ -134,7 +134,7 @@ GLINE.initShell('cart');
             </div>
             <p class="hint" id="promoMsg"></p>
           </div>
-          <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">
+          <div aria-hidden="true" class="hp-field">
             <label for="coWebsite">Website</label>
             <input id="coWebsite" name="co_website" type="text" tabindex="-1" autocomplete="off" style="width:1px;height:1px;padding:0;border:0;font-size:1px" />
           </div>
