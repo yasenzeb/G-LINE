@@ -1,4 +1,13 @@
 
+/* a marketing label ("الأكثر مبيعاً") is separate from the stock line:
+   anything that reads like a stock phrase is ignored here */
+function marketingBadge(p) {
+  const label = String(p.stock_label || '').trim();
+  if (!label) return '';
+  if (/^(متوفر|متاح|خلص|نفد|آخر قطعة|غير متوفر)/.test(label)) return '';
+  return label;
+}
+
 /* the number the customer reads comes from stock_qty itself */
 function stockText(p) {
   const q = p.stock_qty;
@@ -272,6 +281,7 @@ window.GLINE = {
             pantone: p.pantone || '',
             price: Number(p.price) || self.PRICE,
             stock: stockText(p),
+            badge: marketingBadge(p),
             stockQty: (p.stock_qty === null || p.stock_qty === undefined) ? null : Number(p.stock_qty),
             outOfStock: !!p.is_out_of_stock || (p.stock_qty !== null && p.stock_qty !== undefined && Number(p.stock_qty) <= 0),
             desc: p.description || '',

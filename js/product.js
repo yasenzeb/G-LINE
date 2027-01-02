@@ -31,6 +31,7 @@ GLINE.initShell('product');
 
     const price = GLINE.priceOf(c.id) || GLINE.PRICE;
     applyStockState(c);
+    renderMarketingBadge(c);
 
     /* per-colour metadata + structured data (title, description, og, canonical, Product/Offer) */
     if (window.GLINESEO) {
@@ -128,6 +129,25 @@ GLINE.initShell('product');
       badge.style.background = out ? '#FDE7EA' : '';
       badge.style.color = out ? '#B3243B' : '';
     }
+  }
+
+  /* the marketing label sits beside the stock line, never instead of it */
+  function renderMarketingBadge(c) {
+    const host = document.getElementById('stockBadge');
+    if (!host) return;
+    let chip = document.getElementById('marketingBadge');
+    if (!c.badge) { if (chip) chip.remove(); return; }
+    if (!chip) {
+      chip = document.createElement('span');
+      chip.id = 'marketingBadge';
+      chip.className = 'badge-oos';
+      chip.style.marginInlineStart = '8px';
+      chip.style.background = 'var(--brand-soft, #FBE7EE)';
+      chip.style.color = 'var(--brand-deep, #8C1B44)';
+      chip.style.borderColor = 'var(--brand-line, #F3C6CE)';
+      host.parentNode.insertBefore(chip, host.nextSibling);
+    }
+    chip.textContent = c.badge;
   }
 
   function pickTab(tab) { currentTab = tab; render(); }
