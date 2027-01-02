@@ -30,6 +30,7 @@ GLINE.initShell('product');
     document.title = `شنطة G-LINE ${c.ar} | التفاصيل`;
 
     const price = GLINE.priceOf(c.id) || GLINE.PRICE;
+    applyStockState(c);
 
     /* per-colour metadata + structured data (title, description, og, canonical, Product/Offer) */
     if (window.GLINESEO) {
@@ -105,6 +106,28 @@ GLINE.initShell('product');
         <h3><a href="product.html?color=${encodeURIComponent(x.id)}">شنطة G-LINE — ${GLINE.esc(x.ar)}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(x.id)} <span>ج.م</span></div>
       </article>`).join('');
+  }
+
+  /* a sold-out colour cannot be added to the cart — the server refuses it too */
+  function applyStockState(c) {
+    const out = !!c.outOfStock;
+    const addBtn = document.getElementById('addBtn');
+    const buyBtn = document.getElementById('buyNowBtn');
+    const sticky = document.getElementById('stickyAdd');
+    const badge = document.getElementById('stockBadge');
+    [addBtn, buyBtn, sticky].forEach(b => {
+      if (!b) return;
+      b.disabled = out;
+      b.style.opacity = out ? '.55' : '';
+      b.style.cursor = out ? 'not-allowed' : '';
+    });
+    if (addBtn) addBtn.innerHTML = out ? '<i class="fas fa-ban"></i> نفد المخزون' : (addBtn.dataset.label || addBtn.innerHTML);
+    if (buyBtn) buyBtn.textContent = out ? 'نفد المخزون' : (buyBtn.dataset.label || buyBtn.textContent);
+    if (badge) {
+      badge.textContent = out ? 'نفد المخزون' : c.stock;
+      badge.style.background = out ? '#FDE7EA' : '';
+      badge.style.color = out ? '#B3243B' : '';
+    }
   }
 
   function pickTab(tab) { currentTab = tab; render(); }

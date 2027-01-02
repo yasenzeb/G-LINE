@@ -125,9 +125,10 @@ export default async function handler(req, res, ctx) {
       if (error) throw error;
       const rows = (data || []).map(toVexis);
       if (isAdmin) return res.status(200).json({ success: true, products: rows });
-      // the storefront never sees cost price, stock counts or internal notes
+      // the storefront never sees cost price or internal notes; it does need the
+      // real stock so a sold-out colour cannot be added to the cart
       const PUBLIC_FIELDS = ['id', 'slug', 'name', 'name_ar', 'name_en', 'type', 'category', 'price', 'hex', 'pantone',
-        'stock_label', 'description', 'image_url', 'main_image', 'studio_image', 'alt_image', 'gallery', 'views',
+        'stock_label', 'stock_qty', 'description', 'image_url', 'main_image', 'studio_image', 'alt_image', 'gallery', 'views',
         'main_image_index', 'hover_image_index', 'sizes', 'colors', 'is_out_of_stock', 'sort_order'];
       const pub = rows.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => PUBLIC_FIELDS.includes(k))));
       return res.status(200).json({ success: true, products: pub });

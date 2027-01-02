@@ -127,6 +127,7 @@ function switchPanel(el){
   if(p==='promocodes')loadPromoCodes();
   if(p==='reviews')loadReviews();
   if(p==='orders')loadOrders();
+  if(p==='revenue')loadOrders();
   if(p==='files')loadFiles();
   if(p==='settings')loadSettingsPanel();
   if(p==='cms'&&typeof loadCmsPanel==='function')loadCmsPanel();
@@ -733,7 +734,6 @@ async function submitAddProduct(){
     image_url:mainImgUrl||null,
     discount_type:discountType,
     discount_value:discountValue,
-    sizes:parseSizes(document.getElementById('f-sizes').value),
     colors:getColorsFromContainer('f-colors-builder'),
     gallery:gallery,
     main_image_index:mIdx
@@ -760,7 +760,6 @@ function resetAddForm(){
   document.getElementById('f-type').value='';
   document.getElementById('f-discount-type').value='none';
   document.getElementById('f-discount-value').style.display='none';
-  document.getElementById('f-sizes').value='';
   document.getElementById('f-colors-builder').innerHTML='';
   ['err-name','err-type','err-price'].forEach(id=>document.getElementById(id).textContent='');
   initGalleryGrid('new-gallery-grid','new');
@@ -799,7 +798,6 @@ function openEditModal(id){
   document.getElementById('edit-cost-price').value=p.cost_price||0;
   document.getElementById('edit-discount-type').value=p.discount_type||'none';
   document.getElementById('edit-discount-value').value=p.discount_value||'';
-  document.getElementById('edit-sizes').value=(Array.isArray(p.sizes)&&p.sizes.length)?p.sizes.join(','):'';
   setColorsInContainer('edit-colors-builder',p.colors||[]);
 
   const stockBox = document.getElementById('edit-stock');
@@ -843,7 +841,6 @@ async function submitEditProduct(){
     cost_price:parseInt(cost_price||0),
     image_url:mainImgUrl,
     discount_type:discountType,discount_value:discountValue,
-    sizes:parseSizes(document.getElementById('edit-sizes').value),
     colors:getColorsFromContainer('edit-colors-builder'),
     gallery:gallery,
     main_image_index:mIdx,
@@ -1056,7 +1053,7 @@ function renderOrdersTable(){
   const tbody = document.getElementById('orders-table-body');
   if (!tbody) return;
   if (!allOrders.length) {
-    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-shopping-bag"></i>لا توجد طلبات بعد.</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-shopping-bag"></i>لا توجد طلبات بعد.</div></td></tr>';
     return;
   }
   tbody.innerHTML = allOrders.map(o => {
@@ -1068,14 +1065,30 @@ function renderOrdersTable(){
     const profitColor = fin.profit >= 0 ? '#22c55e' : '#ef4444';
     const profitPrefix = fin.profit >= 0 ? '+' : '';
 
+    const items = Array.isArray(o.items) ? o.items : [];
+    const thumbs = items.slice(0, 3).map(i => {
+      const img = i.image || i.img || '';
+      const name = i.name || i.color || '';
+      const qty = i.qty || i.quantity || 1;
+      return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+        ${img ? `<img src="${htmlEsc(img)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid var(--border)">`
+              : `<div style="width:34px;height:34px;border-radius:7px;background:var(--surface);display:grid;place-items:center;color:var(--muted)"><i class="fas fa-image"></i></div>`}
+        <span style="font-size:.72rem;line-height:1.3">${htmlEsc(name)}${qty > 1 ? ` ×${qty}` : ''}</span>
+      </div>`;
+    }).join('') + (items.length > 3 ? `<span style="font-size:.68rem;color:var(--muted)">+${items.length - 3} كمان</span>` : '');
+    const receiptCell = o.receipt_url
+      ? `<a href="${htmlEsc(o.receipt_url)}" target="_blank" rel="noopener" title="افتحي الإيصال"><img src="${htmlEsc(o.receipt_url)}" alt="إيصال" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--border)"></a>`
+      : '<span style="font-size:.7rem;color:var(--muted)">مفيش</span>';
     return `<tr>
       <td><strong>${htmlEsc(o.order_number)}</strong></td>
+      <td style="min-width:150px">${thumbs || '<span style="font-size:.7rem;color:var(--muted)">—</span>'}</td>
       <td>${htmlEsc(o.customer_name)}</td>
       <td dir="ltr">${htmlEsc(o.phone || o.customer_phone || '—')}</td>
       <td>${htmlEsc(o.governorate || '—')}</td>
       <td class="price-col">${htmlEsc(String(o.total))} ج.م</td>
       <td>${htmlEsc(payLabel)}</td>
       <td><span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span></td>
+      <td>${receiptCell}</td>
       <td>${htmlEsc(date)}</td>
       <td><strong style="color:${profitColor}">${profitPrefix}${fin.profit.toLocaleString('ar-EG')} ج.م</strong></td>
       <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">

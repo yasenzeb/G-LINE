@@ -290,6 +290,11 @@ GLINE.initShell('cart');
       const notes = document.getElementById('coNotes').value.trim();
       const method = selectedMethod;
 
+      const soldOut = cart.filter(i => { const c = GLINE.getColor(i.id); return c && c.outOfStock; });
+      if (soldOut.length) {
+        msg.textContent = 'في لون في الحقيبة خلص من المخزون — ارجعي للحقيبة وشيله الأول.';
+        return;
+      }
       if (name.length < 3) { msg.textContent = 'اكتبي الاسم بالكامل.'; return; }
       if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { msg.textContent = 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'; return; }
       if (address.length < 8) { msg.textContent = 'اكتبي العنوان بالتفصيل.'; return; }

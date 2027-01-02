@@ -6,6 +6,15 @@ GLINE.initShell('cart');
     let cart = GLINE.getCart();
     const item = cart.find(i => i.id === id);
     if (!item) return;
+    const color = GLINE.getColor(id);
+    if (delta > 0 && color) {
+      if (color.outOfStock) { GLINE.toast('اللون ده خلص من المخزون'); return; }
+      const max = color.stockQty;
+      if (typeof max === 'number' && max > 0 && item.qty + delta > max) {
+        GLINE.toast(`المتاح من اللون ده ${max} قطعة بس`);
+        return;
+      }
+    }
     item.qty += delta;
     if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
     GLINE.saveCart(cart);
@@ -40,10 +49,11 @@ GLINE.initShell('cart');
                 <div>
                   <h3><a href="product.html?color=${encodeURIComponent(c.id)}">شنطة G-LINE — ${GLINE.esc(c.ar)}</a></h3>
                   <div class="sub">${GLINE.esc(c.en)}${item.qty > 1 ? ` · ${GLINE.priceOf(c.id)} ج.م للقطعة` : ''}</div>
+                  ${c.outOfStock ? '<div class="badge-oos" style="margin-top:6px">نفد المخزون — شيله من الحقيبة عشان تكمّل</div>' : ''}
                   <div class="qty" style="margin-top:8px">
                     <button type="button" data-ev="click" data-fn="changeQty" data-args='[${JSON.stringify(c.id)},-1]' aria-label="تقليل">−</button>
                     <output>${item.qty}</output>
-                    <button type="button" data-ev="click" data-fn="changeQty" data-args='[${JSON.stringify(c.id)},1]' aria-label="زيادة">+</button>
+                    <button type="button" data-ev="click" data-fn="changeQty" data-args='[${JSON.stringify(c.id)},1]' aria-label="زيادة" ${c.outOfStock ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>+</button>
                   </div>
                 </div>
                 <div>

@@ -298,6 +298,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
       <div class="nav-section">الطلبات</div>
       <div class="nav-item" data-panel="orders" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-shopping-bag"></i> الطلبات <span id="new-orders-badge" style="display:none;margin-inline-start:auto;background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800">0</span></div>
       <div class="nav-section" data-ev="click" data-fn="switchPanelById" data-args='["settings"]' style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" title="إعدادات المتجر"><span>الإعدادات</span><i class="fas fa-sliders-h" style="opacity:.45"></i></div>
+      <div class="nav-item" data-panel="revenue" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-chart-line"></i> الإيرادات والأرباح</div>
       <div class="nav-item" data-panel="promocodes" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-ticket-alt"></i> أكواد الخصم (Promo)</div>
       <div class="nav-item" data-panel="files" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-folder-open"></i> إدارة الملفات</div>
       <div class="nav-item" data-panel="reviews" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-star"></i> إدارة الآراء</div>
@@ -359,7 +360,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div class="form-grid">
           <div class="form-group">
             <label>اسم المنتج *</label>
-            <input type="text" id="f-name" placeholder="تيشيرت رياضي برو">
+            <input type="text" id="f-name" placeholder="شنطة G-LINE — برغندي">
             <div class="form-error" id="err-name"></div>
           </div>
           <div class="form-group">
@@ -369,12 +370,12 @@ tbody td{padding:12px 14px;vertical-align:middle}
           </div>
           <div class="form-group">
             <label>السعر (ج.م) *</label>
-            <input type="number" id="f-price" placeholder="2500" min="1">
+            <input type="number" id="f-price" placeholder="700" min="1">
             <div class="form-error" id="err-price"></div>
           </div>
           <div class="form-group">
             <label>سعر التكلفة بالجملة (ج.م) *</label>
-            <input type="number" id="f-cost-price" placeholder="1500" min="0">
+            <input type="number" id="f-cost-price" placeholder="350" min="0">
             <div class="form-error" id="err-cost-price"></div>
           </div>
           <div class="form-group">
@@ -383,7 +384,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
           </div>
           <div class="form-group full">
             <label>وصف المنتج (اختياري)</label>
-            <textarea id="f-desc" placeholder="اكتب وصفاً مفصلاً للمنتج (الخامة، الأداء، الاستخدام)..."></textarea>
+            <textarea id="f-desc" placeholder="اكتبي وصف اللون: الخامة، الإحساس، ومع أي لبس بيتناسب."></textarea>
           </div>
           <div class="form-group">
             <label>الخصم (اختياري)</label>
@@ -405,18 +406,6 @@ tbody td{padding:12px 14px;vertical-align:middle}
             <div class="form-error" id="err-image"></div>
           </div>
 
-          <div class="form-group full">
-            <label>المقاسات المتاحة (مثال: s,m,l,x,2x,3x)</label>
-            <input type="text" id="f-sizes" placeholder="s,m,l,x,2x,3x" dir="ltr">
-            <div class="flex gap-2 mt-2 flex-wrap">
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","s"]'>s</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","m"]'>m</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","l"]'>l</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","x"]'>x</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","2x"]'>2x</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["f-sizes","3x"]'>3x</button>
-            </div>
-          </div>
           <div class="form-group full">
             <label>الألوان المتاحة (اختياري)</label>
             <div class="colors-builder" id="f-colors-builder"></div>
@@ -520,12 +509,12 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div class="form-grid">
           <div class="form-group">
             <label>اسم الفئة *</label>
-            <input type="text" id="cat-name" placeholder="مثال: هوديز">
+            <input type="text" id="cat-name" placeholder="مثال: شنط">
             <div class="form-error" id="err-cat-name"></div>
           </div>
           <div class="form-group">
             <label>المعرف (slug) *</label>
-            <input type="text" id="cat-slug" placeholder="مثال: earphones" dir="ltr">
+            <input type="text" id="cat-slug" placeholder="bags" dir="ltr">
             <div class="form-error" id="err-cat-slug"></div>
           </div>
         </div>
@@ -552,6 +541,24 @@ tbody td{padding:12px 14px;vertical-align:middle}
     <!-- ORDERS -->
     <section class="panel" id="panel-orders">
 
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <h3 style="font-weight:900;font-size:.95rem"><i class="fas fa-shopping-bag" style="color:var(--gold);margin-left:8px"></i> الطلبات</h3>
+          <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="loadOrders"><i class="fas fa-sync-alt"></i> تحديث</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>المنتجات</th><th>الاسم</th><th>الهاتف</th><th>المحافظة</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>الإيصال</th><th>التاريخ</th><th>صافي ربح الطلب</th><th>الإجراءات</th></tr></thead>
+            <tbody id="orders-table-body">
+              <tr><td colspan="12"><div class="empty-state"><i class="fas fa-spinner fa-spin" style="color:var(--gold)"></i>جارٍ التحميل...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVENUE -->
+    <section class="panel" id="panel-revenue">
       <!-- SALES SUMMARY -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px">
         <h3 style="font-size:1.05rem;font-weight:900;margin:0"><i class="fas fa-chart-line" style="color:var(--gold);margin-left:8px"></i> مؤشرات الأرباح والمبيعات</h3>
@@ -583,20 +590,6 @@ tbody td{padding:12px 14px;vertical-align:middle}
         </div>
       </div>
 
-      <div class="table-wrap">
-        <div class="table-toolbar">
-          <h3 style="font-weight:900;font-size:.95rem"><i class="fas fa-shopping-bag" style="color:var(--gold);margin-left:8px"></i> الطلبات</h3>
-          <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="loadOrders"><i class="fas fa-sync-alt"></i> تحديث</button>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead><tr><th>رقم الطلب</th><th>الاسم</th><th>الهاتف</th><th>المحافظة</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>التاريخ</th><th>صافي ربح الطلب</th><th>الإجراءات</th></tr></thead>
-            <tbody id="orders-table-body">
-              <tr><td colspan="10"><div class="empty-state"><i class="fas fa-spinner fa-spin" style="color:var(--gold)"></i>جارٍ التحميل...</div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
     <!-- REVIEWS -->
@@ -606,7 +599,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div class="form-grid">
           <div class="form-group">
             <label>اسم العميل *</label>
-            <input type="text" id="rev-name" placeholder="مثال: محمد أحمد">
+            <input type="text" id="rev-name" placeholder="مثال: سارة أحمد">
             <div class="form-error" id="err-rev-name"></div>
           </div>
           <div class="form-group">
@@ -735,7 +728,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div class="form-grid">
           <div class="form-group">
             <label>إنستاباي</label>
-            <input type="text" id="set-instapay" dir="ltr" placeholder="gline.eg@instapay">
+            <input type="text" id="set-instapay" dir="ltr" placeholder="01022106043">
           </div>
           <div class="form-group">
             <label>فودافون كاش</label>
@@ -865,18 +858,6 @@ tbody td{padding:12px 14px;vertical-align:middle}
           <div class="gallery-upload-grid" id="edit-gallery-grid"></div>
         </div>
 
-        <div class="form-group full">
-          <label>المقاسات المتاحة (مثال: s,m,l,x,2x,3x)</label>
-          <input type="text" id="edit-sizes" placeholder="s,m,l,x,2x,3x" dir="ltr">
-          <div class="flex gap-2 mt-2 flex-wrap">
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","s"]'>s</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","m"]'>m</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","l"]'>l</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","x"]'>x</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","2x"]'>2x</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleSize" data-args='["edit-sizes","3x"]'>3x</button>
-          </div>
-        </div>
         <div class="form-group full">
           <label>الألوان المتاحة (اختياري)</label>
           <div class="colors-builder" id="edit-colors-builder"></div>

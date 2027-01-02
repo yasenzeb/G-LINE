@@ -259,6 +259,8 @@ window.GLINE = {
             pantone: p.pantone || '',
             price: Number(p.price) || self.PRICE,
             stock: p.stock_label || (Number(p.stock_qty) > 0 ? `متوفر — ${p.stock_qty} قطعة` : 'خلص'),
+            stockQty: (p.stock_qty === null || p.stock_qty === undefined) ? null : Number(p.stock_qty),
+            outOfStock: !!p.is_out_of_stock || (p.stock_qty !== null && p.stock_qty !== undefined && Number(p.stock_qty) <= 0),
             desc: p.description || '',
             img: p.main_image || `./gl-bag-${p.slug}.webp`,
             studio: p.studio_image || p.main_image || `./gl-studio-${p.slug}.webp`,
@@ -361,6 +363,11 @@ window.GLINE = {
     this.syncBadges();
   },
   addToCart(colorId, qty = 1) {
+    const color = this.getColor(colorId);
+    if (color && color.outOfStock) {
+      this.toast('اللون ده خلص من المخزون — جرّبي لون تاني');
+      return;
+    }
     const cart = this.getCart();
     const ex = cart.find(i => i.id === colorId);
     if (ex) ex.qty += qty; else cart.push({ id: colorId, qty });

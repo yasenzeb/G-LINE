@@ -19,12 +19,15 @@ GLINE.initShell('home');
           <img class="alt" src="${GLINE.esc(c.alt)}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
           <span class="pcard-dot" style="background:${GLINE.esc(c.hex)}" aria-hidden="true"></span>
         </a>
+        ${c.outOfStock ? '<span class="badge-oos">نفد المخزون</span>' : ''}
         <span class="pcard-en">${GLINE.esc(c.en)}</span>
         <h3><a href="product.html?color=${encodeURIComponent(c.id)}">شنطة G-LINE — ${GLINE.esc(c.ar)}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(c.id)} <span>ج.م</span></div>
         <div class="pcard-actions">
-          <button type="button" class="btn btn-primary" data-ev="click" data-fn="GLINE.addToCart" data-args='[${JSON.stringify(c.id)}]'>ضيفي للحقيبة</button>
-          <button type="button" class="btn btn-ghost" data-ev="click" data-fn="addAndCheckout" data-args='["${c.id}"]'>ابدئي الطلب</button>
+          ${c.outOfStock
+            ? `<button type="button" class="btn btn-ghost" disabled style="opacity:.6;cursor:not-allowed">نفد المخزون</button>`
+            : `<button type="button" class="btn btn-primary" data-ev="click" data-fn="GLINE.addToCart" data-args='[${JSON.stringify(c.id)}]'>ضيفي للحقيبة</button>
+               <button type="button" class="btn btn-ghost" data-ev="click" data-fn="addAndCheckout" data-args='["${c.id}"]'>ابدئي الطلب</button>`}
         </div>
       </article>`).join('');
 
