@@ -407,7 +407,12 @@ function renderReviews(){
         <div><div class="reviewer-name">${htmlEsc(r.name)}</div><div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div></div>
       </div>
       <p class="review-text">"${htmlEsc(r.text)}"</p>
-      <div class="review-actions"><button class="btn btn-red btn-sm" data-ev="click" data-fn="openDeleteRevModal" data-args='[${JSON.stringify(htmlEsc(r.id))}]'><i class="fas fa-trash"></i> حذف</button></div>
+      <div class="review-actions">
+        ${r.is_visible
+          ? `<button class="btn btn-ghost btn-sm" data-ev="click" data-fn="toggleReviewVisibility" data-args='[${JSON.stringify(htmlEsc(r.id))},false]'><i class="fas fa-eye-slash"></i> إخفاء</button>`
+          : `<button class="btn btn-gold btn-sm" data-ev="click" data-fn="toggleReviewVisibility" data-args='[${JSON.stringify(htmlEsc(r.id))},true]'><i class="fas fa-check"></i> موافقة</button>`}
+        <button class="btn btn-red btn-sm" data-ev="click" data-fn="openDeleteRevModal" data-args='[${JSON.stringify(htmlEsc(r.id))}]'><i class="fas fa-trash"></i> حذف</button>
+      </div>
     </div>`).join('')}</div>`;
 }
 async function submitAddReview(){
@@ -431,6 +436,14 @@ async function submitAddReview(){
   finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-save"></i> إضافة الرأي';}}
 }
 function resetReviewForm(){document.getElementById('rev-name').value='';document.getElementById('rev-text').value='';document.querySelectorAll('input[name="rating"]').forEach(r=>r.checked=false);}
+async function toggleReviewVisibility(id, visible){
+  try{
+    const data=await api('PATCH','/api/reviews?id='+encodeURIComponent(id),{is_visible:visible});
+    if(!data.success)throw new Error(data.error);
+    toast(visible?'✓ الرأي بقى ظاهر على الموقع':'✓ الرأي اتخفي من الموقع','success');
+    await loadReviews();
+  }catch(err){toast('خطأ: '+err.message,'error');}
+}
 function openDeleteRevModal(id){deletingRevId=id;document.getElementById('delete-rev-modal').style.display='';}
 function closeDeleteRevModal(e){if(e&&e.target!==document.querySelector('#delete-rev-modal .modal-overlay'))return;document.getElementById('delete-rev-modal').style.display='none';deletingRevId=null;}
 async function confirmDeleteRev(){
@@ -1115,6 +1128,8 @@ async function submitAddPromoCode() {
   const type = document.getElementById('promo-type').value;
   const value = document.getElementById('promo-value').value;
   const minSpend = document.getElementById('promo-min-spend').value;
+  const expiresEl = document.getElementById('promo-expires');
+  const expiresAt = expiresEl && expiresEl.value ? new Date(expiresEl.value + 'T23:59:59').toISOString() : '';
 
   document.getElementById('err-promo-code').textContent = '';
   document.getElementById('err-promo-value').textContent = '';
@@ -1133,7 +1148,8 @@ async function submitAddPromoCode() {
       discount_type: type,
       discount_value: Number(value),
       min_spend: Number(minSpend || 0),
-      is_active: true
+      is_active: true,
+      expires_at: expiresAt
     });
 
     if (!data.success) throw new Error(data.error);
@@ -1141,6 +1157,7 @@ async function submitAddPromoCode() {
     document.getElementById('promo-code').value = '';
     document.getElementById('promo-value').value = '';
     document.getElementById('promo-min-spend').value = '';
+    if (expiresEl) expiresEl.value = '';
     await loadPromoCodes();
   } catch (err) {
     toast('خطأ: ' + err.message, 'error');

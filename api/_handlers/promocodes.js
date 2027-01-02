@@ -7,6 +7,17 @@ export default async function handler(req, res) {
   setCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
 
+  const EXPIRY_KEY = 'promo_expiry';
+  const readExpiry = async (db) => {
+    const { data } = await db.from('gline_settings').select('value').eq('key', EXPIRY_KEY).maybeSingle();
+    return (data && data.value && typeof data.value === 'object') ? data.value : {};
+  };
+  const writeExpiry = async (db, code, value) => {
+    const map = await readExpiry(db);
+    if (value) map[code] = value; else delete map[code];
+    await db.from('gline_settings').upsert([{ key: EXPIRY_KEY, value: map, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+  };
+
   try {
     const db = requireDb();
 
@@ -15,7 +26,13 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { data, error } = await db.from('gline_promocodes').select('*').order('created_at', { ascending: false });
       if (error) throw error;
-      return res.status(200).json({ success: true, promocodes: data || [] });
+      const expiry = await readExpiry(db);
+      const now = Date.now();
+      const rows = (data || []).map(row => {
+        const until = expiry[row.code] || null;
+        return { ...row, expires_at: until, is_expired: !!(until && Date.parse(until) <= now) };
+      });
+      return res.status(200).json({ success: true, promocodes: rows });
     }
 
     if (!requireAdmin(req)) return fail(res, 401, 'غير مصرح.');
@@ -37,9 +54,13 @@ export default async function handler(req, res) {
         min_spend: minSpend,
         is_active: req.body?.is_active !== false,
       };
+      const expiresAt = req.body?.expires_at === undefined ? undefined : String(req.body.expires_at || '').trim();
+      if (expiresAt && Number.isNaN(Date.parse(expiresAt))) return fail(res, 400, 'تاريخ الانتهاء غير صالح.');
       const { data, error } = await db.from('gline_promocodes').upsert([row], { onConflict: 'code' }).select().single();
       if (error) throw error;
-      return res.status(200).json({ success: true, promocode: data });
+      if (expiresAt !== undefined) await writeExpiry(db, code, expiresAt || null);
+      const expiry = await readExpiry(db);
+      return res.status(200).json({ success: true, promocode: { ...data, expires_at: expiry[code] || null } });
     }
 
     if (req.method === 'DELETE') {
@@ -47,6 +68,7 @@ export default async function handler(req, res) {
       if (!code) return fail(res, 400, 'محتاجين الكود.');
       const { error } = await db.from('gline_promocodes').delete().eq('code', code);
       if (error) throw error;
+      await writeExpiry(db, code, null);
       return res.status(200).json({ success: true });
     }
 

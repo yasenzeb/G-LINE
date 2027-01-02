@@ -21,6 +21,11 @@ export default async function handler(req, res) {
     const { data: promo, error } = await db.from('gline_promocodes').select('*').eq('code', code).maybeSingle();
     if (error) throw error;
     if (!promo || !promo.is_active) return res.status(200).json({ success: true, valid: false, reason: 'الكود غير صحيح أو مش مفعّل.' });
+    const { data: expiryRow } = await db.from('gline_settings').select('value').eq('key', 'promo_expiry').maybeSingle();
+    const until = expiryRow && expiryRow.value ? expiryRow.value[promo.code] : null;
+    if (until && Date.parse(until) <= Date.now()) {
+      return res.status(200).json({ success: true, valid: false, reason: 'الكود ده انتهت صلاحيته.', expired: true });
+    }
     if (subtotal < Number(promo.min_spend || 0)) {
       return res.status(200).json({
         success: true,

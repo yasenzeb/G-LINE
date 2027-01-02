@@ -64,6 +64,15 @@ export default async function handler(req, res) {
       return res.status(201).json({ success: true, review: data });
     }
 
+    if (req.method === 'PATCH' || req.method === 'PUT') {
+      const id = req.query?.id || req.body?.id;
+      if (!id) return fail(res, 400, 'محتاجين رقم الرأي.');
+      if (req.body?.is_visible === undefined) return fail(res, 400, 'محتاجين حالة الظهور.');
+      const { data, error } = await db.from('gline_reviews').update({ is_visible: !!req.body.is_visible }).eq('id', id).select().single();
+      if (error) throw error;
+      return res.status(200).json({ success: true, review: data });
+    }
+
     if (req.method === 'DELETE') {
       const id = req.query?.id || req.body?.id;
       if (!id) return fail(res, 400, 'محتاجين رقم الرأي.');

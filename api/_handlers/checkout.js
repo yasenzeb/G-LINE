@@ -104,7 +104,10 @@ export default async function handler(req, res) {
     const promoWanted = String(body.promoCode || '').trim().toUpperCase();
     if (promoWanted) {
       const { data: promo } = await db.from('gline_promocodes').select('*').eq('code', promoWanted).maybeSingle();
-      if (promo && promo.is_active && subtotal >= Number(promo.min_spend || 0)) {
+      const { data: expiryRow } = await db.from('gline_settings').select('value').eq('key', 'promo_expiry').maybeSingle();
+      const until = expiryRow && expiryRow.value ? expiryRow.value[promoWanted] : null;
+      const promoLive = promo && promo.is_active && !(until && Date.parse(until) <= Date.now());
+      if (promoLive && subtotal >= Number(promo.min_spend || 0)) {
         discount = promo.discount_type === 'fixed'
           ? Math.min(subtotal, Math.round(Number(promo.discount_value) || 0))
           : Math.min(subtotal, Math.round((subtotal * Number(promo.discount_value || 0)) / 100));
