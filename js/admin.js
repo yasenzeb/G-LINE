@@ -139,6 +139,18 @@ function clearPanelError(panelId){
   const b=p&&p.querySelector('.panel-error');
   if(b)b.remove();
 }
+
+/* a table that failed must not keep its spinner: replace the rows themselves */
+function failTableRows(tbodyId,retryFn,message){
+  const tb=document.getElementById(tbodyId);
+  if(!tb)return;
+  const cols=tb.closest('table')?tb.closest('table').querySelectorAll('thead th').length:1;
+  tb.innerHTML='<tr><td colspan="'+Math.max(1,cols)+'"><div class="empty-state" style="color:#fca5a5">'+
+    'تعذّر تحميل البيانات — '+htmlEsc(message||'حاول تاني')+
+    ' <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="'+retryFn+'" style="margin-right:8px">إعادة المحاولة</button>'+
+    '</div></td></tr>';
+}
+
 function showPanelError(panelId,retryFn,message){
   const panel=document.getElementById('panel-'+panelId);
   if(!panel)return;
@@ -300,7 +312,8 @@ async function loadCategories(){
     renderCategoriesTable();
     populateCategorySelects();
     updateStats();
-  }catch(err){showPanelError('categories','loadCategories',err.message);toast('فشل تحميل الفئات: '+err.message,'error');}
+  }catch(err){failTableRows('categories-table-body','loadCategories',err.message);
+    showPanelError('categories','loadCategories',err.message);toast('فشل تحميل الفئات: '+err.message,'error');}
 }
 
 function renderCategoriesTable(){
@@ -470,6 +483,7 @@ async function loadAllProducts(){
     updateStats();applyFilterAndSearch();renderRecentTable();renderCategoriesTable();renderSalesSummary();
   }catch(err){
     console.error('[loadAllProducts] ✗ error:', err);
+    failTableRows('products-table-body','loadAllProducts',err.message);
     showPanelError('manage','loadAllProducts',err.message);
     toast('فشل تحميل المنتجات: '+err.message,'error');
   }
@@ -936,7 +950,8 @@ async function loadOrders(){
     if(!data.success)throw new Error(data.error);
     allOrders=data.orders||[];
     renderOrdersTable();updateStats();renderSalesSummary();
-  }catch(err){showPanelError('orders','loadOrders',err.message);toast('فشل تحميل الطلبات: '+err.message,'error');}
+  }catch(err){failTableRows('orders-table-body','loadOrders',err.message);
+    showPanelError('orders','loadOrders',err.message);toast('فشل تحميل الطلبات: '+err.message,'error');}
 }
 
 /* ══ SALES SUMMARY (نفس صفحة الطلبات) ══ */
@@ -1270,7 +1285,8 @@ async function loadSettingsPanel(){
     const i1=document.getElementById('set-instapay'); if(i1)i1.value=(pay.instapay&&pay.instapay.value)||'';
     const i2=document.getElementById('set-vfcash');   if(i2)i2.value=(pay.vfcash&&pay.vfcash.value)||'';
     renderShippingRows();
-  }catch(err){showPanelError('settings','loadSettingsPanel',err.message);toast('فشل تحميل الإعدادات: '+err.message,'error');}
+  }catch(err){failTableRows('shipping-rows','loadSettingsPanel',err.message);
+    showPanelError('settings','loadSettingsPanel',err.message);toast('فشل تحميل الإعدادات: '+err.message,'error');}
 }
 
 function renderShippingRows(){
