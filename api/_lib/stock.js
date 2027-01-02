@@ -6,11 +6,19 @@ import { supabase } from './supabase.js';
 const KEY = 'stock_restored';
 
 /** Take the ordered units out of stock. Products with stock_qty = null have no limit. */
+async function debug(entry) {
+  try {
+    await supabase.from('gline_settings').upsert([{ key: 'stock_debug', value: entry, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+  } catch (e) { /* ignore */ }
+}
+
 export async function decrementStock(items, bySlug) {
   const moved = [];
+  await debug({ at: new Date().toISOString(), n: (items || []).length, keys: items && items[0] ? Object.keys(items[0]) : [], first: items && items[0] ? items[0].id : null, hasMap: !!(bySlug && bySlug.get) });
   for (const it of items || []) {
     const row = bySlug && bySlug.get ? bySlug.get(it.id) : null;
     const before = row ? row.stock_qty : null;
+    await debug({ at: new Date().toISOString(), id: it.id, before, qty: it.qty, product_id: it.product_id, rowFound: !!row });
     if (before === null || before === undefined) continue;
     const next = Math.max(0, Number(before) - Number(it.qty || 0));
     try {
