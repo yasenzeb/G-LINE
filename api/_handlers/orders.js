@@ -3,6 +3,40 @@ import { requireDb, RECEIPTS_BUCKET } from '../_lib/supabase.js';
 import { setCors, fail, STATUSES } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 
+const STATUS_ALIASES = { cancelled: 'canceled', canceled: 'canceled' };
+function normaliseStatus(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  return STATUS_ALIASES[raw] || raw;
+}
+
+// The panel is the Vexis panel: it renders these names and updates by `id`.
+function toVexis(order) {
+  return {
+    ...order,
+    id: order.code,
+    order_number: order.code,
+    uuid: order.id,
+    shipping_cost: order.shipping,
+    payment_proof_url: order.receipt_url || null,
+    items: (Array.isArray(order.items) ? order.items : []).map(i => ({
+      ...i,
+      qty: i.qty,
+      quantity: i.qty,
+      name: i.name,
+    })),
+  };
+}
+
+async function resolveId(db, rawId) {
+  const value = String(rawId || '').trim();
+  if (!value) return null;
+  if (/^GL-/i.test(value)) {
+    const { data } = await db.from('gline_orders').select('id').eq('code', value.toUpperCase()).maybeSingle();
+    return data ? data.id : null;
+  }
+  return value;
+}
+
 async function withReceiptUrls(db, orders) {
   const paths = orders.map(o => o.receipt_path).filter(Boolean);
   if (!paths.length) return orders;
@@ -33,25 +67,27 @@ export default async function handler(req, res, ctx) {
       }
       const { data, error } = await query;
       if (error) throw error;
-      return res.status(200).json({ success: true, orders: await withReceiptUrls(db, data || []) });
+      const withUrls = await withReceiptUrls(db, data || []);
+      return res.status(200).json({ success: true, orders: withUrls.map(toVexis) });
     }
 
     if (req.method === 'PUT' || req.method === 'PATCH') {
-      const id = ctx.id;
+      const id = await resolveId(db, ctx.id || req.query?.id || req.body?.id);
       if (!id) return fail(res, 400, 'محتاجين رقم الطلب.');
       const updates = { updated_at: new Date().toISOString() };
       if (req.body?.status !== undefined) {
-        if (!STATUSES.includes(req.body.status)) return fail(res, 400, 'حالة غير معروفة.');
-        updates.status = req.body.status;
+        const status = normaliseStatus(req.body.status);
+        if (!STATUSES.includes(status)) return fail(res, 400, 'حالة غير معروفة.');
+        updates.status = status;
       }
       if (req.body?.admin_note !== undefined) updates.admin_note = String(req.body.admin_note || '').slice(0, 1000) || null;
       const { data, error } = await db.from('gline_orders').update(updates).eq('id', id).select().single();
       if (error) throw error;
-      return res.status(200).json({ success: true, order: data });
+      return res.status(200).json({ success: true, order: toVexis(data) });
     }
 
     if (req.method === 'DELETE') {
-      const id = ctx.id;
+      const id = await resolveId(db, ctx.id || req.query?.id || req.body?.id);
       if (!id) return fail(res, 400, 'محتاجين رقم الطلب.');
       const { data: row } = await db.from('gline_orders').select('receipt_path').eq('id', id).single();
       const { error } = await db.from('gline_orders').delete().eq('id', id);

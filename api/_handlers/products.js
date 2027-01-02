@@ -27,6 +27,51 @@ function cleanViews(views) {
     }));
 }
 
+// The Codo panel is a verbatim copy of the Vexis panel, so it speaks the Vexis
+// field names (name / type / image_url / gallery / is_out_of_stock). Translate
+// them here instead of touching the panel.
+function fromVexis(body) {
+  const b = { ...body };
+  if (b.name !== undefined && b.name_ar === undefined) b.name_ar = b.name;
+  if (b.image_url !== undefined && b.main_image === undefined) b.main_image = b.image_url;
+  if (b.gallery !== undefined && b.views === undefined) {
+    b.views = (Array.isArray(b.gallery) ? b.gallery : [])
+      .filter(Boolean)
+      .map((src, i) => ({ key: `g${i + 1}`, label: '', src, mode: 'cover' }));
+  }
+  if (b.is_out_of_stock !== undefined && b.is_active === undefined) b.is_active = !b.is_out_of_stock;
+  if (b.colors !== undefined && b.hex === undefined) {
+    const first = Array.isArray(b.colors) ? b.colors.find(c => c && c.hex) : null;
+    if (first) b.hex = first.hex;
+    if (first && first.name && !b.name_ar) b.name_ar = first.name;
+  }
+  if (!b.slug) {
+    const base = (b.name_en || b.name || '').toString().trim().toLowerCase();
+    b.slug = base ? base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) : `color-${Date.now().toString(36)}`;
+  }
+  return b;
+}
+
+// …and the panel renders the Vexis shape, so send it back too.
+function toVexis(row) {
+  if (!row) return row;
+  const views = Array.isArray(row.views) ? row.views : [];
+  return {
+    ...row,
+    name: row.name_ar,
+    type: 'bags',
+    image_url: row.main_image,
+    gallery: views.map(v => v && v.src).filter(Boolean),
+    main_image_index: 0,
+    hover_image_index: null,
+    sizes: [],
+    colors: [{ name: row.name_ar, hex: row.hex || '#2F2F2D' }],
+    is_out_of_stock: !row.is_active,
+    discount_type: 'none',
+    discount_value: 0,
+  };
+}
+
 function buildPayload(body, { partial = false } = {}) {
   const out = {};
   for (const key of TEXT_FIELDS) {
@@ -67,33 +112,33 @@ export default async function handler(req, res, ctx) {
       if (!isAdmin) query = query.eq('is_active', true);
       const { data, error } = await query;
       if (error) throw error;
-      return res.status(200).json({ success: true, products: data || [] });
+      return res.status(200).json({ success: true, products: (data || []).map(toVexis) });
     }
 
     if (!isAdmin) return fail(res, 401, 'غير مصرح.');
 
     if (req.method === 'POST') {
-      const payload = buildPayload(req.body || {});
+      const payload = buildPayload(fromVexis(req.body || {}));
       payload.updated_at = new Date().toISOString();
       const { data, error } = await db.from('gline_products').insert([payload]).select().single();
       if (error) {
         if (error.code === '23505') return fail(res, 409, 'الكود مستخدم بالفعل — اختار كود تاني.');
         throw error;
       }
-      return res.status(201).json({ success: true, product: data });
+      return res.status(201).json({ success: true, product: toVexis(data) });
     }
 
     if (req.method === 'PUT' || req.method === 'PATCH') {
       const id = ctx.id || req.body?.id;
       if (!id) return fail(res, 400, 'محتاجين رقم المنتج.');
-      const payload = buildPayload(req.body || {}, { partial: true });
+      const payload = buildPayload(fromVexis(req.body || {}), { partial: true });
       payload.updated_at = new Date().toISOString();
       const { data, error } = await db.from('gline_products').update(payload).eq('id', id).select().single();
       if (error) {
         if (error.code === '23505') return fail(res, 409, 'الكود مستخدم بالفعل — اختار كود تاني.');
         throw error;
       }
-      return res.status(200).json({ success: true, product: data });
+      return res.status(200).json({ success: true, product: toVexis(data) });
     }
 
     if (req.method === 'DELETE') {

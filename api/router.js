@@ -8,6 +8,9 @@ import checkout from './_handlers/checkout.js';
 import settings from './_handlers/settings.js';
 import upload from './_handlers/upload.js';
 import stats from './_handlers/stats.js';
+import categories from './_handlers/categories.js';
+import promocodes from './_handlers/promocodes.js';
+import reviews from './_handlers/reviews.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -40,6 +43,9 @@ export default async function handler(req, res) {
     settings,
     upload,
     stats,
+    categories,
+    promocodes,
+    reviews,
   };
 
   const target = routes[head];

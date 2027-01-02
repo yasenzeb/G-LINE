@@ -11,7 +11,9 @@ export default async function handler(req, res) {
 
   try {
     const db = requireDb();
-    const { dataUrl, folder } = req.body || {};
+    const body = req.body || {};
+    const dataUrl = body.dataUrl || body.data;
+    const folder = body.folder;
     const { buffer, mime } = parseDataUrl(dataUrl, 8 * 1024 * 1024);
     const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
     const safeFolder = String(folder || 'products').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'products';
