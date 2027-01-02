@@ -1409,7 +1409,7 @@ function orderConfirmMessage(o){
   const cod = o.payment_method !== 'full';
   const lines = [
     `أهلاً ${o.customer_name || ''}،`,
-    'استلمنا طلبك من G-LINE ✅',
+    'استلمنا طلبك من G-LINE',
     `كود الطلب: ${o.order_number || o.code || o.id}`,
     '',
     ...items.map(i => `• ${i.name || ''} × ${i.qty || i.quantity || 1} — ${(Number(i.price) || 0) * (i.qty || i.quantity || 1)} ج.م`),
