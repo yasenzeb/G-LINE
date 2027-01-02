@@ -757,6 +757,14 @@ tbody td{padding:12px 14px;vertical-align:middle}
             <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">سيبها فاضية والشحن المجاني يفضل مقفول.</p>
           </div>
           <div class="form-group">
+            <label>حسابات العملاء</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700">
+              <input type="checkbox" id="set-accounts-enabled" style="width:18px;height:18px" />
+              مفعّلة
+            </label>
+            <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">مقفولة افتراضيًا. لما تتفعّل، العميل يقدر يعمل حساب برقمه ويشوف طلباته في صفحة التتبع. التتبع بالكود شغال في كل الحالات.</p>
+          </div>
+          <div class="form-group">
             <label>خصم أول أوردر (%)</label>
             <input type="number" min="0" max="90" id="set-first-order" placeholder="فاضي = مقفول" />
             <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">بينزل مرة واحدة للرقم اللي ماعملش أي أوردر قبل كده. فاضي = مقفول.</p>
@@ -931,7 +939,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 </div>
 
 <script src="./js/csp.js?v=20270102c"></script>
-<script src="./js/admin.js?v=20270102n"></script>
+<script src="./js/admin.js?v=20270102p"></script>
 <script src="./js/cms.js?v=20270102c"></script>
 <script src="./js/pwa.js?v=20270102e"></script>
 <script src="./js/push.js?v=20270102g"></script>

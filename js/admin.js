@@ -1304,6 +1304,7 @@ async function loadSettingsPanel(){
     const cf=document.getElementById('set-cod-fee');  if(cf)cf.value=Number(pay.cod_fee)>0?Number(pay.cod_fee):'';
     const fm=document.getElementById('set-freeship-min'); if(fm)fm.value=Number(pay.free_ship_min)>0?Number(pay.free_ship_min):'';
     const fo=document.getElementById('set-first-order'); if(fo){const v=Number((settingsState.offers||{}).first_order_percent)||0; fo.value=v>0?v:'';}
+    const acc=document.getElementById('set-accounts-enabled'); if(acc)acc.checked=!!(settingsState.accounts||{}).enabled;
     renderFreeShipGovs(pay.free_ship_govs);
     renderShippingRows();
   }catch(err){failTableRows('shipping-rows','loadSettingsPanel',err.message);
@@ -1374,7 +1375,8 @@ async function saveSettingsPanel(){
     };
     const firstOrderEl=document.getElementById('set-first-order');
     const offers={...(settingsState.offers||{}), first_order_percent:Math.max(0,Math.min(90,Math.round(Number((firstOrderEl||{}).value||0))||0))};
-    const data=await api('PUT','/api/settings',{shipping,pay,offers});
+    const accounts={...(settingsState.accounts||{}), enabled:!!(document.getElementById('set-accounts-enabled')||{}).checked};
+    const data=await api('PUT','/api/settings',{shipping,pay,offers,accounts});
     if(!data.success)throw new Error(data.error);
     toast('✓ تم حفظ الإعدادات','success');
     await loadSettingsPanel();

@@ -3,13 +3,14 @@ import { requireDb } from '../_lib/supabase.js';
 import { setCors, fail } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 
-const PUBLIC_KEYS = ['shipping', 'pay', 'site', 'cms', 'offers'];
+const PUBLIC_KEYS = ['shipping', 'pay', 'site', 'cms', 'offers', 'accounts'];
 const DEFAULTS = {
   shipping: [],
   pay: {},
   site: {},
   cms: null,
   offers: {},
+  accounts: { enabled: false },
 };
 
 export default async function handler(req, res) {

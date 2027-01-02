@@ -18,6 +18,8 @@ import adminSettings from './_handlers/admin-settings.js';
 import adminLogo from './_handlers/admin-logo.js';
 import notifyTest from './_handlers/notify-test.js';
 import push from './_handlers/push.js';
+import customerAuth from './_handlers/customer-auth.js';
+import customerOrders from './_handlers/customer-orders.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -56,6 +58,8 @@ export default async function handler(req, res) {
     files,
     'promo-check': promoCheck,
     'order-receipt': orderReceipt,
+    'customer-auth': customerAuth,
+    'customer-orders': customerOrders,
   };
 
   /* the CMS page talks to /api/admin/<sub> */
