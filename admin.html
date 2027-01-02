@@ -292,7 +292,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
       <div class="nav-item" data-panel="manage" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-tshirt"></i> إدارة المنتجات</div>
       <div class="nav-item" data-panel="categories" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-tags"></i> الفئات</div>
       <div class="nav-section">الطلبات</div>
-      <div class="nav-item" data-panel="orders" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-shopping-bag"></i> الطلبات</div>
+      <div class="nav-item" data-panel="orders" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-shopping-bag"></i> الطلبات <span id="new-orders-badge" style="display:none;margin-inline-start:auto;background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800">0</span></div>
       <div class="nav-section" data-ev="click" data-fn="switchPanelById" data-args='["settings"]' style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" title="إعدادات المتجر"><span>الإعدادات</span><i class="fas fa-sliders-h" style="opacity:.45"></i></div>
       <div class="nav-item" data-panel="promocodes" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-ticket-alt"></i> أكواد الخصم (Promo)</div>
       <div class="nav-item" data-panel="files" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-folder-open"></i> إدارة الملفات</div>
@@ -317,6 +317,15 @@ tbody td{padding:12px 14px;vertical-align:middle}
 
     <!-- DASHBOARD -->
     <section class="panel active" id="panel-dashboard">
+      <div class="form-card" style="margin-bottom:18px">
+        <h3><i class="fas fa-bell"></i> إشعارات الموبايل</h3>
+        <p style="font-size:.82rem;color:var(--muted);margin:6px 0 12px">فعّلي الإشعارات على الجهاز ده عشان يوصلك تنبيه مع كل أوردر جديد أو إيصال بيترفع — من غير ما تفتحي الصفحة.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-gold" id="push-enable-btn" data-ev="click" data-fn="enablePush"><i class="fas fa-bell"></i> فعّل الإشعارات</button>
+          <button class="btn btn-ghost" data-ev="click" data-fn="testPush"><i class="fas fa-paper-plane"></i> إشعار تجريبي</button>
+          <span id="push-status" style="font-size:.8rem"></span>
+        </div>
+      </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-tshirt"></i></div><div><div class="stat-val" id="stat-total">—</div><div class="stat-lbl">إجمالي المنتجات</div></div></div>
         <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-shopping-bag"></i></div><div><div class="stat-val" id="stat-orders">—</div><div class="stat-lbl">إجمالي الطلبات</div></div></div>
@@ -889,6 +898,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <script src="./js/admin.js?v=20270102c"></script>
 <script src="./js/cms.js?v=20270102c"></script>
 <script src="./js/pwa.js?v=20270102c"></script>
+<script src="./js/push.js?v=20270102d"></script>
 
 <!-- ORDER DETAILS -->
 <div id="order-details-modal" style="display:none">

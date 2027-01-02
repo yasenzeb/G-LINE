@@ -4,6 +4,7 @@ import { setCors, fail, newOrderCode, clientIp, cleanText } from '../_lib/http.j
 import { decodeReceipt, shrinkReceipt } from '../_lib/image.js';
 import { isRateLimited } from '../_lib/auth.js';
 import { notifyNewOrder } from '../_lib/notify.js';
+import { pushAll } from '../_lib/push.js';
 
 const PHONE_RE = /^01[0125][0-9]{8}$/;
 const PAYMENT_METHODS = ['cod', 'instapay', 'vfcash', 'full'];
@@ -187,6 +188,16 @@ export default async function handler(req, res) {
 
     /* notifications are Web Push now; the hook stays so the order path is one
        line away from it and an order is never held up by a failed alert */
+    /* the alert must go out before the response: a serverless function freezes
+       once it answers, and the owner should not have to refresh anything */
+    await Promise.race([
+      pushAll({
+        title: `G-LINE — أوردر جديد ${order.code}`,
+        body: `${order.customer_name || ''} · ${order.governorate || ''} · ${order.total} ج.م`,
+        url: '/admin.html',
+      }).catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 3000)),
+    ]);
     notifyNewOrder(order).catch(() => {});
 
     return res.status(201).json({

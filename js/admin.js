@@ -949,12 +949,20 @@ async function loadOrders(){
 
     if(!data.success)throw new Error(data.error);
     allOrders=data.orders||[];
-    renderOrdersTable();updateStats();renderSalesSummary();
+    renderOrdersTable();updateStats();renderSalesSummary();updateNewOrdersBadge();
   }catch(err){failTableRows('orders-table-body','loadOrders',err.message);
     showPanelError('orders','loadOrders',err.message);toast('فشل تحميل الطلبات: '+err.message,'error');}
 }
 
 /* ══ SALES SUMMARY (نفس صفحة الطلبات) ══ */
+/* a plain, always-visible count of orders still waiting for review */
+function updateNewOrdersBadge(){
+  const badge=document.getElementById('new-orders-badge');
+  if(!badge)return;
+  const n=(allOrders||[]).filter(o=>o.status==='pending').length;
+  badge.textContent=String(n);
+  badge.style.display=n>0?'inline-block':'none';
+}
 function renderSalesSummary(){
   const body = document.getElementById('sales-summary-table-body');
   if (!body) return;

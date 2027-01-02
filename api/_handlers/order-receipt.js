@@ -3,6 +3,7 @@ import { requireDb, RECEIPTS_BUCKET } from '../_lib/supabase.js';
 import { setCors, fail, clientIp } from '../_lib/http.js';
 import { isRateLimited } from '../_lib/auth.js';
 import { decodeReceipt, shrinkReceipt } from '../_lib/image.js';
+import { pushAll } from '../_lib/push.js';
 
 export default async function handler(req, res) {
   setCors(req, res);
@@ -64,6 +65,16 @@ export default async function handler(req, res) {
       .select('code,status,receipt_path')
       .single();
     if (updErr) throw updErr;
+
+    /* the owner hears about the receipt before the response goes out */
+    await Promise.race([
+      pushAll({
+        title: `G-LINE — إيصال مرفوع ${data.code}`,
+        body: 'في إيصال جديد مستني المراجعة.',
+        url: '/admin.html',
+      }).catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 2500)),
+    ]);
 
     return res.status(200).json({
       success: true,
