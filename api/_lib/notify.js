@@ -89,7 +89,7 @@ export function ownerMessage(order) {
 
 /** the hook checkout.js calls after an order is stored */
 export async function notifyNewOrder(order) {
-  await notifyOwner(`🛍️ أوردر جديد ${order.code} — ${order.total} ج.م`, ownerMessage(order));
+  await notifyOwner(`G-LINE — أوردر جديد ${order.code}`, ownerMessage(order));
 }
 
 /** admin diagnostic: same path as a real alert, but it reports the failure text */
