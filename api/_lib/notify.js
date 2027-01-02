@@ -89,3 +89,20 @@ export function ownerMessage(order) {
 export async function notifyNewOrder(order) {
   await notifyOwner(`🛍️ أوردر جديد ${order.code} — ${order.total} ج.م`, ownerMessage(order));
 }
+
+/** admin diagnostic: same path as a real alert, but it reports the failure text */
+export async function sendTestEmail() {
+  const t = mailer();
+  if (!t) return { ok: false, error: 'SMTP_USER / SMTP_APP_PASSWORD مش متظبطين' };
+  try {
+    await t.sendMail({
+      from: `"G-LINE" <${process.env.SMTP_USER}>`,
+      to: process.env.NOTIFY_EMAIL_TO || process.env.SMTP_USER,
+      subject: 'اختبار إشعار G-LINE',
+      text: 'دي رسالة تجريبية للتأكد إن إشعارات الأوردر شغالة.',
+    });
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: String((err && (err.response || err.message)) || err).slice(0, 300) };
+  }
+}
