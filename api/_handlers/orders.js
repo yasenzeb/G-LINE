@@ -81,6 +81,23 @@ export default async function handler(req, res, ctx) {
         updates.status = status;
       }
       if (req.body?.admin_note !== undefined) updates.admin_note = String(req.body.admin_note || '').slice(0, 1000) || null;
+
+      /* receipt review: the customer sees this state on the tracking page, so it
+         rides on status + a marked note (no schema change needed) */
+      if (req.body?.receipt_decision !== undefined) {
+        const decision = String(req.body.receipt_decision || '').trim();
+        if (decision === 'approve') {
+          updates.status = 'confirmed';
+          updates.admin_note = null;
+        } else if (decision === 'reject') {
+          const reason = String(req.body.reason || '').trim().slice(0, 300);
+          if (reason.length < 4) return fail(res, 400, 'اكتبي سبب الرفض (4 حروف على الأقل) — العميل هيشوفه.');
+          updates.status = 'canceled';
+          updates.admin_note = `RECEIPT_REJECTED: ${reason}`;
+        } else {
+          return fail(res, 400, 'قرار غير معروف.');
+        }
+      }
       const { data, error } = await db.from('gline_orders').update(updates).eq('id', id).select().single();
       if (error) throw error;
       return res.status(200).json({ success: true, order: toVexis(data) });

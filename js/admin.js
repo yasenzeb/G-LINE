@@ -1349,6 +1349,29 @@ function closeOrderDetails(e){
   document.getElementById('order-details-modal').style.display='none';
 }
 
+
+async function approveReceipt(id){
+  try{
+    const data=await api('PUT','/api/orders/'+encodeURIComponent(id),{receipt_decision:'approve'});
+    if(!data.success)throw new Error(data.error);
+    toast('✓ الإيصال اتقبل والطلب اتأكد','success');
+    document.getElementById('order-details-modal').style.display='none';
+    await loadOrders();
+  }catch(err){toast('خطأ: '+err.message,'error');}
+}
+async function rejectReceipt(id){
+  const reason=(window.prompt('سبب رفض الإيصال (العميل هيشوفه):')||'').trim();
+  if(!reason)return;
+  if(reason.length<4){toast('اكتبي سبب واضح (4 حروف على الأقل)','error');return;}
+  try{
+    const data=await api('PUT','/api/orders/'+encodeURIComponent(id),{receipt_decision:'reject',reason});
+    if(!data.success)throw new Error(data.error);
+    toast('تم رفض الإيصال — العميل هيشوف السبب في صفحة التتبع','success');
+    document.getElementById('order-details-modal').style.display='none';
+    await loadOrders();
+  }catch(err){toast('خطأ: '+err.message,'error');}
+}
+
 function openOrderDetails(id){
   const o = (allOrders||[]).find(x => String(x.id) === String(id) || String(x.uuid) === String(id));
   if(!o) return;
@@ -1386,6 +1409,10 @@ function openOrderDetails(id){
     ${o.receipt_url
       ? `<a href="${o.receipt_url}" target="_blank" rel="noopener"><img src="${o.receipt_url}" alt="الإيصال" style="width:100%;max-width:320px;border-radius:10px;border:1px solid var(--border)"></a>`
       : '<div class="empty-state">مفيش إيصال مرفوع</div>'}
+    ${o.receipt_url ? `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" data-ev="click" data-fn="approveReceipt" data-args='[${JSON.stringify(htmlEsc(o.id))}]'><i class="fas fa-check"></i> موافقة على الإيصال</button>
+      <button class="btn btn-red btn-sm" data-ev="click" data-fn="rejectReceipt" data-args='[${JSON.stringify(htmlEsc(o.id))}]'><i class="fas fa-times"></i> رفض الإيصال</button>
+    </div>` : ''}
     ${o.notes ? `<h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">ملاحظات العميل</h4><p style="font-size:.85rem;color:var(--muted)">${htmlEsc(o.notes)}</p>` : ''}
   `;
   document.getElementById('order-details-body').innerHTML = body;

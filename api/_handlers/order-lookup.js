@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     const db = requireDb();
     const { data, error } = await db
       .from('gline_orders')
-      .select('code,status,customer_name,phone,governorate,address,payment_method,items,subtotal,discount,promo_code,shipping,total,eta,created_at,receipt_path')
+      .select('code,status,customer_name,phone,governorate,address,payment_method,items,subtotal,discount,promo_code,shipping,total,eta,created_at,receipt_path,admin_note')
       .eq('code', code)
       .maybeSingle();
     if (error) throw error;
@@ -32,6 +32,13 @@ export default async function handler(req, res) {
       address: unlocked ? data.address : maskAddress(data.address),
       unlocked,
       receipt_uploaded: Boolean(data.receipt_path),
+      receipt_state: String(data.admin_note || '').startsWith('RECEIPT_REJECTED:')
+        ? 'rejected'
+        : (['confirmed', 'shipped', 'delivered'].includes(data.status) ? 'approved' : (data.receipt_path ? 'waiting' : 'none')),
+      receipt_reason: String(data.admin_note || '').startsWith('RECEIPT_REJECTED:')
+        ? String(data.admin_note).slice('RECEIPT_REJECTED:'.length).trim()
+        : null,
+      admin_note: undefined,
       receipt_path: undefined,
       status_label: STATUS_LABELS[data.status] || data.status,
     };

@@ -147,7 +147,15 @@ GLINE.initShell('orders');
               : 'شركة الشحن بتشترط إن مصاريف الشحن تتورد مقدماً قبل ما الشحنة تخرج، عشان كده محتاجين إيصال التحويل.'}
           </div>
 
-          ${order.receipt_uploaded
+          ${order.receipt_state === 'rejected'
+            ? `<div class="receipt-rejected" style="margin-top:12px;padding:14px 16px;border:1px solid #dc2626;border-radius:12px;background:#fef2f2;color:#991b1b">
+                 <b>الإيصال مرفوض.</b>
+                 <div style="margin-top:6px;font-size:14px">السبب: ${esc(order.receipt_reason || 'مش واضح')}</div>
+                 <div style="margin-top:6px;font-size:13px">تقدر ترفع إيصال تاني من تحت، أو تتواصل معانا.</div>
+               </div>`
+            : order.receipt_state === 'approved'
+              ? `<div class="receipt-done">✓ تم تأكيد الإيصال — طلبك مؤكد.</div>`
+              : order.receipt_uploaded
             ? `<div class="receipt-done">✓ الإيصال مرفوع — بنراجعه دلوقتي.</div>`
             : order.unlocked
               ? `<div style="margin-top:12px">
