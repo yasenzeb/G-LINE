@@ -172,7 +172,7 @@
           <h2 style="font-size:var(--t-lg);margin-bottom:var(--s4)">ملخص الطلب</h2>
           ${cart.map(i => {
             const c = GLINE.getColor(i.id);
-            return `<div class="sum-line"><span>شنطة G-LINE — ${c.ar} (×${i.qty})</span><strong>${i.qty * GLINE.priceOf(i.id)} ج.م</strong></div>`;
+            return `<div class="sum-line"><span>شنطة G-LINE — ${GLINE.esc(c.ar)} (×${i.qty})</span><strong>${i.qty * GLINE.priceOf(i.id)} ج.م</strong></div>`;
           }).join('')}
           <div class="sum-line"><span>المجموع الفرعي</span><strong id="sumSub"></strong></div>
           <div class="sum-line"><span>مصاريف الشحن</span><strong id="sumShip"></strong></div>
@@ -187,10 +187,27 @@
             </div>
             <p class="hint" id="promoMsg"></p>
           </div>
+          <div class="field" style="margin-top:var(--s3)">
+            <label for="coCaptcha">تحقق سريع: كام <bdi id="captchaQ">…</bdi>؟</label>
+            <input id="coCaptcha" type="text" inputmode="numeric" autocomplete="off" placeholder="الناتج بالأرقام" />
+          </div>
           <button type="submit" class="btn btn-primary btn-block" id="coSubmit" style="margin-top:var(--s4)">إرسال الطلب للمراجعة</button>
           <p class="hint" id="coMsg">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
         </aside>
       </form>`;
+
+    let captchaToken = '';
+    const loadCaptcha = async () => {
+      const q = document.getElementById('captchaQ');
+      if (!q) return;
+      try {
+        const res = await fetch(`${GLINE.API}/api/captcha`, { cache: 'no-store' });
+        const data = await res.json();
+        captchaToken = data.token || '';
+        q.textContent = data.question || '…';
+      } catch (e) { captchaToken = ''; q.textContent = '…'; }
+    };
+    loadCaptcha();
 
     const govSel = document.getElementById('coGov');
     const refreshTotals = () => {
@@ -309,6 +326,8 @@
       if (name.length < 3) { msg.textContent = 'اكتبي الاسم بالكامل.'; return; }
       if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { msg.textContent = 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'; return; }
       if (address.length < 8) { msg.textContent = 'اكتبي العنوان بالتفصيل.'; return; }
+      const captchaAnswer = (document.getElementById('coCaptcha').value || '').trim();
+      if (GLINE.API && !captchaAnswer) { msg.textContent = 'جاوبي سؤال التحقق (الجمع) قبل الإرسال.'; return; }
       /* the receipt is optional here: the tracking page asks for the transfer + receipt right after */
 
       btn.disabled = true;
@@ -343,6 +362,8 @@
           paymentMethod: method,
           items: cart.map(i => ({ id: i.id, qty: i.qty })),
           promoCode: appliedPromo || '',
+          captchaToken,
+          captchaAnswer,
           receiptDataUrl,
         });
         GLINE.saveOrder({ ...fallbackOrder, id: saved.code, subtotal: saved.subtotal, shipping: saved.shipping, total: saved.total, eta: saved.eta || g.eta });
@@ -355,6 +376,8 @@
           btn.disabled = false;
           btn.textContent = 'إرسال الطلب للمراجعة';
           msg.textContent = err.message || 'مقدرناش نسجل الطلب — جرّبي تاني.';
+          document.getElementById('coCaptcha').value = '';
+          loadCaptcha();
           return;
         }
       }

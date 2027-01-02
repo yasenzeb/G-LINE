@@ -25,7 +25,13 @@ export function fail(res, status, message) {
 }
 
 export function clientIp(req) {
-  return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  // the platform's own headers first; a client-supplied X-Forwarded-For must not
+  // be trusted (its first entry is whatever the caller typed)
+  const real = String(req.headers['x-real-ip'] || '').trim();
+  if (real) return real;
+  const chain = String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (chain.length) return chain[chain.length - 1];
+  return 'unknown';
 }
 
 /** Accepts a data URL (data:image/jpeg;base64,....) and returns {buffer, mime}. */
@@ -70,4 +76,23 @@ export function maskAddress(address) {
   if (!address) return '';
   const s = String(address);
   return s.length <= 6 ? '•••' : `${s.slice(0, 6)}•••`;
+}
+
+
+/* Strip markup and control characters from anything a customer types.
+   Defence in depth: the pages escape on output too, this keeps the stored row clean. */
+export function maskName(value) {
+  const str = String(value == null ? '' : value).trim();
+  if (!str) return '';
+  return `${str.slice(0, 1)}•••`;
+}
+
+export function cleanText(value, max = 200) {
+  return String(value == null ? '' : value)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
 }

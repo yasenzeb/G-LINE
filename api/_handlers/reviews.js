@@ -1,6 +1,6 @@
 // api/_handlers/reviews.js — real CRUD; the storefront shows the visible ones
 import { requireDb } from '../_lib/supabase.js';
-import { setCors, fail, clientIp } from '../_lib/http.js';
+import { setCors, fail, clientIp, cleanText } from '../_lib/http.js';
 import { requireAdmin, isRateLimited } from '../_lib/auth.js';
 
 export default async function handler(req, res) {
@@ -26,16 +26,16 @@ export default async function handler(req, res) {
       if (isRateLimited(`review:${ip}`, 5, 60 * 60 * 1000)) {
         return fail(res, 429, 'محاولات كتير — جرّبي بعد شوية.');
       }
-      const name = String(req.body?.name || '').trim().slice(0, 60);
-      const text = String(req.body?.text || '').trim().slice(0, 600);
+      const name = cleanText(req.body?.name, 60);
+      const text = cleanText(req.body?.text, 600);
       if (name.length < 2) return fail(res, 400, 'اكتبي اسمك.');
       if (text.length < 5) return fail(res, 400, 'اكتبي رأيك بالتفصيل.');
       const row = {
         name,
         text,
         rating: Math.min(5, Math.max(1, parseInt(req.body?.rating, 10) || 5)),
-        color: req.body?.color ? String(req.body.color).slice(0, 40) : null,
-        city: req.body?.city ? String(req.body.city).slice(0, 40) : null,
+        color: req.body?.color ? cleanText(req.body.color, 40) : null,
+        city: req.body?.city ? cleanText(req.body.city, 40) : null,
         is_visible: false,
       };
       const { error } = await db.from('gline_reviews').insert([row]);
@@ -46,8 +46,8 @@ export default async function handler(req, res) {
     if (!isAdmin) return fail(res, 401, 'غير مصرح.');
 
     if (req.method === 'POST') {
-      const name = String(req.body?.name || '').trim();
-      const text = String(req.body?.text || '').trim();
+      const name = cleanText(req.body?.name, 60);
+      const text = cleanText(req.body?.text, 600);
       const rating = Math.min(5, Math.max(1, parseInt(req.body?.rating, 10) || 5));
       if (!name) return fail(res, 400, 'الاسم مطلوب.');
       if (!text) return fail(res, 400, 'نص الرأي مطلوب.');
@@ -55,8 +55,8 @@ export default async function handler(req, res) {
         name,
         text,
         rating,
-        color: req.body?.color ? String(req.body.color).slice(0, 40) : null,
-        city: req.body?.city ? String(req.body.city).slice(0, 40) : null,
+        color: req.body?.color ? cleanText(req.body.color, 40) : null,
+        city: req.body?.city ? cleanText(req.body.city, 40) : null,
         is_visible: req.body?.is_visible !== false,
       };
       const { data, error } = await db.from('gline_reviews').insert([row]).select().single();

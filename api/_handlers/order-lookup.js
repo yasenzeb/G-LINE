@@ -1,6 +1,6 @@
 // api/_handlers/order-lookup.js — public: one order by its code (invoice page)
 import { requireDb } from '../_lib/supabase.js';
-import { setCors, fail, clientIp, maskPhone, maskAddress, STATUS_LABELS } from '../_lib/http.js';
+import { setCors, fail, clientIp, maskPhone, maskAddress, maskName, STATUS_LABELS } from '../_lib/http.js';
 import { isRateLimited } from '../_lib/auth.js';
 
 export default async function handler(req, res) {
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return fail(res, 405, 'Method not allowed');
 
   const ip = clientIp(req);
-  if (isRateLimited(`lookup:${ip}`, 30, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
+  if (isRateLimited(`lookup:${ip}`, 20, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
 
   try {
     const code = String(req.query?.code || '').trim().toUpperCase();
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
     const unlocked = Boolean(phone) && String(data.phone || '') === phone;
     const safe = {
       ...data,
+      customer_name: unlocked ? data.customer_name : maskName(data.customer_name),
       phone: unlocked ? data.phone : maskPhone(data.phone),
       address: unlocked ? data.address : maskAddress(data.address),
       unlocked,

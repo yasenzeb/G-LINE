@@ -120,6 +120,13 @@ window.GLINE = {
 
   /* ---------- data helpers ---------- */
   getColor(id) { return this.COLORS.find(c => c.id === id) || this.COLORS[0]; },
+  /* HTML-escape anything that comes from a customer or the API before it goes into innerHTML */
+  esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  },
+
   priceOf(id) {
     const c = this.COLORS.find(x => x.id === id);
     return c ? (Number(c.price) || this.PRICE) : this.PRICE;
@@ -820,9 +827,9 @@ window.GLINE = {
 
   swatchHTML(activeId, attrs = '') {
     return this.COLORS.map(c => `
-      <button type="button" class="swatch" data-color="${c.id}" aria-pressed="${c.id === activeId}" ${attrs}>
-        <span class="dot" style="background:${c.hex}" aria-hidden="true"></span>
-        <span>${c.ar}</span>
+      <button type="button" class="swatch" data-color="${this.esc(c.id)}" aria-pressed="${c.id === activeId}" ${attrs}>
+        <span class="dot" style="background:${this.esc(c.hex)}" aria-hidden="true"></span>
+        <span>${this.esc(c.ar)}</span>
       </button>`).join('');
   },
 

@@ -10,6 +10,8 @@ export default async function handler(req, res) {
   try {
     const db = requireDb();
 
+    if (!requireAdmin(req)) return fail(res, 401, 'غير مصرح.');
+
     if (req.method === 'GET') {
       const { data, error } = await db.from('gline_promocodes').select('*').order('created_at', { ascending: false });
       if (error) throw error;

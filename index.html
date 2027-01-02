@@ -182,14 +182,14 @@
     /* collection cards */
     document.getElementById('homeGrid').innerHTML = GLINE.COLORS.map((c, i) => `
       <article class="pcard" data-reveal>
-        <a class="pcard-media" href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}">
+        <a class="pcard-media" href="product.html?color=${encodeURIComponent(c.id)}" aria-label="شنطة G-LINE — ${GLINE.esc(c.ar)}">
           <span class="pcard-num">0${i + 1}</span>
-          <img class="cut" src="${c.img}" width="700" height="700" alt="شنطة G-LINE — ${c.ar}" loading="lazy" />
-          <img class="alt" src="${c.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
-          <span class="pcard-dot" style="background:${c.hex}" aria-hidden="true"></span>
+          <img class="cut" src="${GLINE.esc(c.img)}" width="700" height="700" alt="شنطة G-LINE — ${GLINE.esc(c.ar)}" loading="lazy" />
+          <img class="alt" src="${GLINE.esc(c.alt)}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
+          <span class="pcard-dot" style="background:${GLINE.esc(c.hex)}" aria-hidden="true"></span>
         </a>
-        <span class="pcard-en">${c.en}</span>
-        <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
+        <span class="pcard-en">${GLINE.esc(c.en)}</span>
+        <h3><a href="product.html?color=${encodeURIComponent(c.id)}">شنطة G-LINE — ${GLINE.esc(c.ar)}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(c.id)} <span>ج.م</span></div>
         <div class="pcard-actions">
           <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">ضيفي للحقيبة</button>
@@ -202,8 +202,8 @@
     reviewsBox.innerHTML = GLINE.REVIEWS.length ? GLINE.REVIEWS.map(r => `
       <article class="review" data-reveal>
         <div class="stars" aria-label="5 من 5">${GLINE.stars(5)}</div>
-        <p>«${r.text}»</p>
-        <div class="review-meta"><strong>${r.name}</strong><span>${r.city} · ${r.color}</span></div>
+        <p>«${GLINE.esc(r.text)}»</p>
+        <div class="review-meta"><strong>${GLINE.esc(r.name)}</strong><span>${GLINE.esc(r.city)} · ${GLINE.esc(r.color)}</span></div>
       </article>`).join('')
       : `<div class="panel empty" data-reveal><h2>لسه مفيش آراء</h2><p>أول رأي هيبقى ليكي. اكتبيه تحت وهننشره بعد المراجعة.</p></div>`;
 

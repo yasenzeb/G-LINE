@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return fail(res, 405, 'Method not allowed');
 
   const ip = clientIp(req);
-  if (isRateLimited(`byphone:${ip}`, 20, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
+  if (isRateLimited(`byphone:${ip}`, 10, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
 
   try {
     const phone = String(req.query?.phone || '').replace(/[\s-]/g, '');

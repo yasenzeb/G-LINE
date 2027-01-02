@@ -14,6 +14,7 @@ import reviews from './_handlers/reviews.js';
 import files from './_handlers/files.js';
 import promoCheck from './_handlers/promo-check.js';
 import orderReceipt from './_handlers/order-receipt.js';
+import captcha from './_handlers/captcha.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -52,6 +53,7 @@ export default async function handler(req, res) {
     files,
     'promo-check': promoCheck,
     'order-receipt': orderReceipt,
+    captcha,
   };
 
   const target = routes[head];

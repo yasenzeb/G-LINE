@@ -1,10 +1,16 @@
 // api/_handlers/checkout.js — public: creates a real order
 import { requireDb, RECEIPTS_BUCKET } from '../_lib/supabase.js';
-import { setCors, fail, parseDataUrl, newOrderCode, clientIp } from '../_lib/http.js';
+import { setCors, fail, newOrderCode, clientIp, cleanText } from '../_lib/http.js';
+import { decodeReceipt, shrinkReceipt } from '../_lib/image.js';
 import { isRateLimited } from '../_lib/auth.js';
 import { notifyNewOrder } from '../_lib/notify.js';
+import { verifyCaptcha } from '../_lib/captcha.js';
 
 const PHONE_RE = /^01[0125][0-9]{8}$/;
+const PAYMENT_METHODS = ['cod', 'instapay', 'vfcash', 'full'];
+const MAX_QTY = 20;
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isInt = v => typeof v === 'number' && Number.isInteger(v);
 
 export default async function handler(req, res) {
   setCors(req, res);
@@ -12,32 +18,59 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed');
 
   const ip = clientIp(req);
-  if (isRateLimited(`checkout:${ip}`, 12, 10 * 60 * 1000)) {
-    return fail(res, 429, 'محاولات كتير من نفس الجهاز. جرّبي تاني بعد شوية.');
+  // 3 orders per hour per device — real customers order once, not twenty times
+  if (isRateLimited(`checkout:${ip}`, 3, 60 * 60 * 1000)) {
+    return fail(res, 429, 'محاولات كتير من نفس الجهاز. جرّبي تاني بعد ساعة.');
   }
 
   try {
     const db = requireDb();
     const body = req.body || {};
 
-    const name = String(body.name || '').trim();
-    const phone = String(body.phone || '').replace(/[\s-]/g, '');
-    const address = String(body.address || '').trim();
-    const notes = String(body.notes || '').trim().slice(0, 500);
-    const governorateId = String(body.governorateId || '').trim();
-    const rawMethod = String(body.paymentMethod || 'cod').trim().toLowerCase();
-    const paymentMethod = ['cod', 'full'].includes(rawMethod) ? rawMethod : 'cod';
-    const rawItems = Array.isArray(body.items) ? body.items : [];
+    if (!isPlainObject(body)) return fail(res, 400, 'البيانات المرسلة غير صحيحة.');
+    if (typeof body.name !== 'string') return fail(res, 400, 'اكتبي الاسم بالكامل.');
+    if (typeof body.phone !== 'string') return fail(res, 400, 'رقم الموبايل لازم يكون أرقام.');
+    if (body.address !== undefined && typeof body.address !== 'string') return fail(res, 400, 'العنوان غير صحيح.');
+    if (body.notes !== undefined && body.notes !== null && typeof body.notes !== 'string') return fail(res, 400, 'الملاحظات غير صحيحة.');
+    if (body.promoCode !== undefined && body.promoCode !== null && typeof body.promoCode !== 'string') return fail(res, 400, 'كود الخصم غير صحيح.');
+    if (body.governorateId !== undefined && typeof body.governorateId !== 'string') return fail(res, 400, 'المحافظة غير صحيحة.');
 
+    const name = cleanText(body.name, 80);
+    const phone = body.phone.replace(/[\s-]/g, '').slice(0, 20);
+    const address = cleanText(body.address, 300);
+    const notes = cleanText(body.notes, 500);
+    const governorateId = cleanText(body.governorateId, 40);
+
+    const rawMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim().toLowerCase() : 'cod';
+    if (!PAYMENT_METHODS.includes(rawMethod)) return fail(res, 400, 'طريقة الدفع غير متاحة.');
+    const paymentMethod = rawMethod;
+
+    if (!Array.isArray(body.items) || !body.items.length) return fail(res, 400, 'الحقيبة فاضية.');
+    if (body.items.length > 20) return fail(res, 400, 'عدد الألوان في الطلب كبير.');
     if (name.length < 3) return fail(res, 400, 'اكتبي الاسم بالكامل.');
     if (!PHONE_RE.test(phone)) return fail(res, 400, 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).');
     if (address.length < 8) return fail(res, 400, 'اكتبي العنوان بالتفصيل.');
-    if (!rawItems.length) return fail(res, 400, 'الحقيبة فاضية.');
 
-    // ── prices and shipping come from the database, never from the browser ──
-    const wanted = rawItems
-      .map(i => ({ id: String(i.id || ''), qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) }))
-      .filter(i => i.id);
+    // every line has to be a real object with a code and a whole number of pieces
+    for (const item of body.items) {
+      if (!isPlainObject(item) || typeof item.id !== 'string' || !item.id.trim()) {
+        return fail(res, 400, 'في مشكلة في اختيار اللون — حدّثي الصفحة وجرّبي تاني.');
+      }
+      if (!isInt(item.qty) || item.qty < 1) return fail(res, 400, 'الكمية لازم تكون رقم صحيح أكبر من صفر.');
+      if (item.qty > MAX_QTY) return fail(res, 400, `أقصى كمية للّون الواحد ${MAX_QTY}.`);
+    }
+
+    // simple captcha: the checkout page asks an easy sum before the order goes through
+    if (!verifyCaptcha(body.captchaToken, body.captchaAnswer)) {
+      return fail(res, 400, 'جاوبي سؤال التحقق (الجمع) وجرّبي تاني.');
+    }
+
+    // the same phone cannot flood the shop with orders either
+    if (isRateLimited(`checkoutphone:${phone}`, 3, 60 * 60 * 1000)) {
+      return fail(res, 429, 'الرقم ده عمل طلبات كتير في وقت قصير. كلّمينا على واتساب.');
+    }
+
+    const wanted = body.items.map(i => ({ id: i.id.trim(), qty: i.qty }));
 
     const { data: productRows, error: prodErr } = await db
       .from('gline_products')
@@ -50,6 +83,11 @@ export default async function handler(req, res) {
     for (const want of wanted) {
       const product = bySlug.get(want.id);
       if (!product || !product.is_active) return fail(res, 400, `اللون "${want.id}" مش متاح دلوقتي.`);
+      const stock = product.stock_qty === null || product.stock_qty === undefined ? null : Number(product.stock_qty);
+      if (stock !== null && Number.isFinite(stock)) {
+        if (stock <= 0) return fail(res, 400, `اللون "${product.name_ar}" خلص من المخزون.`);
+        if (want.qty > stock) return fail(res, 400, `الكمية المطلوبة من "${product.name_ar}" أكبر من المتاح (${stock}).`);
+      }
       items.push({
         id: product.slug,
         name: product.name_ar,
@@ -81,19 +119,31 @@ export default async function handler(req, res) {
 
     const { data: settingsRows } = await db.from('gline_settings').select('key,value').eq('key', 'shipping');
     const shippingTable = settingsRows?.[0]?.value || [];
-    const gov = Array.isArray(shippingTable)
-      ? shippingTable.find(g => String(g.id) === governorateId) || shippingTable[0]
-      : null;
+    if (!Array.isArray(shippingTable) || !shippingTable.length) {
+      return fail(res, 400, 'جدول المحافظات مش متاح دلوقتي. جرّبي تاني بعد شوية.');
+    }
+    const gov = shippingTable.find(g => String(g.id) === governorateId);
+    if (!gov) return fail(res, 400, 'اختاري المحافظة من القائمة.');
     const shipping = gov ? Number(gov.fee) || 0 : 0;
     const total = Math.max(0, subtotal - discount) + shipping;
 
     // ── receipt image → private bucket ──
     let receiptPath = null;
     if (body.receiptDataUrl) {
-      const { buffer, mime } = parseDataUrl(body.receiptDataUrl, 6 * 1024 * 1024);
-      const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-      const path = `${new Date().toISOString().slice(0, 10)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error: upErr } = await db.storage.from(RECEIPTS_BUCKET).upload(path, buffer, { contentType: mime, upsert: false });
+      let decoded;
+      try {
+        decoded = decodeReceipt(body.receiptDataUrl);
+      } catch (imgErr) {
+        return fail(res, 400, imgErr.message);
+      }
+      let shrunk;
+      try {
+        shrunk = await shrinkReceipt(decoded.buffer);
+      } catch (imgErr) {
+        return fail(res, imgErr.statusCode || 400, imgErr.message);
+      }
+      const path = `${new Date().toISOString().slice(0, 10)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error: upErr } = await db.storage.from(RECEIPTS_BUCKET).upload(path, shrunk.buffer, { contentType: shrunk.mime, upsert: false });
       if (upErr) throw upErr;
       receiptPath = path;
     }
@@ -105,8 +155,8 @@ export default async function handler(req, res) {
         code: newOrderCode(),
         customer_name: name,
         phone,
-        governorate_id: gov ? gov.id : governorateId || null,
-        governorate: gov ? gov.name : null,
+        governorate_id: gov.id,
+        governorate: gov.name,
         address,
         notes: notes || null,
         payment_method: paymentMethod,
@@ -116,7 +166,7 @@ export default async function handler(req, res) {
         promo_code: promoCode,
         shipping,
         total,
-        eta: gov ? gov.eta : null,
+        eta: gov.eta || null,
         receipt_path: receiptPath,
         status: 'pending',
       };

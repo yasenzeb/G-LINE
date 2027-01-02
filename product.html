@@ -159,8 +159,8 @@
     const row = document.getElementById('thumbRow');
     row.classList.toggle('four', views.length === 4);
     row.innerHTML = views.map(t => `
-      <button type="button" class="thumb" aria-pressed="${currentTab === t.key}" onclick="pickTab('${t.key}')" aria-label="${t.label}">
-        <img src="${t.src}" alt="${t.label}" loading="lazy" />
+      <button type="button" class="thumb" aria-pressed="${currentTab === t.key}" onclick="pickTab('${GLINE.esc(t.key)}')" aria-label="${GLINE.esc(t.label)}">
+        <img src="${GLINE.esc(t.src)}" alt="${GLINE.esc(t.label)}" loading="lazy" />
       </button>`).join('');
 
     const wrap = document.getElementById('swatchWrap');
@@ -169,14 +169,14 @@
 
     document.getElementById('otherGrid').innerHTML = GLINE.COLORS.filter(x => x.id !== c.id).slice(0, 3).map((x, i) => `
       <article class="pcard">
-        <a class="pcard-media" href="product.html?color=${x.id}" aria-label="شنطة G-LINE — ${x.ar}">
+        <a class="pcard-media" href="product.html?color=${encodeURIComponent(x.id)}" aria-label="شنطة G-LINE — ${GLINE.esc(x.ar)}">
           <span class="pcard-num">0${i + 1}</span>
-          <img class="cut" src="${x.img}" width="700" height="700" alt="شنطة G-LINE — ${x.ar}" loading="lazy" />
-          <img class="alt" src="${x.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
-          <span class="pcard-dot" style="background:${x.hex}" aria-hidden="true"></span>
+          <img class="cut" src="${GLINE.esc(x.img)}" width="700" height="700" alt="شنطة G-LINE — ${GLINE.esc(x.ar)}" loading="lazy" />
+          <img class="alt" src="${GLINE.esc(x.alt)}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
+          <span class="pcard-dot" style="background:${GLINE.esc(x.hex)}" aria-hidden="true"></span>
         </a>
-        <span class="pcard-en">${x.en}</span>
-        <h3><a href="product.html?color=${x.id}">شنطة G-LINE — ${x.ar}</a></h3>
+        <span class="pcard-en">${GLINE.esc(x.en)}</span>
+        <h3><a href="product.html?color=${encodeURIComponent(x.id)}">شنطة G-LINE — ${GLINE.esc(x.ar)}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(x.id)} <span>ج.م</span></div>
       </article>`).join('');
   }

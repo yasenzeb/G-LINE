@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /invoice.html
+Disallow: /admin.html
+Disallow: /admin-legacy.html
+Disallow: /checkout.html
+Disallow: /cart.html
+Disallow: /my-orders.html
+Disallow: /api/
 
-Sitemap: https://yasenzeb.github.io/G-LINE/sitemap.xml
+Sitemap: https://g-line-eta.vercel.app/sitemap.xml

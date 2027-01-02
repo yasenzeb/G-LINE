@@ -1,6 +1,6 @@
 // api/_handlers/products.js — catalogue CRUD
 import { supabase, requireDb } from '../_lib/supabase.js';
-import { setCors, fail } from '../_lib/http.js';
+import { setCors, fail, cleanText } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 
 const TEXT_FIELDS = ['slug', 'name_ar', 'name_en', 'hex', 'pantone', 'stock_label', 'description', 'main_image', 'studio_image', 'alt_image', 'category'];
@@ -76,8 +76,11 @@ function toVexis(row) {
 
 function buildPayload(body, { partial = false } = {}) {
   const out = {};
+  const FREE_TEXT = { name_ar: 80, name_en: 80, stock_label: 60, description: 1200, pantone: 40, hex: 20, category: 40 };
   for (const key of TEXT_FIELDS) {
-    if (body[key] !== undefined) out[key] = body[key] === '' ? null : String(body[key]).trim();
+    if (body[key] === undefined) continue;
+    if (body[key] === '') { out[key] = null; continue; }
+    out[key] = FREE_TEXT[key] ? cleanText(body[key], FREE_TEXT[key]) : String(body[key]).trim();
   }
   for (const key of NUMBER_FIELDS) {
     if (body[key] !== undefined && body[key] !== '') {
@@ -114,7 +117,14 @@ export default async function handler(req, res, ctx) {
       if (!isAdmin) query = query.eq('is_active', true);
       const { data, error } = await query;
       if (error) throw error;
-      return res.status(200).json({ success: true, products: (data || []).map(toVexis) });
+      const rows = (data || []).map(toVexis);
+      if (isAdmin) return res.status(200).json({ success: true, products: rows });
+      // the storefront never sees cost price, stock counts or internal notes
+      const PUBLIC_FIELDS = ['id', 'slug', 'name', 'name_ar', 'name_en', 'type', 'category', 'price', 'hex', 'pantone',
+        'stock_label', 'description', 'image_url', 'main_image', 'studio_image', 'alt_image', 'gallery', 'views',
+        'main_image_index', 'hover_image_index', 'sizes', 'colors', 'is_out_of_stock', 'sort_order'];
+      const pub = rows.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => PUBLIC_FIELDS.includes(k))));
+      return res.status(200).json({ success: true, products: pub });
     }
 
     if (!isAdmin) return fail(res, 401, 'غير مصرح.');

@@ -1248,3 +1248,7 @@ html[data-theme="dark"] .ship-notice strong { color: #FFE7B8; }
   #collection .sec-head { margin-bottom: 12px; }
   .stat b { font-size: 26px; }
 }
+
+/* ---------- v10: long unbroken customer text must never blow out the layout ---------- */
+#main, .panel, .sum-line, .sum-total, .pcard, .status-pill, .ship-notice { overflow-wrap: break-word; word-break: break-word; }
+body { overflow-x: hidden; }
