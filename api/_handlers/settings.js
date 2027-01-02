@@ -13,6 +13,56 @@ const DEFAULTS = {
   accounts: { enabled: false },
 };
 
+
+/* the settings blob is written by the panel, so it must be typed on the way in:
+   a string where a number belongs would quietly break checkout maths */
+function cleanMoney(v, max = 1000000) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, Math.round(n));
+}
+function cleanPay(input, current) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('بيانات الدفع لازم تكون كائن.');
+  const out = { ...(current || {}) };
+  for (const key of ['instapay', 'vfcash']) {
+    if (input[key] === undefined) continue;
+    const src = input[key];
+    if (!src || typeof src !== 'object' || Array.isArray(src)) throw new Error('بيانات ' + key + ' غير صحيحة.');
+    out[key] = {
+      ...(current && current[key] ? current[key] : {}),
+      ...(typeof src.label === 'string' ? { label: src.label.slice(0, 40) } : {}),
+      ...(typeof src.hint === 'string' ? { hint: src.hint.slice(0, 160) } : {}),
+      ...(src.value !== undefined ? { value: String(src.value).slice(0, 60) } : {}),
+    };
+  }
+  if (input.cod_fee !== undefined) out.cod_fee = cleanMoney(input.cod_fee, 1000);
+  if (input.free_ship_min !== undefined) out.free_ship_min = cleanMoney(input.free_ship_min, 100000);
+  if (input.free_ship_govs !== undefined) {
+    if (!Array.isArray(input.free_ship_govs)) throw new Error('قائمة محافظات الشحن المجاني غير صحيحة.');
+    out.free_ship_govs = input.free_ship_govs.map(g => String(g).slice(0, 40)).slice(0, 40);
+  }
+  return out;
+}
+function cleanOffers(input, current) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('إعدادات العروض غير صحيحة.');
+  const out = { ...(current || {}) };
+  if (input.first_order_percent !== undefined) {
+    const n = Number(input.first_order_percent);
+    if (!Number.isFinite(n) || n < 0 || n > 90) throw new Error('خصم أول أوردر لازم يكون بين 0 و90%.');
+    out.first_order_percent = Math.round(n);
+  }
+  return out;
+}
+function cleanAccounts(input, current) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('إعدادات الحسابات غير صحيحة.');
+  const out = { ...(current || {}) };
+  if (input.enabled !== undefined) {
+    if (typeof input.enabled !== 'boolean') throw new Error('حالة الحسابات لازم تكون true أو false.');
+    out.enabled = input.enabled;
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   setCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -48,6 +98,13 @@ export default async function handler(req, res) {
               })),
             updated_at: new Date().toISOString(),
           });
+        } else if (key === 'pay' || key === 'offers' || key === 'accounts') {
+          const { data: currentRow } = await db.from('gline_settings').select('value').eq('key', key).maybeSingle();
+          const current = (currentRow && currentRow.value) || {};
+          const value = key === 'pay' ? cleanPay(body.pay, current)
+            : key === 'offers' ? cleanOffers(body.offers, current)
+            : cleanAccounts(body.accounts, current);
+          rows.push({ key, value, updated_at: new Date().toISOString() });
         } else {
           rows.push({ key, value: body[key], updated_at: new Date().toISOString() });
         }
