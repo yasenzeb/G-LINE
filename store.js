@@ -21,8 +21,8 @@ window.GLINE = {
   },
 
   PAY_INFO: {
-    instapay: { label: 'إنستاباي', value: 'gline.eg@instapay', hint: 'حوّلي الإجمالي على عنوان إنستاباي ده وارفعي صورة الإيصال:' },
-    vfcash:   { label: 'فودافون كاش', value: '0100 123 4567', hint: 'حوّلي الإجمالي على محفظة فودافون كاش وارفعي صورة الإيصال:' },
+    instapay: { label: 'إنستاباي', value: '01022106043', hint: 'حوّلي الإجمالي على عنوان إنستاباي ده وارفعي صورة الإيصال:' },
+    vfcash:   { label: 'فودافون كاش', value: '01022106043', hint: 'حوّلي الإجمالي على محفظة فودافون كاش وارفعي صورة الإيصال:' },
   },
 
   SPECS: [
@@ -33,32 +33,33 @@ window.GLINE = {
   ],
 
   GOVERNORATES: [
-    { id: 'cairo',      name: 'القاهرة',       fee: 60, eta: '1–2 يوم عمل' },
-    { id: 'giza',       name: 'الجيزة',        fee: 60, eta: '1–2 يوم عمل' },
-    { id: 'alex',       name: 'الإسكندرية',    fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'qalyubia',   name: 'القليوبية',     fee: 70, eta: '2–3 أيام عمل' },
-    { id: 'dakahlia',   name: 'الدقهلية',      fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'gharbia',    name: 'الغربية',       fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'sharqia',    name: 'الشرقية',       fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'monufia',    name: 'المنوفية',      fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'beheira',    name: 'البحيرة',       fee: 75, eta: '2–3 أيام عمل' },
-    { id: 'kafr',       name: 'كفر الشيخ',     fee: 80, eta: '2–3 أيام عمل' },
-    { id: 'damietta',   name: 'دمياط',         fee: 80, eta: '2–3 أيام عمل' },
-    { id: 'ismailia',   name: 'الإسماعيلية',   fee: 80, eta: '2–3 أيام عمل' },
-    { id: 'portsaid',   name: 'بورسعيد',       fee: 80, eta: '2–3 أيام عمل' },
-    { id: 'suez',       name: 'السويس',        fee: 80, eta: '2–3 أيام عمل' },
-    { id: 'fayoum',     name: 'الفيوم',        fee: 90, eta: '3–4 أيام عمل' },
-    { id: 'benisuef',   name: 'بني سويف',      fee: 90, eta: '3–4 أيام عمل' },
-    { id: 'minya',      name: 'المنيا',        fee: 95, eta: '3–4 أيام عمل' },
-    { id: 'asyut',      name: 'أسيوط',         fee: 95, eta: '3–4 أيام عمل' },
-    { id: 'sohag',      name: 'سوهاج',         fee: 95, eta: '3–4 أيام عمل' },
-    { id: 'qena',       name: 'قنا',           fee: 95, eta: '3–4 أيام عمل' },
-    { id: 'luxor',      name: 'الأقصر',        fee: 100, eta: '3–4 أيام عمل' },
-    { id: 'aswan',      name: 'أسوان',         fee: 100, eta: '3–4 أيام عمل' },
-    { id: 'redsea',     name: 'البحر الأحمر',  fee: 120, eta: '4–5 أيام عمل' },
-    { id: 'matrouh',    name: 'مطروح',         fee: 120, eta: '4–5 أيام عمل' },
-    { id: 'sinai',      name: 'سيناء',         fee: 130, eta: '4–5 أيام عمل' },
-    { id: 'newvalley',  name: 'الوادي الجديد', fee: 130, eta: '4–5 أيام عمل' },
+    { id: 'cairo',        name: 'القاهرة',        fee: 80, eta: '1–2 يوم عمل' },
+    { id: 'giza',         name: 'الجيزة',         fee: 80, eta: '1–2 يوم عمل' },
+    { id: 'alex',         name: 'الإسكندرية',     fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'qalyubia',     name: 'القليوبية',      fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'sharqia',      name: 'الشرقية',        fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'dakahlia',     name: 'الدقهلية',       fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'gharbia',      name: 'الغربية',        fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'monufia',      name: 'المنوفية',       fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'beheira',      name: 'البحيرة',        fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'kafr',         name: 'كفر الشيخ',      fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'damietta',     name: 'دمياط',          fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'portsaid',     name: 'بورسعيد',        fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'ismailia',     name: 'الإسماعيلية',    fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'suez',         name: 'السويس',         fee: 80, eta: '2–3 أيام عمل' },
+    { id: 'fayoum',       name: 'الفيوم',         fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'benisuef',     name: 'بني سويف',       fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'minya',        name: 'المنيا',         fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'asyut',        name: 'أسيوط',          fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'sohag',        name: 'سوهاج',          fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'qena',         name: 'قنا',            fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'luxor',        name: 'الأقصر',         fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'aswan',        name: 'أسوان',          fee: 120, eta: '3–5 أيام عمل' },
+    { id: 'redsea',       name: 'البحر الأحمر',   fee: 120, eta: '4–6 أيام عمل' },
+    { id: 'matrouh',      name: 'مطروح',          fee: 120, eta: '4–6 أيام عمل' },
+    { id: 'northsinai',   name: 'شمال سيناء',     fee: 120, eta: '4–6 أيام عمل' },
+    { id: 'southsinai',   name: 'جنوب سيناء',     fee: 120, eta: '4–6 أيام عمل' },
+    { id: 'newvalley',    name: 'الوادي الجديد',  fee: 120, eta: '4–6 أيام عمل' },
   ],
 
   COLORS: [
@@ -336,9 +337,9 @@ window.GLINE = {
     };
 
     const ticker = [
-      'شحن لكل محافظات مصر خلال 1–4 أيام',
+      'شحن لكل محافظات مصر خلال 1–6 أيام',
       'الدفع إنستاباي أو فودافون كاش',
-      'استبدال خلال 14 يوم',
+      'الدفع عند الاستلام',
       'سعر موحّد 700 ج.م',
     ];
     const tickerHTML = ticker.map(t => `<span>${t}<i>·</i></span>`).join('');
@@ -358,7 +359,7 @@ window.GLINE = {
           </a>
           <div class="header-actions">
             <button class="icon-btn" type="button" id="themeToggle" aria-label="تبديل الوضع الليلي"></button>
-            <a class="icon-btn" href="my-orders.html" aria-label="طلباتي">${ic.box}</a>
+            <a class="icon-btn" href="track.html" aria-label="طلباتي">${ic.box}</a>
             <a class="icon-btn" href="cart.html" aria-label="الحقيبة">${ic.bag}<span class="badge" data-cart-badge>0</span></a>
             <button class="icon-btn menu-btn" type="button" id="menuOpen" aria-label="القائمة" aria-expanded="false">${ic.menu}</button>
           </div>
@@ -372,7 +373,7 @@ window.GLINE = {
         <nav aria-label="قائمة الموبايل">
           ${this.NAV.map(n => `<a href="${n.href}">${n.label}<span>←</span></a>`).join('')}
           <a href="cart.html">الحقيبة<span>←</span></a>
-          <a href="my-orders.html">طلباتي<span>←</span></a>
+          <a href="track.html">طلباتي<span>←</span></a>
         </nav>
         <div class="drawer-foot">
           <span>${this.CONTACT.tiktok ? `<a href="${this.CONTACT.tiktok}" target="_blank" rel="noopener">تيك توك @g_line1110</a>` : ''}</span>
@@ -398,13 +399,12 @@ window.GLINE = {
             <a href="index.html#collection">المجموعة</a>
             <a href="product.html">شنطة G-LINE</a>
             <a href="cart.html">الحقيبة</a>
-            <a href="my-orders.html">طلباتي</a>
+            <a href="track.html">طلباتي</a>
           </div>
           <div class="footer-col">
             <h3>المساعدة</h3>
             <a href="faq.html">الأسئلة الشائعة</a>
             <a href="shipping.html">الشحن والتوصيل</a>
-            <a href="returns.html">الاستبدال والاسترجاع</a>
             <a href="contact.html">تواصل معنا</a>
           </div>
           <div class="footer-col">
@@ -412,7 +412,7 @@ window.GLINE = {
             <a href="about.html">عن البراند</a>
             <a href="terms.html">شروط الاستخدام</a>
             <a href="privacy.html">الخصوصية</a>
-            <a href="return.html">طلب استبدال</a>
+            <a href="track.html">تتبّع الطلب</a>
           </div>
         </div>
         <div class="footer-bottom">
@@ -435,7 +435,7 @@ window.GLINE = {
       <nav class="bottom-bar" aria-label="تنقل سريع">
         <a href="index.html" class="tab" ${activePage === 'home' ? 'aria-current="page"' : ''}>${ic.home}<span>الرئيسية</span></a>
         <a href="product.html" class="tab" ${activePage === 'product' ? 'aria-current="page"' : ''}>${ic.bag}<span>الشنطة</span></a>
-        <a href="my-orders.html" class="tab" ${activePage === 'orders' ? 'aria-current="page"' : ''}>${ic.box}<span>طلباتي</span></a>
+        <a href="track.html" class="tab" ${activePage === 'orders' ? 'aria-current="page"' : ''}>${ic.box}<span>طلباتي</span></a>
         <a href="cart.html" class="tab" ${activePage === 'cart' ? 'aria-current="page"' : ''}>
           <span class="tab-badge-wrap">${ic.bag}<span class="badge" data-cart-badge>0</span></span><span>الحقيبة</span>
         </a>

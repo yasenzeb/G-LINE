@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تتبع الطلب | G-LINE</title>
+<meta name="description" content="تابعي حالة طلبك في G-LINE خطوة بخطوة، وارفعي إيصال تحويل مصاريف الشحن." />
+<meta name="theme-color" content="#C42D5C" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+<style>
+  .track-search { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:var(--s5) }
+  .track-search input { flex:1; min-width:200px; padding:12px 14px; border:1px solid var(--hair); border-radius:12px; font-family:inherit; font-size:15px }
+  .steps { display:flex; align-items:flex-start; justify-content:space-between; position:relative; margin:var(--s5) 0 var(--s4); gap:6px }
+  .steps::before { content:''; position:absolute; top:19px; right:8%; left:8%; height:3px; background:var(--hair); border-radius:3px }
+  .steps-fill { position:absolute; top:19px; right:8%; height:3px; background:var(--brand); border-radius:3px; transition:width .4s ease }
+  .step { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; text-align:center }
+  .step-dot { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#fff; border:2px solid var(--hair); color:var(--muted-2); font-size:15px }
+  .step.is-done .step-dot { background:var(--brand); border-color:var(--brand); color:#fff }
+  .step.is-now .step-dot { border-color:var(--brand); color:var(--brand); box-shadow:0 0 0 4px rgba(196,45,92,.12) }
+  .step span { font-size:12px; font-weight:700; color:var(--muted-2) }
+  .step.is-done span, .step.is-now span { color:var(--ink) }
+  .status-note { background:var(--paper-2,#F7F1EE); border:1px solid var(--hair); border-radius:12px; padding:12px 14px; font-size:13px; color:var(--ink-2); text-align:center }
+  .pay-box { border:2px solid var(--brand); border-radius:16px; padding:16px; margin-top:var(--s5); background:#fff }
+  .pay-box h3 { font-size:16px; margin-bottom:6px }
+  .pay-amount { font-size:26px; font-weight:800; color:var(--brand); margin:8px 0 }
+  .pay-num { font-family:monospace; font-size:18px; font-weight:800; letter-spacing:1px; direction:ltr; display:inline-block }
+  .warn-note { background:#FFF4E5; border:1px solid #F3D3A3; color:#8A5A00; border-radius:12px; padding:10px 12px; font-size:13px; margin-top:10px }
+  .item-row { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--hair) }
+  .item-row img { width:64px; height:64px; object-fit:cover; border-radius:10px; background:#F2EBE6 }
+  .receipt-done { background:#E7F6EE; border:1px solid #B7E3C8; color:#1F7A4C; border-radius:12px; padding:10px 12px; font-size:13px; margin-top:10px }
+</style>
+</head>
+<body>
+<div id="shellHeader"></div>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span>/</span><strong>تتبع الطلب</strong></nav>
+    <div class="page-head">
+      <h1>تتبع الطلب</h1>
+      <p>اكتبي كود الطلب أو رقم الموبايل اللي طلبتي بيه، وشوفي حالة الشحنة لحظة بلحظة.</p>
+    </div>
+
+    <form class="track-search" id="trackForm">
+      <input id="trackQuery" type="text" placeholder="GL-XXXXXX أو 01xxxxxxxxx" autocomplete="off" />
+      <button type="submit" class="btn btn-primary">تتبع الطلب</button>
+    </form>
+
+    <div id="trackRoot"></div>
+  </div>
+</main>
+
+<div id="shellFooter"></div>
+<script src="./store.js"></script>
+<script>
+  GLINE.initShell('orders');
+  GLINE.loadData().then(buildTrack);
+
+  const STEPS = [
+    { key: 'pending',   icon: '🧾', label: 'تم الطلب' },
+    { key: 'confirmed', icon: '📦', label: 'قيد التجهيز' },
+    { key: 'shipped',   icon: '🚚', label: 'في الطريق' },
+    { key: 'delivered', icon: '🏠', label: 'تم التسليم' },
+  ];
+  const STATUS_TEXT = {
+    pending: 'وصلنا طلبك وهو مستني مراجعة الإيصال والتأكيد.',
+    confirmed: 'طلبك اتأكد وبننجهزه للشحن.',
+    shipped: 'شنطتك خرجت مع شركة الشحن وهي في الطريق ليكي.',
+    delivered: 'تم تسليم الطلب. نتمنى تكون عجبتك.',
+    canceled: 'الطلب اتلغى. لو ده مش صح كلمينا.',
+  };
+  const STATUS_LABEL = {
+    pending: 'قيد المراجعة', confirmed: 'مؤكد', shipped: 'تم الشحن',
+    delivered: 'تم التسليم', canceled: 'ملغي',
+  };
+
+  function stepIndex(status) {
+    const i = STEPS.findIndex(s => s.key === status);
+    return i === -1 ? 0 : i;
+  }
+
+  function money(n) { return `${Number(n || 0)} ج.م`; }
+
+  function renderOrder(order) {
+    const idx = stepIndex(order.status);
+    const pay = (GLINE.PAY_INFO || {});
+    const vf = (pay.vfcash && pay.vfcash.value) || '';
+    const insta = (pay.instapay && pay.instapay.value) || '';
+    const items = Array.isArray(order.items) ? order.items : [];
+
+    return `
+      <div class="panel" style="margin-bottom:var(--s5)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--hair);padding-bottom:12px">
+          <div>
+            <strong style="font-size:var(--t-lg)">طلب <bdi>${order.code}</bdi></strong>
+            <div style="font-size:var(--t-xs);color:var(--muted-2)">${order.date || ''}</div>
+          </div>
+          <span class="status-pill">${STATUS_LABEL[order.status] || order.status}</span>
+        </div>
+
+        <div class="steps">
+          <div class="steps-fill" style="width:${(idx / (STEPS.length - 1)) * 84}%"></div>
+          ${STEPS.map((s, i) => `
+            <div class="step ${i < idx ? 'is-done' : ''} ${i === idx ? 'is-now' : ''}">
+              <div class="step-dot">${s.icon}</div>
+              <span>${s.label}</span>
+            </div>`).join('')}
+        </div>
+        <div class="status-note">${STATUS_TEXT[order.status] || ''}</div>
+
+        <h2 style="font-size:var(--t-md);margin:var(--s5) 0 var(--s3)">المنتجات</h2>
+        ${items.map(i => `
+          <div class="item-row">
+            ${i.image ? `<img src="${i.image}" alt="${i.name}" />` : ''}
+            <div style="flex:1">
+              <strong>شنطة G-LINE — ${i.name}</strong>
+              <div style="font-size:var(--t-xs);color:var(--muted-2)">الكمية: ${i.qty} × ${money(i.price)}</div>
+            </div>
+            <strong>${money(i.price * i.qty)}</strong>
+          </div>`).join('')}
+
+        <div class="grid-2" style="font-size:var(--t-sm);margin-top:var(--s4)">
+          <div><span style="color:var(--muted-2)">الاسم:</span> <strong>${order.name || order.customer_name || '—'}</strong></div>
+          <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${order.phone || '—'}</bdi></strong></div>
+          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
+          <div><span style="color:var(--muted-2)">العنوان:</span> <strong>${order.address || '—'}</strong></div>
+        </div>
+
+        <div style="border-top:1px solid var(--hair);margin-top:var(--s4);padding-top:var(--s3)">
+          <div class="sum-line"><span>قيمة المنتجات</span><strong>${money(order.subtotal)}</strong></div>
+          ${order.discount ? `<div class="sum-line"><span>الخصم</span><strong style="color:var(--brand)">− ${money(order.discount)}</strong></div>` : ''}
+          <div class="sum-line"><span>مصاريف الشحن</span><strong>${money(order.shipping)}</strong></div>
+          <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${money(order.total)}</span></div>
+        </div>
+
+        <div class="pay-box">
+          <h3>تحويل مصاريف الشحن</h3>
+          <p style="font-size:13px;color:var(--ink-2);margin:0">
+            المطلوب دلوقتي تحويل <strong>مصاريف الشحن بس</strong> — مش تمن المنتج. تمن المنتج بيتدفع للمندوب عند الاستلام.
+          </p>
+          <div class="pay-amount">${money(order.shipping)}</div>
+          <p style="font-size:14px;margin:0 0 6px">
+            على فودافون كاش أو إنستاباي: <span class="pay-num">${vf || '01022106043'}</span>
+            ${insta ? `<br /><span style="font-size:12px;color:var(--muted-2)">إنستاباي: <bdi dir="ltr">${insta}</bdi></span>` : ''}
+          </p>
+          <div class="warn-note">
+            شركة الشحن بتشترط إن مصاريف الشحن تتورد مقدماً قبل ما الشحنة تخرج، عشان كده محتاجين إيصال التحويل.
+          </div>
+
+          ${order.receipt_uploaded
+            ? `<div class="receipt-done">✓ إيصال الشحن مرفوع — بنراجعه دلوقتي.</div>`
+            : `<div style="margin-top:12px">
+                 <label for="shipReceipt" class="btn btn-primary btn-block" style="display:block;text-align:center;cursor:pointer">ارفعي إيصال تحويل الشحن</label>
+                 <input id="shipReceipt" type="file" accept="image/*" style="display:none" />
+                 <p class="hint" id="shipMsg">صورة واضحة للإيصال بتسرّع تأكيد الطلب.</p>
+               </div>`}
+        </div>
+      </div>`;
+  }
+
+  function bindReceipt(orderCode) {
+    const input = document.getElementById('shipReceipt');
+    if (!input) return;
+    input.onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const msg = document.getElementById('shipMsg');
+      msg.textContent = 'بيتم رفع الإيصال…';
+      try {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const res = await fetch(`${GLINE.API || ''}/api/order-receipt`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: orderCode, dataUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'الرفع فشل.');
+        msg.textContent = 'تم رفع الإيصال ✓';
+        loadByCode(orderCode);
+      } catch (err) {
+        msg.textContent = err.message || 'مقدرناش نرفع الإيصال.';
+      }
+    };
+  }
+
+  async function loadByCode(code) {
+    const root = document.getElementById('trackRoot');
+    root.innerHTML = '<div class="panel empty"><p>بندور على الطلب…</p></div>';
+    const order = await GLINE.fetchOrder(code);
+    if (!order) {
+      root.innerHTML = `<div class="panel empty"><h2>مفيش طلب بالكود ده</h2><p>اتأكدي من الكود أو ابحثي برقم الموبايل.</p></div>`;
+      return;
+    }
+    root.innerHTML = renderOrder(order);
+    bindReceipt(order.code);
+  }
+
+  async function loadByPhone(phone) {
+    const root = document.getElementById('trackRoot');
+    root.innerHTML = '<div class="panel empty"><p>بندور على طلباتك…</p></div>';
+    const orders = await GLINE.fetchOrdersByPhone(phone);
+    if (!orders || !orders.length) {
+      root.innerHTML = `<div class="panel empty"><h2>مفيش طلبات بالرقم ده</h2><p>اتأكدي من رقم الموبايل اللي طلبتي بيه.</p></div>`;
+      return;
+    }
+    if (orders.length === 1) return loadByCode(orders[0].code);
+    root.innerHTML = orders.map(o => `
+      <article class="panel" style="margin-bottom:var(--s3)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:var(--t-md)">طلب <bdi>${o.code}</bdi></strong>
+            <div style="font-size:var(--t-xs);color:var(--muted-2)">${(o.items || []).map(i => `${i.name} ×${i.qty}`).join('، ')}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="status-pill">${o.status_label || o.status}</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="loadByCode('${o.code}')">تتبع</button>
+          </div>
+        </div>
+      </article>`).join('');
+  }
+
+  function buildTrack() {
+    const input = document.getElementById('trackQuery');
+    const form = document.getElementById('trackForm');
+    form.onsubmit = e => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      if (/^GL-/i.test(q)) loadByCode(q.toUpperCase());
+      else loadByPhone(q.replace(/[\s-]/g, ''));
+    };
+
+    const code = new URLSearchParams(location.search).get('code');
+    const saved = localStorage.getItem(GLINE.PHONE_KEY) || '';
+    if (code) { input.value = code; loadByCode(code.toUpperCase()); return; }
+    if (saved) { input.value = saved; loadByPhone(saved); }
+  }
+</script>
+</body>
+</html>

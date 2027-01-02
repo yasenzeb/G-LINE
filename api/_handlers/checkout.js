@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
     const { data: productRows, error: prodErr } = await db
       .from('gline_products')
-      .select('id,slug,name_ar,price,is_active,stock_qty')
+      .select('id,slug,name_ar,price,is_active,stock_qty,main_image,studio_image')
       .in('slug', wanted.map(i => i.id));
     if (prodErr) throw prodErr;
 
@@ -54,6 +54,7 @@ export default async function handler(req, res) {
         name: product.name_ar,
         qty: want.qty,
         price: Number(product.price) || 0,
+        image: product.main_image || product.studio_image || null,
         product_id: product.id,
       });
     }

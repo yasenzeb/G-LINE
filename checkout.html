@@ -92,7 +92,7 @@
             <div class="field" style="margin-top:var(--s4)">
               <label for="receiptFile">صورة إيصال التحويل</label>
               <div class="upload" id="uploadZone">
-                <input id="receiptFile" type="file" accept="image/*" required aria-describedby="uploadHint" />
+                <input id="receiptFile" type="file" accept="image/*" aria-describedby="uploadHint" />
                 <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
                 <span class="upload-title">ارفعي صورة الإيصال</span>
                 <span class="upload-sub">دوسي هنا أو اسحبي الصورة — JPG أو PNG</span>
@@ -201,7 +201,7 @@
       if (name.length < 3) { msg.textContent = 'اكتبي الاسم بالكامل.'; return; }
       if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { msg.textContent = 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'; return; }
       if (address.length < 8) { msg.textContent = 'اكتبي العنوان بالتفصيل.'; return; }
-      if (!receiptDataUrl) { msg.textContent = 'ارفعي صورة إيصال التحويل الأول.'; return; }
+      /* receipt is optional at this step: the tracking page asks for the shipping transfer */
 
       btn.disabled = true;
       btn.textContent = 'بيتم إرسال الطلب…';
@@ -239,7 +239,7 @@
         });
         GLINE.saveOrder({ ...fallbackOrder, id: saved.code, subtotal: saved.subtotal, shipping: saved.shipping, total: saved.total, eta: saved.eta || g.eta });
         GLINE.saveCart([]);
-        location.href = `invoice.html?id=${encodeURIComponent(saved.code)}`;
+        location.href = `track.html?code=${encodeURIComponent(saved.code)}`;
         return;
       } catch (err) {
         if (GLINE.API) {
@@ -253,7 +253,7 @@
       /* GitHub Pages fallback: no backend there, keep the local copy */
       GLINE.saveOrder(fallbackOrder);
       GLINE.saveCart([]);
-      location.href = `invoice.html?id=${encodeURIComponent(localId)}`;
+      location.href = `track.html?code=${encodeURIComponent(localId)}`;
     };
 
     const promoBtn = document.getElementById('applyPromo');

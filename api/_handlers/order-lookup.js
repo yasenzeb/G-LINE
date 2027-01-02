@@ -17,14 +17,19 @@ export default async function handler(req, res) {
     const db = requireDb();
     const { data, error } = await db
       .from('gline_orders')
-      .select('code,status,customer_name,phone,governorate,address,payment_method,items,subtotal,shipping,total,eta,created_at')
+      .select('code,status,customer_name,phone,governorate,address,payment_method,items,subtotal,discount,promo_code,shipping,total,eta,created_at,receipt_path')
       .eq('code', code)
       .maybeSingle();
     if (error) throw error;
     if (!data) return res.status(404).json({ success: false, error: 'مفيش طلب بالرقم ده.' });
     return res.status(200).json({
       success: true,
-      order: { ...data, status_label: STATUS_LABELS[data.status] || data.status },
+      order: {
+        ...data,
+        receipt_uploaded: Boolean(data.receipt_path),
+        receipt_path: undefined,
+        status_label: STATUS_LABELS[data.status] || data.status,
+      },
     });
   } catch (err) {
     console.error('[order-lookup]', err);

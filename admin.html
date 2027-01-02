@@ -1773,11 +1773,12 @@ function renderOrdersTable(){
       <td><span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span></td>
       <td>${htmlEsc(date)}</td>
       <td><strong style="color:${profitColor}">${profitPrefix}${fin.profit.toLocaleString('ar-EG')} ج.م</strong></td>
-      <td><div class="actions-col">
+      <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">
         <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
           onchange="updateOrderStatus('${htmlEsc(o.id)}',this.value)">
           ${Object.entries(ORDER_STATUS_LABELS).map(([v,l])=>`<option value="${v}"${o.status===v?' selected':''}>${l}</option>`).join('')}
         </select>
+        <button class="btn btn-ghost btn-sm" onclick="openOrderDetails('${htmlEsc(o.id)}')" title="تفاصيل الطلب"><i class="fas fa-eye"></i></button>
       </div></td>
     </tr>`;
   }).join('');
@@ -2037,6 +2038,66 @@ async function saveSettingsPanel(){
   }catch(err){toast('خطأ: '+err.message,'error');}
   finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-save"></i> حفظ الإعدادات';}}
 }
+
+/* ══ ORDER DETAILS ══ */
+function closeOrderDetails(e){
+  if(e && e.target !== document.querySelector('#order-details-modal .modal-overlay')) return;
+  document.getElementById('order-details-modal').style.display='none';
+}
+
+function openOrderDetails(id){
+  const o = (allOrders||[]).find(x => String(x.id) === String(id) || String(x.uuid) === String(id));
+  if(!o) return;
+  const items = Array.isArray(o.items) ? o.items : [];
+  const statusLabel = ORDER_STATUS_LABELS[o.status] || o.status;
+  const row = (k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--border)"><span style="color:var(--muted)">${k}</span><span style="font-weight:700;text-align:left">${v}</span></div>`;
+  const body = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:.85rem">
+      ${row('رقم الطلب', `<strong>${htmlEsc(o.order_number||o.id)}</strong>`)}
+      ${row('الحالة', `<span class="badge" style="background:${ORDER_STATUS_COLORS[o.status]||'var(--muted)'}22;color:${ORDER_STATUS_COLORS[o.status]||'var(--muted)'}">${statusLabel}</span>`)}
+      ${row('الاسم', htmlEsc(o.customer_name||'—'))}
+      ${row('الموبايل', `<bdi dir="ltr">${htmlEsc(o.phone||'—')}</bdi>`)}
+      ${row('المحافظة', htmlEsc(o.governorate||'—'))}
+      ${row('العنوان', htmlEsc(o.address||'—'))}
+      ${row('طريقة الدفع', htmlEsc(o.payment_method||'—'))}
+      ${row('التاريخ', new Date(o.created_at).toLocaleString('ar-EG'))}
+      ${row('قيمة المنتجات', (Number(o.subtotal)||0)+' ج.م')}
+      ${o.discount ? row('الخصم', '− '+(Number(o.discount)||0)+' ج.م') : ''}
+      ${row('الشحن', (Number(o.shipping_cost ?? o.shipping)||0)+' ج.م')}
+      ${row('الإجمالي', '<strong style="color:var(--gold)">'+(Number(o.total)||0)+' ج.م</strong>')}
+    </div>
+    <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">المنتجات</h4>
+    ${items.map(i=>`
+      <div style="display:flex;gap:12px;align-items:center;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px">
+        ${i.image ? `<img src="${i.image}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">` : `<div style="width:56px;height:56px;border-radius:8px;background:var(--surface);display:grid;place-items:center;color:var(--muted)"><i class="fas fa-image"></i></div>`}
+        <div style="flex:1">
+          <div style="font-weight:700">${htmlEsc(i.name||'—')}</div>
+          <div style="font-size:.75rem;color:var(--muted)">الكمية: ${i.qty||i.quantity||1} × ${Number(i.price)||0} ج.م</div>
+        </div>
+        <strong>${(Number(i.price)||0)*(i.qty||i.quantity||1)} ج.م</strong>
+      </div>`).join('') || '<div class="empty-state">مفيش منتجات مسجلة</div>'}
+    <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">إيصال تحويل الشحن</h4>
+    ${o.receipt_url
+      ? `<a href="${o.receipt_url}" target="_blank" rel="noopener"><img src="${o.receipt_url}" alt="الإيصال" style="width:100%;max-width:320px;border-radius:10px;border:1px solid var(--border)"></a>`
+      : '<div class="empty-state">مفيش إيصال مرفوع</div>'}
+    ${o.notes ? `<h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">ملاحظات العميل</h4><p style="font-size:.85rem;color:var(--muted)">${htmlEsc(o.notes)}</p>` : ''}
+  `;
+  document.getElementById('order-details-body').innerHTML = body;
+  document.getElementById('order-details-modal').style.display='';
+}
 </script>
+
+<!-- ORDER DETAILS -->
+<div id="order-details-modal" style="display:none">
+  <div class="modal-overlay" onclick="closeOrderDetails(event)">
+    <div class="modal" style="max-width:760px;max-height:88vh;overflow:auto" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="font-weight:900"><i class="fas fa-receipt" style="color:var(--gold);margin-left:8px"></i> تفاصيل الطلب</h3>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('order-details-modal').style.display='none'"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="order-details-body"></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
