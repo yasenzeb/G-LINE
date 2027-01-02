@@ -56,6 +56,33 @@
   buildCheckout();
   GLINE.loadData().then(() => { if (window.__coRefresh) window.__coRefresh(); });
 
+  async function shrinkImage(file, maxDim = 1600, quality = 0.8) {
+    if (!file || !/^image\//.test(file.type)) throw new Error('الإيصال لازم يكون صورة (JPG أو PNG).');
+    if (file.size > 15 * 1024 * 1024) throw new Error('الصورة كبيرة جدًا — اختاري صورة أقل من 15 ميجا.');
+    const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = dataUrl;
+    });
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const cw = Math.max(1, Math.round(img.width * scale));
+    const ch = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
   function buildCheckout() {
     let selectedPay = 'instapay';
     let selectedMethod = 'cod';
@@ -213,7 +240,7 @@
           o.setAttribute('aria-pressed', String(on));
           o.style.border = on ? '2px solid var(--brand)' : '2px solid var(--line-strong)';
         });
-        refreshDue();
+        refreshPay();
       };
     });
 
@@ -242,17 +269,21 @@
       GLINE.toast(`تم نسخ ${v}`);
     };
 
-    document.getElementById('receiptFile').onchange = e => {
+    document.getElementById('receiptFile').onchange = async e => {
       const f = e.target.files[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        receiptDataUrl = r.result;
+      const hint = document.getElementById('uploadHint');
+      try {
+        if (hint) hint.textContent = 'بيتم تجهيز الصورة…';
+        receiptDataUrl = await shrinkImage(f);
         const prev = document.getElementById('receiptPrev');
         prev.src = receiptDataUrl;
         prev.style.display = 'block';
-      };
-      r.readAsDataURL(f);
+        if (hint) hint.textContent = 'تم تجهيز الصورة — هتترفع مع الطلب.';
+      } catch (err) {
+        receiptDataUrl = '';
+        if (hint) hint.textContent = err.message || 'مقدرناش نقرا الصورة.';
+      }
     };
 
     const upZone = document.getElementById('uploadZone');
@@ -316,6 +347,7 @@
         });
         GLINE.saveOrder({ ...fallbackOrder, id: saved.code, subtotal: saved.subtotal, shipping: saved.shipping, total: saved.total, eta: saved.eta || g.eta });
         GLINE.saveCart([]);
+        try { sessionStorage.setItem('gline_last_order', JSON.stringify({ code: saved.code, phone: phone.replace(/[\s-]/g, '') })); } catch (e) {}
         location.href = `track.html?code=${encodeURIComponent(saved.code)}`;
         return;
       } catch (err) {

@@ -15,17 +15,25 @@ export default async function handler(req, res) {
   try {
     const code = String(req.body?.code || '').trim().toUpperCase();
     if (!code) return fail(res, 400, 'محتاجين كود الطلب.');
+    const phone = String(req.body?.phone || '').replace(/[\s-]/g, '');
+    if (!/^01[0125][0-9]{8}$/.test(phone)) {
+      return fail(res, 400, 'لازم رقم الموبايل اللي طلبتي بيه عشان نتحقق من الطلب.');
+    }
 
     const db = requireDb();
     const { data: order, error } = await db
       .from('gline_orders')
-      .select('id,code,status,receipt_path')
+      .select('id,code,status,receipt_path,phone')
       .eq('code', code)
       .maybeSingle();
     if (error) throw error;
-    if (!order) return fail(res, 404, 'مفيش طلب بالكود ده.');
+    // the code alone is not enough: the phone on the order must match
+    if (!order || String(order.phone || '') !== phone) return fail(res, 404, 'مفيش طلب بالكود والرقم دول.');
 
-    const { buffer, mime } = parseDataUrl(req.body?.dataUrl || req.body?.data, 6 * 1024 * 1024);
+    const { buffer, mime } = parseDataUrl(req.body?.dataUrl || req.body?.data, 3 * 1024 * 1024);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) {
+      return fail(res, 400, 'الإيصال لازم يكون صورة JPG أو PNG أو WEBP.');
+    }
     const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
     const path = `${new Date().toISOString().slice(0, 10)}/${code}-${Date.now()}.${ext}`;
 

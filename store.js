@@ -162,8 +162,11 @@ window.GLINE = {
           }
           return null;
         };
-        const prodRes = await getJson('/api/products');
-        const setRes = await getJson('/api/settings');
+        const [prodRes, setRes, revRes] = await Promise.all([
+          getJson('/api/products'),
+          getJson('/api/settings'),
+          getJson('/api/reviews'),
+        ]);
 
         if (prodRes && Array.isArray(prodRes.products) && prodRes.products.length) {
           const self = this;
@@ -191,7 +194,6 @@ window.GLINE = {
         }
 
         try {
-          const revRes = await getJson('/api/reviews');
           if (revRes && Array.isArray(revRes.reviews) && revRes.reviews.length) {
             this.REVIEWS = revRes.reviews.map(r => ({
               name: r.name,
@@ -232,10 +234,12 @@ window.GLINE = {
     return data.order;
   },
 
-  async fetchOrder(code) {
+  async fetchOrder(code, phone) {
     if (!this.API) return null;
     try {
-      const res = await fetch(`${this.API}/api/order?code=${encodeURIComponent(code)}`);
+      const q = new URLSearchParams({ code });
+      if (phone) q.set('phone', String(phone).replace(/[\s-]/g, ''));
+      const res = await fetch(`${this.API}/api/order?${q.toString()}`);
       if (!res.ok) return null;
       const data = await res.json();
       return data.success ? data.order : null;
@@ -637,7 +641,8 @@ window.GLINE = {
     if (!bar || !anchor) return;
     const check = () => {
       const r = anchor.getBoundingClientRect();
-      bar.classList.toggle('show', r.bottom < 0);
+      // show when the inline add button is out of view, either scrolled past or still below the fold
+      bar.classList.toggle('show', r.bottom < 0 || r.top > window.innerHeight);
     };
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
@@ -734,7 +739,7 @@ window.GLINE = {
       <div class="ck-shell">
         <div class="ck-bar">
           <span class="ck-plate" aria-hidden="true">${this.ic.cookie}</span>
-          <p class="ck-text">إحنا بنستخدم كوكيز علشان نعرف إيه اللي بيعجبك، نقيس الزيارات، ونحسّن إعلاناتنا. الموقع شغال عادي تمامًا لو رفضت.</p>
+          <p class="ck-text">بنستخدم كوكيز ضرورية لتشغيل الموقع (زي سلة الطلب وتفضيل الوضع الليلي) وكوكيز إحصائية مجهولة علشان نعرف الصفحات اللي بتتفوق. مفيش إعلانات ولا بيع بيانات، والموقع شغال عادي لو رفضت.</p>
           <div class="ck-actions">
             <button type="button" class="ck-btn ck-btn-solid ck-only-closed" data-ck="accept">موافق</button>
             <button type="button" class="ck-btn ck-btn-line ck-only-closed" data-ck="reject">رفض</button>

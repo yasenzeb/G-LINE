@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>G-LINE | شنطة واحدة، ستة أمزجة — 700 ج.م</title>
-<meta name="description" content="G-LINE — شنط حريمي مصرية. موديل واحد بستة ألوان وسعر موحّد 700 ج.م، شحن لكل محافظات مصر خلال 1–4 أيام، ودفع إنستاباي أو فودافون كاش." />
+<meta name="description" content="G-LINE — شنط حريمي مصرية. موديل واحد بستة ألوان وسعر موحّد 700 ج.م، شحن لكل محافظات مصر خلال 1–6 أيام، ودفع عند الاستلام أو دفع كامل بالتحويل، مع ديبوزيت شحن إجباري." />
 <meta name="theme-color" content="#C42D5C" />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="G-LINE" />
 <meta property="og:title" content="G-LINE | شنطة واحدة، ستة أمزجة" />
 <meta property="og:description" content="موديل واحد بستة ألوان، سعر موحّد 700 ج.م، وشحن لكل محافظات مصر." />
-<meta property="og:image" content="https://yasenzeb.github.io/G-LINE/gl-hero.webp" />
-<meta property="og:url" content="https://yasenzeb.github.io/G-LINE/" />
+<meta property="og:image" content="https://g-line-eta.vercel.app/gl-hero.webp" />
+<meta property="og:url" content="https://g-line-eta.vercel.app/" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -192,7 +192,7 @@
         <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(c.id)} <span>ج.م</span></div>
         <div class="pcard-actions">
-          <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">أضيف للحقيبة</button>
+          <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">ضيفي للحقيبة</button>
           <button type="button" class="btn btn-ghost" onclick="GLINE.addToCart('${c.id}');location.href='checkout.html'">ابدئي الطلب</button>
         </div>
       </article>`).join('');
@@ -229,10 +229,33 @@
     const reviewForm = document.getElementById('reviewForm');
     if (reviewForm && !reviewForm.dataset.bound) {
       reviewForm.dataset.bound = '1';
-      reviewForm.onsubmit = e => {
+      reviewForm.onsubmit = async e => {
         e.preventDefault();
-        GLINE.toast('شكراً! رأيك هيظهر بعد المراجعة');
-        e.target.reset();
+        const btn = reviewForm.querySelector('button[type="submit"]');
+        const name = document.getElementById('rvName').value.trim();
+        const text = document.getElementById('rvText').value.trim();
+        if (name.length < 2 || text.length < 5) { GLINE.toast('اكتبي اسمك ورأيك الأول'); return; }
+        if (btn) { btn.disabled = true; btn.textContent = 'بيتبعت…'; }
+        try {
+          const res = await fetch(`${GLINE.API || ''}/api/reviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              text,
+              city: document.getElementById('rvCity').value.trim(),
+              color: document.getElementById('rvColor').value,
+            }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.success) throw new Error((data && data.error) || 'مقدرناش نبعت رأيك.');
+          GLINE.toast('شكراً! رأيك وصلنا وهينشر بعد المراجعة');
+          e.target.reset();
+        } catch (err) {
+          GLINE.toast(err.message || 'مقدرناش نبعت رأيك — جرّبي تاني.');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'إرسال الرأي'; }
+        }
       };
     }
 

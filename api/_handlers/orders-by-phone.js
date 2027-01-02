@@ -1,6 +1,6 @@
 // api/_handlers/orders-by-phone.js — public: a customer's own orders (address masked)
 import { requireDb } from '../_lib/supabase.js';
-import { setCors, fail, clientIp, maskAddress, STATUS_LABELS } from '../_lib/http.js';
+import { setCors, fail, clientIp, maskPhone, STATUS_LABELS } from '../_lib/http.js';
 import { isRateLimited } from '../_lib/auth.js';
 
 const PHONE_RE = /^01[0125][0-9]{8}$/;
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     const db = requireDb();
     const { data, error } = await db
       .from('gline_orders')
-      .select('code,status,items,subtotal,shipping,total,governorate,address,payment_method,eta,created_at')
+      .select('code,status,items,subtotal,shipping,total,governorate,payment_method,eta,created_at')
       .eq('phone', phone)
       .order('created_at', { ascending: false })
       .limit(30);
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
         shipping: o.shipping,
         total: o.total,
         governorate: o.governorate,
-        address_masked: maskAddress(o.address),
+        phone_masked: maskPhone(phone),
         payment_method: o.payment_method,
         eta: o.eta,
         created_at: o.created_at,

@@ -1,6 +1,6 @@
 // api/_handlers/order-lookup.js — public: one order by its code (invoice page)
 import { requireDb } from '../_lib/supabase.js';
-import { setCors, fail, clientIp, STATUS_LABELS } from '../_lib/http.js';
+import { setCors, fail, clientIp, maskPhone, maskAddress, STATUS_LABELS } from '../_lib/http.js';
 import { isRateLimited } from '../_lib/auth.js';
 
 export default async function handler(req, res) {
@@ -9,10 +9,11 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return fail(res, 405, 'Method not allowed');
 
   const ip = clientIp(req);
-  if (isRateLimited(`lookup:${ip}`, 60, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
+  if (isRateLimited(`lookup:${ip}`, 30, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
 
   try {
     const code = String(req.query?.code || '').trim().toUpperCase();
+    const phone = String(req.query?.phone || '').replace(/[\s-]/g, '');
     if (!code) return fail(res, 400, 'محتاجين رقم الطلب.');
     const db = requireDb();
     const { data, error } = await db
@@ -22,15 +23,18 @@ export default async function handler(req, res) {
       .maybeSingle();
     if (error) throw error;
     if (!data) return res.status(404).json({ success: false, error: 'مفيش طلب بالرقم ده.' });
-    return res.status(200).json({
-      success: true,
-      order: {
-        ...data,
-        receipt_uploaded: Boolean(data.receipt_path),
-        receipt_path: undefined,
-        status_label: STATUS_LABELS[data.status] || data.status,
-      },
-    });
+    // the code alone must not expose the customer's phone or full address
+    const unlocked = Boolean(phone) && String(data.phone || '') === phone;
+    const safe = {
+      ...data,
+      phone: unlocked ? data.phone : maskPhone(data.phone),
+      address: unlocked ? data.address : maskAddress(data.address),
+      unlocked,
+      receipt_uploaded: Boolean(data.receipt_path),
+      receipt_path: undefined,
+      status_label: STATUS_LABELS[data.status] || data.status,
+    };
+    return res.status(200).json({ success: true, order: safe });
   } catch (err) {
     console.error('[order-lookup]', err);
     return fail(res, err.statusCode || 400, err.message || 'حصل خطأ.');

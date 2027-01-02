@@ -1,7 +1,20 @@
 // api/_lib/http.js — small helpers shared by every handler
 import crypto from 'crypto';
+const OWN_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://g-line-eta.vercel.app')
+  .split(',').map(o => o.trim()).filter(Boolean);
+
+function originAllowed(origin) {
+  if (!origin) return true; // same-origin / server-to-server calls send no Origin
+  if (OWN_ORIGINS.includes(origin)) return true;
+  // preview + branch deployments of this project
+  return /^https:\/\/g-line[a-z0-9-]*\.vercel\.app$/i.test(origin);
+}
+
 export function setCors(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin || '';
+  const allowed = originAllowed(origin);
+  res.setHeader('Access-Control-Allow-Origin', allowed ? (origin || OWN_ORIGINS[0]) : OWN_ORIGINS[0]);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
   res.setHeader('Access-Control-Max-Age', '86400');
@@ -45,6 +58,12 @@ export const STATUS_LABELS = {
 
 export function money(n) {
   return Number(n || 0);
+}
+
+export function maskPhone(phone) {
+  const s = String(phone || '').replace(/\D/g, '');
+  if (s.length < 6) return '•••';
+  return `${s.slice(0, 3)}••••${s.slice(-2)}`;
 }
 
 export function maskAddress(address) {
