@@ -1401,6 +1401,53 @@ async function rejectReceipt(id){
   }catch(err){toast('خطأ: '+err.message,'error');}
 }
 
+/* the customer-facing confirmation text: order code, items, total, ETA, track link */
+function orderConfirmMessage(o){
+  const items = Array.isArray(o.items) ? o.items : [];
+  const ship = Number(o.shipping_cost ?? o.shipping) || 0;
+  const total = Number(o.total) || 0;
+  const cod = o.payment_method !== 'full';
+  const lines = [
+    `أهلاً ${o.customer_name || ''}،`,
+    'استلمنا طلبك من G-LINE ✅',
+    `كود الطلب: ${o.order_number || o.code || o.id}`,
+    '',
+    ...items.map(i => `• ${i.name || ''} × ${i.qty || i.quantity || 1} — ${(Number(i.price) || 0) * (i.qty || i.quantity || 1)} ج.م`),
+    '',
+    `الشحن: ${ship} ج.م · الإجمالي: ${total} ج.م`,
+    cod
+      ? `المطلوب تحويله دلوقتي: مصاريف الشحن ${ship} ج.م بس (ديبوزيت)، والباقي ${Math.max(0, total - ship)} ج.م بيتدفع للمندوب عند الاستلام.`
+      : 'المطلوب تحويله دلوقتي: إجمالي الطلب كامل قبل الشحن.',
+    o.eta ? `التوصيل المتوقع: ${o.eta}` : '',
+    '',
+    `تتابع طلبك من هنا: https://g-line-eta.vercel.app/track.html?code=${encodeURIComponent(o.order_number || o.code || o.id)}`,
+    '',
+    'لو عندك أي استفسار كلّمنا على نفس الرقم ده 🙏',
+  ];
+  return lines.filter(l => l !== undefined && l !== null && l !== '').join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+function copyOrderMessage(){
+  const el = document.getElementById('order-confirm-text');
+  if(!el) return;
+  const text = el.value;
+  const done = () => toast('✓ رسالة التأكيد اتنسخت — ابعتها على واتساب','success');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>{ el.select(); document.execCommand('copy'); done(); });
+  } else {
+    el.select(); document.execCommand('copy'); done();
+  }
+}
+
+function openOrderWhatsApp(phone){
+  const el = document.getElementById('order-confirm-text');
+  const text = el ? el.value : '';
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  const intl = digits.startsWith('20') ? digits : '20' + digits.replace(/^0+/, '');
+  const url = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
+  window.open(url, '_blank', 'noopener');
+}
+
 function openOrderDetails(id){
   const o = (allOrders||[]).find(x => String(x.id) === String(id) || String(x.uuid) === String(id));
   if(!o) return;
@@ -1443,6 +1490,13 @@ function openOrderDetails(id){
       <button class="btn btn-red btn-sm" data-ev="click" data-fn="rejectReceipt" data-args='[${JSON.stringify(htmlEsc(o.id))}]'><i class="fas fa-times"></i> رفض الإيصال</button>
     </div>` : ''}
     ${o.notes ? `<h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">ملاحظات العميل</h4><p style="font-size:.85rem;color:var(--muted)">${htmlEsc(o.notes)}</p>` : ''}
+    <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem"><i class="fas fa-comment-dots" style="color:var(--gold);margin-left:6px"></i> رسالة تأكيد العميل</h4>
+    <p style="font-size:.75rem;color:var(--muted);margin:0 0 8px">جاهزة للنسخ على واتساب — تعدّلها لو حبيت قبل ما تبعتها. مفيش إرسال تلقائي.</p>
+    <textarea id="order-confirm-text" rows="9" dir="rtl" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:.82rem;line-height:1.9;padding:12px;border-radius:10px;resize:vertical">${htmlEsc(orderConfirmMessage(o))}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-gold btn-sm" data-ev="click" data-fn="copyOrderMessage"><i class="fas fa-copy"></i> انسخ رسالة التأكيد</button>
+      <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="openOrderWhatsApp" data-args='[${JSON.stringify(htmlEsc(o.phone || ''))}]'><i class="fab fa-whatsapp"></i> افتح واتساب</button>
+    </div>
   `;
   document.getElementById('order-details-body').innerHTML = body;
   document.getElementById('order-details-modal').style.display='';
