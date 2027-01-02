@@ -812,6 +812,9 @@ function updateOosVisual(checked) {
   }
 }
 
+/* a saved session opens the panel straight away — no password screen */
+document.addEventListener('DOMContentLoaded', () => { try { checkAuth(); } catch (e) { console.error('[auth]', e); } });
+
 // Bind OOS checkbox change
 document.addEventListener('DOMContentLoaded', () => {
   const oosCheckbox = document.getElementById('edit-out-of-stock');
