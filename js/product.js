@@ -3,7 +3,8 @@ GLINE.initShell('product');
   GLINE.loadData();
 
   const params = new URLSearchParams(location.search);
-  let currentColorId = GLINE.getColor(params.get('color') || 'merlot').id;
+  const requestedColor = params.get('color');
+  let currentColorId = GLINE.getColor(requestedColor || 'merlot').id;
   let currentTab = 'studio';
   let qty = 1;
 
@@ -107,6 +108,9 @@ GLINE.initShell('product');
 
   /* the admin panel may own the catalogue — re-render when live data lands */
   GLINE.onData(() => {
+    /* the built-in catalogue is shorter than the live one, so a deep link to a
+       colour the admin added later must be re-resolved once the data lands */
+    if (requestedColor && GLINE.COLORS.some(c => c.id === requestedColor)) currentColorId = requestedColor;
     if (!GLINE.COLORS.some(c => c.id === currentColorId)) currentColorId = GLINE.COLORS[0].id;
     render();
     GLINE.refreshReveals();

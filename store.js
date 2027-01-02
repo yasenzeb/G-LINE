@@ -105,6 +105,15 @@ window.GLINE = {
         { key: 'open', label: 'من فوق', src: './gl-black-open.webp', mode: 'cover' },
         { key: 'detail', label: 'تفاصيل', src: './gl-black-detail.webp', mode: 'cover' },
       ] },
+    { id: 'beige',     ar: 'بيج نود',       en: 'Nude Beige',    hex: '#D8C0A0', pantone: 'Warm Neutral', stock: 'متوفر', desc: 'درجة نود هادية بتليق مع أي لون، خفيفة على العين وبتليق من الصبح للمساء.', img: './gl-beige-front.webp', studio: './gl-beige-front.webp', alt: './gl-side-beige.webp',
+      views: [
+        { key: 'front',  label: 'قدام',    src: './gl-beige-front.webp',  mode: 'cover' },
+        { key: 'side',   label: 'من الجنب', src: './gl-side-beige.webp',   mode: 'cover' },
+        { key: 'back',   label: 'من ورا',   src: './gl-alt-beige.webp',    mode: 'cover' },
+        { key: 'detail', label: 'تفاصيل',   src: './gl-beige-detail.webp', mode: 'cover' },
+        { key: 'open',   label: 'من جوه',   src: './gl-beige-open.webp',   mode: 'cover' },
+        { key: 'bottom', label: 'من تحت',   src: './gl-beige-bottom.webp', mode: 'cover' },
+      ] },
   ],
 
   REVIEWS: [],
