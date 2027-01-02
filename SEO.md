@@ -27,3 +27,26 @@ Everything that keeps crawlers out sits in **three places**, all reversible in a
 5. Then do the full SEO pass (titles, descriptions, structured data, Search Console).
 
 `admin.html`, `invoice.html`, `checkout.html`, `cart.html`, `my-orders.html` stay `noindex` for good.
+
+## The one-variable way (current)
+
+`site.config.js` is the single source of truth: `domain`, `brand`, `indexing`, the
+colour list and the base price. The browser loads it as a script (`window.GLINE_SITE`),
+and `js/seo.js` builds canonical, `og:*`, Twitter meta and the JSON-LD graph
+(Organization, WebSite, BreadcrumbList, Product + Offer) from it.
+
+```bash
+node seo/build.mjs      # regenerates seo/sitemap.xml + robots.txt from site.config.js
+```
+
+* `indexing: false` → `robots.txt` keeps `Disallow: /`, the sitemap stays in
+  `seo/sitemap.xml` (not served), and `vercel.json` keeps the `X-Robots-Tag` header.
+* `indexing: true` → the script writes `Allow: /` plus the `Sitemap:` line, copies the
+  sitemap to the site root, and prints the one manual step left (drop the header in
+  `vercel.json`). Page-level `noindex` meta tags are dropped with the command above.
+
+Moving to the new domain is: change `domain` in `site.config.js` → `node seo/build.mjs`
+→ remove the header block. Nothing else carries the domain.
+
+`404.html` is the custom not-found page (Vercel serves it automatically); it is
+`noindex` and links back to the shop.

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#F0377A" />
+<title>الصفحة مش موجودة | G-LINE</title>
+<meta name="description" content="الصفحة اللي بتدوري عليها مش موجودة. ارجعي للرئيسية أو شوفي الشنطة أو تابعي طلبك." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+<style>
+  .nf-wrap { min-height: 62vh; display: grid; place-items: center; padding-block: var(--s8) }
+  .nf { text-align: center; max-width: 560px }
+  .nf-code { font-size: clamp(64px, 16vw, 120px); font-weight: 800; line-height: 1; color: var(--brand); letter-spacing: -2px }
+  .nf h1 { font-size: var(--t-xl); margin: var(--s3) 0 var(--s2) }
+  .nf p { color: var(--muted); font-size: var(--t-sm); margin-bottom: var(--s5) }
+  .nf-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
+  .nf-actions .btn { min-width: 150px }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">تخطّي إلى المحتوى</a>
+<div id="shellHeader"></div>
+
+<main id="main">
+  <div class="wrap nf-wrap">
+    <div class="nf">
+      <div class="nf-code">404</div>
+      <h1>الصفحة دي مش موجودة</h1>
+      <p>يمكن اللينك قديم أو فيه غلطة إملائية. مفيش مشكلة — من هنا تقدري تكمل:</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary" href="index.html">الرئيسية</a>
+        <a class="btn btn-ghost" href="product.html">شوفي الشنطة</a>
+        <a class="btn btn-ghost" href="track.html">تابعي طلبك</a>
+      </div>
+      <p style="margin-top:var(--s5);font-size:var(--t-xs)">لو كنتي بتحاولي توصل لصفحة من المتجر ومش لاقياها، <a href="contact.html">كلّمينا</a> وإحنا نساعدك.</p>
+    </div>
+  </div>
+</main>
+
+<div id="shellFooter"></div>
+<script src="./js/csp.js"></script>
+<script src="./site.config.js"></script>
+<script src="./js/seo.js"></script>
+<script src="./store.js"></script>
+<script src="./js/404.js"></script>
+</body>
+</html>

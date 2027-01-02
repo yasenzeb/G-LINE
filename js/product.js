@@ -30,6 +30,38 @@ GLINE.initShell('product');
     document.title = `شنطة G-LINE ${c.ar} | التفاصيل`;
 
     const price = GLINE.priceOf(c.id) || GLINE.PRICE;
+
+    /* per-colour metadata + structured data (title, description, og, canonical, Product/Offer) */
+    if (window.GLINESEO) {
+      const abs = p => GLINESEO.domain + '/' + String(p || '').replace(/^\.?\//, '');
+      const url = GLINESEO.domain + '/product.html?color=' + encodeURIComponent(c.id);
+      const stockText = /خلص|نفد|غير متاح/.test(String(c.stock || '')) ? 'مش متوفر دلوقتي' : 'متوفر';
+      GLINESEO.setMeta({
+        title: `شنطة G-LINE ${c.ar} — ${price} ج.م | ${c.en}`,
+        description: `شنطة G-LINE بلون ${c.ar} (${c.en}) — ${price} ج.م. موديل baguette بجلد صناعي مات وأزرار ذهبية، ${stockText}، وشحن لكل محافظات مصر.`,
+        canonical: url,
+        type: 'product',
+        image: abs(c.studio || c.img),
+      });
+      GLINESEO.breadcrumbs([
+        { name: 'الرئيسية', url: '/' },
+        { name: 'الشنطة', url: 'product.html' },
+        { name: `شنطة G-LINE — ${c.ar}`, url },
+      ]);
+      GLINESEO.product({
+        id: c.id,
+        sku: 'GL-' + String(c.id).toUpperCase(),
+        name: c.ar,
+        nameEn: c.en,
+        description: c.desc,
+        image: abs(c.img || c.studio),
+        imageAlt: abs(c.studio || c.alt),
+        color: c.en,
+        stock: c.stock,
+        price,
+        url,
+      });
+    }
     const prodPrice = document.getElementById('prodPrice');
     if (prodPrice) prodPrice.innerHTML = `${price} <span>ج.م</span>`;
     const stickyPrice = document.getElementById('stickyPrice');
