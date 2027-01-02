@@ -19,7 +19,7 @@ GLINE.initShell('home');
           <img class="alt" src="${GLINE.esc(c.alt)}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
           <span class="pcard-dot" style="background:${GLINE.esc(c.hex)}" aria-hidden="true"></span>
         </a>
-        ${c.outOfStock ? '<span class="badge-oos">نفد المخزون</span>' : (c.badge ? `<span class="badge-oos" style="background:var(--brand-soft,#FBE7EE);color:var(--brand-deep,#8C1B44);border-color:var(--brand-line,#F3C6CE)">${GLINE.esc(c.badge)}</span>` : '')}
+        <span class="pcard-badge">${c.outOfStock ? '<span class="badge-oos">نفد المخزون</span>' : (c.badge ? `<span class="badge-oos" style="background:var(--brand-soft,#FBE7EE);color:var(--brand-deep,#8C1B44);border-color:var(--brand-line,#F3C6CE)">${GLINE.esc(c.badge)}</span>` : '')}</span>
         <span class="pcard-en">${GLINE.esc(c.en)}</span>
         <h3><a href="product.html?color=${encodeURIComponent(c.id)}">شنطة G-LINE — ${GLINE.esc(c.ar)}</a></h3>
         <div class="pcard-price">${GLINE.priceOf(c.id)} <span>ج.م</span></div>
