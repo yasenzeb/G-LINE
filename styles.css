@@ -1276,3 +1276,17 @@ html[data-theme="dark"] .ship-notice strong { color: #FFE7B8; }
 /* ---------- v10: long unbroken customer text must never blow out the layout ---------- */
 #main, .panel, .sum-line, .sum-total, .pcard, .status-pill, .ship-notice { overflow-wrap: break-word; word-break: break-word; }
 body { overflow-x: hidden; }
+
+/* ---------- bottom space: the fixed tab bar (and the product buy bar) must
+   never sit on top of the page's own buttons ---------- */
+@media (max-width: 768px) {
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  body[data-page="product"] { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+  body.has-ck { padding-bottom: calc(84px + 104px + env(safe-area-inset-bottom, 0px)); }
+  body[data-page="product"].has-ck { padding-bottom: calc(160px + 104px + env(safe-area-inset-bottom, 0px)); }
+  /* the page's primary action always wins over the chrome */
+  .btn-primary, .btn-block { position: relative; z-index: 1; }
+}
+
+.field-error { color: #B3243B; font-size: 12px; font-weight: 700; margin-top: 6px; }
+.field-bad { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important; }

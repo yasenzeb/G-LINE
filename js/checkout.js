@@ -290,14 +290,17 @@ GLINE.initShell('cart');
       const notes = document.getElementById('coNotes').value.trim();
       const method = selectedMethod;
 
+      clearFieldErrors();
+      msg.textContent = '';
       const soldOut = cart.filter(i => { const c = GLINE.getColor(i.id); return c && c.outOfStock; });
       if (soldOut.length) {
         msg.textContent = 'في لون في الحقيبة خلص من المخزون — ارجعي للحقيبة وشيله الأول.';
         return;
       }
-      if (name.length < 3) { msg.textContent = 'اكتبي الاسم بالكامل.'; return; }
-      if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { msg.textContent = 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'; return; }
-      if (address.length < 8) { msg.textContent = 'اكتبي العنوان بالتفصيل.'; return; }
+      if (name.length < 3) { fieldError('coName', 'اكتبي الاسم بالكامل (3 حروف على الأقل).'); return; }
+      if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { fieldError('coPhone', 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'); return; }
+      if (!document.getElementById('coGov').value) { fieldError('coGov', 'اختاري المحافظة.'); return; }
+      if (address.length < 8) { fieldError('coAddr', 'اكتبي العنوان بالتفصيل (الشارع والمنطقة).'); return; }
       /* the receipt is optional here: the tracking page asks for the transfer + receipt right after */
 
       btn.disabled = true;
