@@ -180,8 +180,9 @@ export default async function handler(req, res) {
     }
     if (!order) return fail(res, 500, 'مقدرناش نسجل الطلب. جرّبي تاني.');
 
-    /* the order is stored: now the units actually leave the stock */
-    decrementStock(items, bySlug).catch(e => console.error('[stock]', e && e.message));
+    /* the order is stored: now the units actually leave the stock.
+       awaited — a serverless function freezes as soon as it answers */
+    try { await decrementStock(items, bySlug); } catch (e) { console.error('[stock]', e && e.message); }
 
     if (promoCode) {
       try {
