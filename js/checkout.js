@@ -146,6 +146,27 @@ GLINE.initShell('cart');
       </form>`;
 
     const govSel = document.getElementById('coGov');
+    /* a wrong field must point at itself: red border, message right under it, scroll */
+    function clearFieldErrors() {
+      document.querySelectorAll('.field-error').forEach(e => e.remove());
+      document.querySelectorAll('.field-bad').forEach(e => e.classList.remove('field-bad'));
+    }
+    function fieldError(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('field-bad');
+      let e = document.getElementById(id + '-err');
+      if (!e) {
+        e = document.createElement('div');
+        e.id = id + '-err';
+        e.className = 'field-error';
+        (el.closest('.field') || el.parentNode).appendChild(e);
+      }
+      e.textContent = text;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+    }
+
     const refreshTotals = () => {
       const g = govs.find(x => x.id === govSel.value) || govs[0];
       const sub = GLINE.getCartSubtotal();
