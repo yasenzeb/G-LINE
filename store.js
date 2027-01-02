@@ -116,6 +116,9 @@ window.GLINE = {
       ] },
   ],
 
+  /* storefront look & copy, owned by the admin CMS (empty = keep the shipped look) */
+  CMS: null,
+
   REVIEWS: [],
 
   NAV: [
@@ -134,6 +137,65 @@ window.GLINE = {
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  },
+
+  /* ---------- admin CMS: colours, logo, copy ---------- */
+  _mix(hex, target, amount) {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    const a = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const b = target;
+    const out = a.map((v, i) => Math.round(v + (b[i] - v) * amount));
+    return '#' + out.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  },
+
+  applyCms() {
+    const cms = this.CMS;
+    if (!cms) return;
+    const colors = cms.colors || {};
+    const root = document.documentElement.style;
+    if (colors.primary) {
+      root.setProperty('--brand', colors.primary);
+      const deep = this._mix(colors.primary, [0, 0, 0], 0.28);
+      const soft = this._mix(colors.primary, [255, 255, 255], 0.9);
+      const line = this._mix(colors.primary, [255, 255, 255], 0.72);
+      if (deep) root.setProperty('--brand-deep', deep);
+      if (soft) root.setProperty('--brand-soft', soft);
+      if (line) root.setProperty('--brand-line', line);
+    }
+    if (colors.background) {
+      root.setProperty('--paper', colors.background);
+      const p2 = this._mix(colors.background, [0, 0, 0], 0.04);
+      const p3 = this._mix(colors.background, [0, 0, 0], 0.08);
+      if (p2) root.setProperty('--paper-2', p2);
+      if (p3) root.setProperty('--paper-3', p3);
+    }
+    if (colors.text) {
+      root.setProperty('--ink', colors.text);
+      const ink2 = this._mix(colors.text, [255, 255, 255], 0.12);
+      if (ink2) root.setProperty('--ink-2', ink2);
+    }
+
+    const copy = cms.copy || {};
+    const slots = [
+      ['hero_title', 'main .hero h1.sr-only'],
+      ['hero_subtitle', '#collection .sec-head p'],
+      ['price_label', '.ticker .marquee-track span:first-child'],
+      ['footer_line', '.site-footer .footer-brand p'],
+    ];
+    for (const [key, sel] of slots) {
+      const text = (copy[key] || '').toString().trim();
+      if (!text) continue;
+      document.querySelectorAll(sel).forEach(el => { el.textContent = text; });
+    }
+
+    const logo = (cms.logo_url || '').toString().trim();
+    if (logo) {
+      document.querySelectorAll('img[src$="gl-logo.webp"]').forEach(img => {
+        if (img.getAttribute('src') !== logo) img.setAttribute('src', logo);
+      });
+    }
   },
 
   priceOf(id) {
@@ -207,6 +269,7 @@ window.GLINE = {
 
         if (setRes && setRes.settings) {
           const s = setRes.settings;
+          if (s.cms && typeof s.cms === 'object') this.CMS = s.cms;
           if (Array.isArray(s.shipping) && s.shipping.length) this.GOVERNORATES = s.shipping;
           if (s.pay && Object.keys(s.pay).length) this.PAY_INFO = s.pay;
           if (s.site) this.CONTACT = { ...this.CONTACT, ...s.site };
@@ -229,9 +292,14 @@ window.GLINE = {
         console.warn('[GLINE] live data unavailable — using the built-in catalogue', err);
       }
 
+      try { this.applyCms(); } catch (e) { console.error(e); }
+
       const hooks = this._dataHooks.slice();
       this._dataHooks = [];
       hooks.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+
+      /* the hooks re-render the shell, so the logo and copy go on again */
+      try { this.applyCms(); } catch (e) { console.error(e); }
       return this._dataReady;
     })();
 

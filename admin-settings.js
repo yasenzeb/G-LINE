@@ -16,10 +16,10 @@
     },
     logo_url: './gl-logo.webp',
     copy: {
-      hero_title: 'شنطة واحدة. ستة أمزجة.',
-      hero_subtitle: 'موديل واحد متفصل بعناية، بأزرار ذهبية وحزام كتف مريح. اختاري اللون اللي يشبهك، وخلّي الباقي علينا.',
-      price_label: '700 ج.م سعر موحّد',
-      footer_line: 'شنطة واحدة، ستة أمزجة، وسعر واحد. بنصنع قطعة تنفع كل يوم وكل لبس.',
+      hero_title: 'G-LINE — شنطة واحدة، سبعة أمزجة. سعر موحّد 700 ج.م',
+      hero_subtitle: 'سبع ألوان من نفس الموديل. كل لون بيغيّر المزاج، والسعر ثابت.',
+      price_label: '700 ج.م مش ألف',
+      footer_line: 'شنطة واحدة، سبعة أمزجة، وسعر واحد. بنصنع قطعة تنفع كل يوم وكل لبس.',
     },
   };
 
@@ -28,6 +28,22 @@
   const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 
   const el = id => document.getElementById(id);
+
+  /* the panel's session is the signed token admin.js keeps in localStorage */
+  const SESSION_KEY = 'kadry_admin_auth';
+  function adminToken() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (!s || !s.token || !s.exp || s.exp <= Date.now()) return '';
+      return s.token;
+    } catch (e) {
+      return '';
+    }
+  }
+  function authHeaders(extra) {
+    const token = adminToken();
+    return token ? { ...(extra || {}), 'x-admin-token': token } : { ...(extra || {}) };
+  }
 
   const colorPairs = [
     { key: 'primary', picker: el('colorPrimary'), hex: el('hexPrimary') },
@@ -163,6 +179,13 @@
   }
 
   async function loadSettings() {
+    if (!adminToken()) {
+      setLoadBadge('يتطلب تسجيل دخول', 'warning');
+      showAlert('warning', 'سجّلي دخولك في لوحة الإدارة الأول، وبعدها ارجعي للصفحة دي.');
+      el('saveBtn').disabled = true;
+      el('topSaveBtn').disabled = true;
+      return;
+    }
     clearAlert();
     setLoadBadge('جاري تحميل الإعدادات...', 'light');
     el('saveBtn').disabled = true;
@@ -171,7 +194,7 @@
       const res = await fetch('/api/admin/settings', {
         method: 'GET',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
+        headers: authHeaders({ Accept: 'application/json' }),
       });
       if (res.status === 401 || res.status === 403) {
         setLoadBadge('يتطلب تسجيل دخول', 'warning');
@@ -207,6 +230,7 @@
     const res = await fetch('/api/admin/logo', {
       method: 'POST',
       credentials: 'same-origin',
+      headers: authHeaders(),
       body: fd,
     });
     if (!res.ok) {
@@ -279,7 +303,7 @@
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' }),
         body: JSON.stringify(payload),
       });
 

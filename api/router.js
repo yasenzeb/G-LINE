@@ -14,6 +14,8 @@ import reviews from './_handlers/reviews.js';
 import files from './_handlers/files.js';
 import promoCheck from './_handlers/promo-check.js';
 import orderReceipt from './_handlers/order-receipt.js';
+import adminSettings from './_handlers/admin-settings.js';
+import adminLogo from './_handlers/admin-logo.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -53,6 +55,13 @@ export default async function handler(req, res) {
     'promo-check': promoCheck,
     'order-receipt': orderReceipt,
   };
+
+  /* the CMS page talks to /api/admin/<sub> */
+  if (head === 'admin') {
+    if (rest[0] === 'settings') return adminSettings(req, res, ctx);
+    if (rest[0] === 'logo') return adminLogo(req, res, ctx);
+    return res.status(404).json({ success: false, error: `Route /api/${path} not found` });
+  }
 
   const target = routes[head];
   if (!target) {
