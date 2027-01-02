@@ -48,16 +48,16 @@ body{font-family:'Alexandria','Cairo',sans-serif;background:var(--bg);color:var(
 #admin-app.visible{display:block}
 
 .sidebar{position:fixed;top:0;right:0;width:var(--sidebar-w);height:100vh;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;z-index:200;transition:transform .3s ease}
-.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo{padding:16px 18px;border-bottom:1px solid var(--border)}
 .sidebar-logo .brand{font-size:1.4rem;font-weight:900;font-style:italic;color:var(--gold)}
 .sidebar-logo .sub{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:3px;margin-top:2px}
-.sidebar-nav{padding:12px 0;flex:1;overflow-y:auto}
-.nav-section{padding:8px 20px 4px;font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:8px}
-.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted);border-right:3px solid transparent;transition:all .2s}
+.sidebar-nav{padding:8px 0;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.nav-section{padding:10px 18px 2px;font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 18px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted);border-right:3px solid transparent;transition:all .2s}
 .nav-item:hover,.nav-item.active{color:var(--gold);border-right-color:var(--gold);background:rgba(234,179,8,.04)}
 .nav-item i{width:18px;text-align:center}
-.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted)}
-.sidebar-footer a{color:var(--gold);text-decoration:none;font-weight:700;display:block;margin-bottom:10px}
+.sidebar-footer{padding:10px 16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);flex:none}
+.sidebar-footer a{color:var(--gold);text-decoration:none;font-weight:700;display:block;margin-bottom:6px}
 .logout-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15);cursor:pointer;font-family:'Alexandria','Cairo',sans-serif;font-size:.8rem;font-weight:700;transition:all .2s;width:100%}
 .logout-btn:hover{background:rgba(239,68,68,.15)}
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199}
@@ -218,6 +218,21 @@ tbody td{padding:12px 14px;vertical-align:middle}
 .star-input label{font-size:1.4rem;cursor:pointer;color:var(--border);transition:color .15s}
 .star-input input:checked~label,.star-input label:hover,.star-input label:hover~label{color:var(--gold)}
 
+/* product images sit on a light tile so a dark bag is still readable */
+#panel-manage td img, #recent-table-body td img, .prod-thumbs img { background:#f4f0ec; }
+.file-hidden { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+#products-cards{display:none;gap:10px}
+@media(max-width:768px){
+  #products-cards{display:grid}
+  #panel-manage .table-responsive{display:none}
+  #products-cards .prod-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
+  #products-cards .prod-card img{width:56px;height:56px;object-fit:cover;border-radius:10px;background:#f4f0ec}
+  #products-cards .prod-meta{flex:1;min-width:0}
+  #products-cards .prod-meta b{display:block;font-size:.86rem}
+  #products-cards .prod-meta span{font-size:.72rem;color:var(--muted)}
+  #products-cards .prod-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+}
+
 /* orders: a table on desktop, real cards on a phone */
 #orders-cards{display:none;gap:10px}
 @media(max-width:768px){
@@ -260,7 +275,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-logo"><img src="./codo-mark.webp" alt="" style="height:34px;width:auto;vertical-align:middle;margin-left:10px" />G-LINE</div>
+    <div class="login-logo">G-LINE</div>
     <div class="login-sub">لوحة إدارة G-LINE · تسجيل الدخول</div>
     <label>كلمة المرور</label>
     <input type="password" id="login-pw" placeholder="كلمة مرور الإدارة" data-ev="keydown" data-fn="doLogin" data-key="Enter">
@@ -446,6 +461,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
           </div>
           <button class="btn btn-gold btn-sm" data-ev="click" data-fn="loadAllProducts"><i class="fas fa-sync-alt"></i> تحديث</button>
         </div>
+        <div id="products-cards"></div>
         <div class="table-responsive">
           <table>
             <thead><tr><th>الصور</th><th>اسم المنتج</th><th>الفئة</th><th>السعر</th><th>الخصم</th><th>الإجراءات</th></tr></thead>
@@ -661,7 +677,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div class="form-grid">
           <div class="form-group">
             <label>الصورة</label>
-            <input type="file" id="file-upload" accept="image/*" data-ev="change" data-fn="uploadLibraryFile" data-args='[{"event":true}]'>
+            <input type="file" id="file-upload" accept="image/*" class="file-hidden" data-ev="change" data-fn="uploadLibraryFile" data-args='[{"event":true}]'><label for="file-upload" class="btn btn-ghost btn-sm" style="cursor:pointer"><i class="fas fa-upload"></i> اختاري صورة</label>
             <div class="form-error" id="err-file"></div>
           </div>
         </div>
@@ -713,7 +729,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <h3><i class="fas fa-image"></i> اللوجو</h3>
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
           <img id="cms-logo-preview" src="./gl-logo.webp" alt="اللوجو الحالي" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--border);background:var(--surface)" />
-          <input type="file" id="cms-logo-file" accept="image/png,image/jpeg,image/webp" style="flex:1;min-width:180px" />
+          <input type="file" id="cms-logo-file" accept="image/png,image/jpeg,image/webp" class="file-hidden" /><label for="cms-logo-file" class="btn btn-ghost btn-sm" style="cursor:pointer"><i class="fas fa-image"></i> اختاري صورة اللوجو</label>
           <button class="btn btn-ghost" data-ev="click" data-fn="cmsUploadLogo" id="cms-logo-btn"><i class="fas fa-upload"></i> رفع اللوجو</button>
         </div>
         <div class="form-error" id="cms-logo-status" style="margin-top:10px"></div>

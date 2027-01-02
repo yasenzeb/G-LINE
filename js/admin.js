@@ -492,9 +492,10 @@ async function loadAllProducts(){
   }
 }
 
-var salesFilterMode = 'delivered'; // 'delivered' or 'all'
+var salesFilterMode = 'all'; // 'delivered' or 'all'
 
 function setSalesFilterMode(mode) {
+  /* the button state must match the default the panel opens with */
   salesFilterMode = mode;
   const btnDelivered = document.getElementById('btn-calc-delivered');
   const btnAll = document.getElementById('btn-calc-all');
@@ -555,8 +556,8 @@ function updateStats(){
 
   const revEl = document.getElementById('stat-revenue');
   const profEl = document.getElementById('stat-profit');
-  if (revEl) revEl.textContent = dashRevenue.toLocaleString('ar-EG') + ' ج.م';
-  if (profEl) profEl.textContent = dashProfit.toLocaleString('ar-EG') + ' ج.م';
+  if (revEl) revEl.textContent = dashRevenue.toLocaleString('en-US') + ' ج.م';
+  if (profEl) profEl.textContent = dashProfit.toLocaleString('en-US') + ' ج.م';
 }
 
 function renderRecentTable(){
@@ -600,11 +601,31 @@ function applyFilterAndSearch(){
   renderProductsTable();
 }
 
+function renderProductsCards(page){
+  const box=document.getElementById('products-cards');
+  if(!box)return;
+  if(!page.length){box.innerHTML='<div class="empty-state">لا توجد منتجات</div>';return;}
+  box.innerHTML=page.map(p=>`
+    <div class="prod-card">
+      <img src="${htmlEsc((p.images&&p.images[0])||p.image||'')}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="prod-meta">
+        <b>${htmlEsc(p.name)}</b>
+        <span>${htmlEsc(String(p.type||''))} · ${htmlEsc(String(p.price))} ج.م${p.is_out_of_stock?' · <span style="color:#ef4444;font-weight:800">نفد</span>':''}</span>
+        <div class="prod-actions">
+          <button class="btn btn-sm ${p.is_out_of_stock?'btn-red':'btn-ghost'}" data-ev="click" data-fn="quickToggleOos" data-args='[${JSON.stringify(htmlEsc(p.id))}]'>${p.is_out_of_stock?'متاح؟':'نفد؟'}</button>
+          <button class="btn btn-blue btn-sm" data-ev="click" data-fn="openEditModal" data-args='[${JSON.stringify(htmlEsc(p.id))}]'><i class="fas fa-edit"></i> تعديل</button>
+          <button class="btn btn-red btn-sm" data-ev="click" data-fn="openDeleteModal" data-args='[${JSON.stringify(htmlEsc(p.id))}]'><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
 function renderProductsTable(){
   const tbody=document.getElementById('products-table-body');
-  if(!filteredProducts.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="fas fa-tshirt"></i>لا توجد منتجات</div></td></tr>`;updatePagination();return;}
+  if(!filteredProducts.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="fas fa-tshirt"></i>لا توجد منتجات</div></td></tr>`;renderProductsCards([]);updatePagination();return;}
   const start=(currentPage-1)*PER_PAGE;
   const page=filteredProducts.slice(start,start+PER_PAGE);
+  renderProductsCards(page);
   tbody.innerHTML=page.map(p=>`<tr>
     <td>${buildThumbsHtml(p)}</td>
     <td>
@@ -934,6 +955,9 @@ const ORDER_STATUS_LABELS = {
   cancelled: 'ملغي',
   canceled:  'ملغي',
 };
+/* the select is built from this, so a status never appears twice */
+const ORDER_STATUS_OPTIONS = ['pending', 'confirmed', 'shipped', 'delivered', 'canceled'];
+const isCanceled = st => st === 'canceled' || st === 'cancelled';
 const ORDER_STATUS_COLORS = {
   pending:   'var(--orange)',
   confirmed: 'var(--blue)',
@@ -1010,9 +1034,9 @@ function renderSalesSummary(){
   if (lblEl) lblEl.textContent = salesFilterMode === 'delivered' ? 'الطلبات المسلمة' : 'جميع الطلبات النشطة';
 
   document.getElementById('sum-order-count').textContent = orderCount;
-  document.getElementById('sum-wholesale').textContent = wholesaleTotal.toLocaleString('ar-EG') + ' ج.م';
-  document.getElementById('sum-revenue').textContent = revenueTotal.toLocaleString('ar-EG') + ' ج.م';
-  document.getElementById('sum-profit').textContent = profitTotal.toLocaleString('ar-EG') + ' ج.م';
+  document.getElementById('sum-wholesale').textContent = wholesaleTotal.toLocaleString('en-US') + ' ج.م';
+  document.getElementById('sum-revenue').textContent = revenueTotal.toLocaleString('en-US') + ' ج.م';
+  document.getElementById('sum-profit').textContent = profitTotal.toLocaleString('en-US') + ' ج.م';
   
   const marginEl = document.getElementById('sum-margin');
   if (marginEl) marginEl.textContent = marginPct + '%';
@@ -1046,7 +1070,7 @@ function renderSalesSummary(){
     <td>${htmlEsc(r.name)}</td>
     <td class="price-col">${htmlEsc(String(r.price))} ج.م</td>
     <td>${r.qty}</td>
-    <td>${r.rev.toLocaleString('ar-EG')} ج.م</td>
+    <td>${r.rev.toLocaleString('en-US')} ج.م</td>
     <td>${r.pct.toFixed(1)}%</td>
   </tr>`).join('');
 }
@@ -1092,8 +1116,10 @@ function renderOrdersTable(){
     const statusColor = ORDER_STATUS_COLORS[o.status] || 'var(--muted)';
     const payLabel = o.payment_method === 'full' ? 'دفع كامل' : (o.payment_method === 'cod' ? 'عند الاستلام' : 'تحويل');
     const fin = calculateOrderFinancials(o);
-    const profitColor = fin.profit >= 0 ? '#22c55e' : '#ef4444';
-    const profitPrefix = fin.profit >= 0 ? '+' : '';
+    const canceled = isCanceled(o.status);
+    const profitColor = canceled ? 'var(--muted)' : (fin.profit >= 0 ? '#22c55e' : '#ef4444');
+    const profitPrefix = canceled ? '' : (fin.profit >= 0 ? '+' : '');
+    const profitText = canceled ? 'ملغي — بدون ربح' : `${profitPrefix}${fin.profit.toLocaleString('en-US')} ج.م`;
 
     const items = Array.isArray(o.items) ? o.items : [];
     const thumbs = items.slice(0, 3).map(i => {
@@ -1114,7 +1140,7 @@ function renderOrdersTable(){
         : '<span style="font-size:.68rem;color:var(--muted)">مفيش</span>';
     const receiptCell = `${o.receipt_url
       ? `<a href="${htmlEsc(o.receipt_url)}" target="_blank" rel="noopener" title="افتحي الإيصال"><img src="${htmlEsc(o.receipt_url)}" alt="إيصال" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--border)"></a>`
-      : '<div style="width:44px;height:44px;border-radius:7px;background:var(--surface);display:grid;place-items:center;color:var(--muted)"><i class="fas fa-receipt"></i></div>'}
+      : '<span style="font-size:.7rem;color:var(--muted)">—</span>'}
       <div style="margin-top:4px">${rChip}</div>`;
     return `<tr>
       <td><strong>${htmlEsc(o.order_number)}</strong></td>
@@ -1127,11 +1153,11 @@ function renderOrdersTable(){
       <td><span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span></td>
       <td>${receiptCell}</td>
       <td>${htmlEsc(date)}</td>
-      <td><strong style="color:${profitColor}">${profitPrefix}${fin.profit.toLocaleString('ar-EG')} ج.م</strong></td>
+      <td><strong style="color:${profitColor}">${profitText}</strong></td>
       <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">
         <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
           data-ev="change" data-fn="updateOrderStatus" data-args='[${JSON.stringify(htmlEsc(o.id))},{"value":true}]'>
-          ${Object.entries(ORDER_STATUS_LABELS).map(([v,l])=>`<option value="${v}"${o.status===v?' selected':''}>${l}</option>`).join('')}
+          ${ORDER_STATUS_OPTIONS.map(v=>`<option value="${v}"${(o.status===v || (v==='canceled' && o.status==='cancelled'))?' selected':''}>${ORDER_STATUS_LABELS[v]}</option>`).join('')}
         </select>
         <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="openOrderDetails" data-args='[${JSON.stringify(htmlEsc(o.id))}]' title="تفاصيل الطلب"><i class="fas fa-eye"></i></button>
         ${rState === 'has' ? `<button class="btn btn-gold btn-sm" data-ev="click" data-fn="openOrderDetails" data-args='[${JSON.stringify(htmlEsc(o.id))}]' title="مراجعة الإيصال"><i class="fas fa-receipt"></i> مراجعة</button>` : ''}
@@ -1564,7 +1590,7 @@ function openOrderDetails(id){
       ${row('طريقة الدفع', htmlEsc(o.payment_method === 'full' ? 'دفع المبلغ كامل' : (o.payment_method === 'cod' ? 'دفع عند الاستلام' : (o.payment_method || '—'))))}
       ${row('المطلوب تحويله', (o.payment_method === 'full' ? 'الإجمالي كامل: ' : 'الديبوزيت (الشحن): ') + (Number(o.payment_method === 'full' ? (o.total||0) : (o.shipping_cost ?? o.shipping)||0)) + ' ج.م')}
       ${row('حالة الإيصال', o.receipt_url ? '<span style="color:#22c55e;font-weight:800">مرفوع ✓</span>' : '<span style="color:#f59e0b;font-weight:800">مش مرفوع</span>')}
-      ${row('التاريخ', new Date(o.created_at).toLocaleString('ar-EG'))}
+      ${row('التاريخ', new Date(o.created_at).toLocaleString('en-US'))}
       ${row('قيمة المنتجات', (Number(o.subtotal)||0)+' ج.م')}
       ${o.discount ? row('الخصم', '− '+(Number(o.discount)||0)+' ج.م') : ''}
       ${row('الشحن', (Number(o.shipping_cost ?? o.shipping)||0)+' ج.م')}
