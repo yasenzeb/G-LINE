@@ -23,8 +23,10 @@ async function notifySettings() {
 }
 
 function mailer() {
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_APP_PASSWORD;
+  /* Google shows app passwords in groups of four with spaces — the SMTP login
+     must use them without spaces, and a trailing newline breaks the command */
+  const user = String(process.env.SMTP_USER || '').trim();
+  const pass = String(process.env.SMTP_APP_PASSWORD || '').replace(/\s+/g, '');
   if (!user || !pass) return null;
   if (!transport) {
     transport = nodemailer.createTransport({
