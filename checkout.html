@@ -24,6 +24,15 @@
       <h1>إتمام الطلب</h1>
       <p>اكتبي بيانات التوصيل، اختاري المحافظة، وارفعي صورة إيصال التحويل.</p>
     </div>
+    <div class="ship-notice" role="note">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a1.8 1.8 0 0 0 1.6 2.7h16a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+      <div>
+        <strong>قبل أي خطوة: الشحنة مش هتخرج غير بعد تحويل مصاريف الشحن (الديبوزيت).</strong>
+        شركة الشحن بتشترط دفع الشحن مقدماً، عشان كده لازم تحوّلي مصاريف الشحن على فودافون كاش أو إنستاباي:
+        <bdi id="noticePay" dir="ltr" style="font-weight:800">01022106043</bdi>
+        — وترفعي صورة الإيصال (من هنا أو من صفحة تتبع الطلب بعد ما تسجّلي الأوردر). تمن المنتج بيتدفع للمندوب عند الاستلام.
+      </div>
+    </div>
     <div id="checkoutRoot">
       <div class="panel" aria-hidden="true" style="margin-bottom:var(--s4)">
       <div class="skel skel-line" style="width:40%%;height:22px;margin-bottom:14px"></div>
@@ -217,6 +226,8 @@
       const cur = govSel.value;
       govSel.innerHTML = govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('');
       if ([...govSel.options].some(o => o.value === cur)) govSel.value = cur;
+      const np = document.getElementById('noticePay');
+      if (np) np.textContent = ((GLINE.PAY_INFO.vfcash || {}).value || (GLINE.PAY_INFO.instapay || {}).value || '01022106043');
       refreshTotals();
     };
     document.querySelectorAll('.pay-opt').forEach(b => {

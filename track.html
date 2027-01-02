@@ -112,6 +112,14 @@
           <span class="status-pill">${STATUS_LABEL[order.status] || order.status}</span>
         </div>
 
+        <div class="ship-notice" style="margin-top:var(--s4);margin-bottom:0">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a1.8 1.8 0 0 0 1.6 2.7h16a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+          <div>
+            <strong>طلبك وصلنا وهنبدأ نجهزه — عشان يتشحن لازم تحوّل مصاريف الشحن.</strong>
+            حوّلي ${money(due)} على فودافون كاش أو إنستاباي <bdi dir="ltr" style="font-weight:800">${vf || '01022106043'}</bdi> وارفعي صورة الإيصال تحت.
+          </div>
+        </div>
+
         <div class="steps">
           <div class="steps-fill" style="width:${(idx / (STEPS.length - 1)) * 84}%"></div>
           ${STEPS.map((s, i) => `

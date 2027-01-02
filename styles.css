@@ -1170,3 +1170,22 @@ body.has-ck { padding-bottom: 104px; }
 .skel-input { height: 44px; width: 100%; }
 @keyframes skelShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* ---------- upfront shipping-deposit notice ---------- */
+.ship-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #FFF4E5;
+  border: 1.5px solid #F0C98A;
+  color: #7A4B00;
+  border-radius: var(--r-md, 14px);
+  padding: 14px 16px;
+  font-size: var(--t-sm, 15px);
+  line-height: 1.7;
+  margin-bottom: var(--s5, 24px);
+}
+.ship-notice .ic { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; }
+.ship-notice strong { color: #5A3600; }
+html[data-theme="dark"] .ship-notice { background: #3A2C12; border-color: #6B5320; color: #F3D9A4; }
+html[data-theme="dark"] .ship-notice strong { color: #FFE7B8; }
