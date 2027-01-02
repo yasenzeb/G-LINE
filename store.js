@@ -1,3 +1,16 @@
+
+/* the number the customer reads comes from stock_qty itself */
+function stockText(p) {
+  const q = p.stock_qty;
+  if (q === null || q === undefined || q === '') return p.stock_label || 'متوفر';
+  const n = Number(q);
+  if (!Number.isFinite(n)) return p.stock_label || 'متوفر';
+  if (n <= 0) return 'خلص';
+  if (n === 1) return 'متوفر — قطعة واحدة';
+  if (n === 2) return 'متوفر — قطعتين';
+  if (n <= 10) return `متوفر — ${n} قطع`;
+  return `متوفر — ${n} قطعة`;
+}
 /* ============================================================
    G-LINE — shared shell, data, cart, theme, motion
    Vanilla JS. No framework, no build step.
@@ -258,7 +271,7 @@ window.GLINE = {
             hex: p.hex || '#2F2F2D',
             pantone: p.pantone || '',
             price: Number(p.price) || self.PRICE,
-            stock: p.stock_label || (Number(p.stock_qty) > 0 ? `متوفر — ${p.stock_qty} قطعة` : 'خلص'),
+            stock: stockText(p),
             stockQty: (p.stock_qty === null || p.stock_qty === undefined) ? null : Number(p.stock_qty),
             outOfStock: !!p.is_out_of_stock || (p.stock_qty !== null && p.stock_qty !== undefined && Number(p.stock_qty) <= 0),
             desc: p.description || '',
