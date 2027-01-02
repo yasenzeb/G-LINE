@@ -662,7 +662,7 @@ function addColorRow(containerId,name='',hex='#000000'){
   row.className='color-row';
   row.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px';
   row.innerHTML=`
-    <input type="text" class="color-name" placeholder="اسم اللون" value="${esc(name)}" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Cairo',sans-serif;padding:8px 12px">
+    <input type="text" class="color-name" placeholder="اسم اللون" value="${esc(name)}" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px 12px">
     <input type="color" class="color-hex" value="${esc(hex)}" style="width:44px;height:38px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--surface)">
     <button type="button" class="btn btn-red btn-sm" data-ev="click" data-fn="__remove"><i class="fas fa-times"></i></button>`;
   c.appendChild(row);
@@ -1049,14 +1049,42 @@ function renderSalesSummary(){
   </tr>`).join('');
 }
 
+let ordersReceiptFilter = 'all';
+
+function receiptState(o) {
+  const note = String(o.admin_note || '');
+  if (note.startsWith('RECEIPT_REJECTED')) return 'rejected';
+  if (o.receipt_url) return 'has';
+  return 'none';
+}
+
+function setOrdersReceiptFilter(value, opts) {
+  ordersReceiptFilter = (opts && opts.value) || (typeof value === 'string' ? value : (value && value.target ? value.target.value : 'all'));
+  renderOrdersTable();
+}
+
 function renderOrdersTable(){
   const tbody = document.getElementById('orders-table-body');
   if (!tbody) return;
+  const visible = allOrders.filter(o => {
+    const st = receiptState(o);
+    if (ordersReceiptFilter === 'all') return true;
+    if (ordersReceiptFilter === 'has') return st === 'has';
+    if (ordersReceiptFilter === 'none') return st === 'none';
+    if (ordersReceiptFilter === 'rejected') return st === 'rejected';
+    if (ordersReceiptFilter === 'pending-review') return st === 'has' && o.status === 'pending';
+    return true;
+  });
   if (!allOrders.length) {
     tbody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-shopping-bag"></i>لا توجد طلبات بعد.</div></td></tr>';
     return;
   }
-  tbody.innerHTML = allOrders.map(o => {
+  if (!visible.length) {
+    tbody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-filter"></i>مفيش طلبات مطابقة للفلتر ده.</div></td></tr>';
+    return;
+  }
+  renderOrdersCards(visible);
+  tbody.innerHTML = visible.map(o => {
     const date = new Date(o.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
     const statusLabel = ORDER_STATUS_LABELS[o.status] || htmlEsc(o.status);
     const statusColor = ORDER_STATUS_COLORS[o.status] || 'var(--muted)';
@@ -1076,9 +1104,16 @@ function renderOrdersTable(){
         <span style="font-size:.72rem;line-height:1.3">${htmlEsc(name)}${qty > 1 ? ` ×${qty}` : ''}</span>
       </div>`;
     }).join('') + (items.length > 3 ? `<span style="font-size:.68rem;color:var(--muted)">+${items.length - 3} كمان</span>` : '');
-    const receiptCell = o.receipt_url
+    const rState = receiptState(o);
+    const rChip = rState === 'rejected'
+      ? '<span style="font-size:.68rem;font-weight:800;color:#ef4444">مرفوض</span>'
+      : rState === 'has'
+        ? '<span style="font-size:.68rem;font-weight:800;color:#22c55e">مرفوع</span>'
+        : '<span style="font-size:.68rem;color:var(--muted)">مفيش</span>';
+    const receiptCell = `${o.receipt_url
       ? `<a href="${htmlEsc(o.receipt_url)}" target="_blank" rel="noopener" title="افتحي الإيصال"><img src="${htmlEsc(o.receipt_url)}" alt="إيصال" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--border)"></a>`
-      : '<span style="font-size:.7rem;color:var(--muted)">مفيش</span>';
+      : '<div style="width:44px;height:44px;border-radius:7px;background:var(--surface);display:grid;place-items:center;color:var(--muted)"><i class="fas fa-receipt"></i></div>'}
+      <div style="margin-top:4px">${rChip}</div>`;
     return `<tr>
       <td><strong>${htmlEsc(o.order_number)}</strong></td>
       <td style="min-width:150px">${thumbs || '<span style="font-size:.7rem;color:var(--muted)">—</span>'}</td>
@@ -1092,13 +1127,46 @@ function renderOrdersTable(){
       <td>${htmlEsc(date)}</td>
       <td><strong style="color:${profitColor}">${profitPrefix}${fin.profit.toLocaleString('ar-EG')} ج.م</strong></td>
       <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">
-        <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
+        <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
           data-ev="change" data-fn="updateOrderStatus" data-args='[${JSON.stringify(htmlEsc(o.id))},{"value":true}]'>
           ${Object.entries(ORDER_STATUS_LABELS).map(([v,l])=>`<option value="${v}"${o.status===v?' selected':''}>${l}</option>`).join('')}
         </select>
         <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="openOrderDetails" data-args='[${JSON.stringify(htmlEsc(o.id))}]' title="تفاصيل الطلب"><i class="fas fa-eye"></i></button>
+        ${rState === 'has' ? `<button class="btn btn-gold btn-sm" data-ev="click" data-fn="openOrderDetails" data-args='[${JSON.stringify(htmlEsc(o.id))}]' title="مراجعة الإيصال"><i class="fas fa-receipt"></i> مراجعة</button>` : ''}
       </div></td>
     </tr>`;
+  }).join('');
+}
+
+function renderOrdersCards(list) {
+  const box = document.getElementById('orders-cards');
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty-state">مفيش طلبات مطابقة للفلتر ده.</div>'; return; }
+  box.innerHTML = list.map(o => {
+    const items = Array.isArray(o.items) ? o.items : [];
+    const statusLabel = ORDER_STATUS_LABELS[o.status] || o.status;
+    const statusColor = ORDER_STATUS_COLORS[o.status] || 'var(--muted)';
+    const rState = receiptState(o);
+    const rChip = rState === 'rejected' ? '<span style="color:#ef4444;font-weight:800">إيصال مرفوض</span>'
+      : rState === 'has' ? '<span style="color:#22c55e;font-weight:800">إيصال مرفوع</span>'
+      : '<span style="color:var(--muted)">بدون إيصال</span>';
+    const thumbs = items.map(i => `<span class="ord-item">${i.image ? `<img src="${htmlEsc(i.image)}" alt="">` : ''}${htmlEsc(i.name || '')}${(i.qty || 1) > 1 ? ` ×${i.qty}` : ''}</span>`).join('');
+    return `<div class="ord-card">
+      <div class="ord-top">
+        <span class="ord-code">${htmlEsc(o.order_number)}</span>
+        <span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span>
+      </div>
+      <div class="ord-row"><span>العميل</span><b>${htmlEsc(o.customer_name || '—')}</b></div>
+      <div class="ord-row"><span>الموبايل</span><b dir="ltr">${htmlEsc(o.phone || o.customer_phone || '—')}</b></div>
+      <div class="ord-row"><span>المحافظة</span><b>${htmlEsc(o.governorate || '—')}</b></div>
+      <div class="ord-row"><span>الإجمالي</span><b>${htmlEsc(String(o.total))} ج.م</b></div>
+      <div class="ord-row"><span>الإيصال</span><b>${rChip}</b></div>
+      <div class="ord-items">${thumbs || '<span style="font-size:.72rem;color:var(--muted)">مفيش منتجات</span>'}</div>
+      <div class="ord-actions">
+        <button class="btn btn-gold btn-sm" data-ev="click" data-fn="openOrderDetails" data-args='[${JSON.stringify(htmlEsc(o.id))}]'><i class="fas fa-eye"></i> تفاصيل${rState === 'has' ? ' ومراجعة' : ''}</button>
+        ${o.receipt_url ? `<a class="btn btn-ghost btn-sm" href="${htmlEsc(o.receipt_url)}" target="_blank" rel="noopener"><i class="fas fa-receipt"></i> الإيصال</a>` : ''}
+      </div>
+    </div>`;
   }).join('');
 }
 
@@ -1344,9 +1412,9 @@ function renderShippingRows(){
   if(!rows.length){tbody.innerHTML='<tr><td colspan="4"><div class="empty-state">مفيش محافظات</div></td></tr>';return;}
   tbody.innerHTML=rows.map((g,i)=>`
     <tr>
-      <td><input type="text" value="${htmlEsc(g.name||'')}" data-ship="name" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px"></td>
-      <td><input type="number" min="0" value="${Number(g.fee||0)}" data-ship="fee" data-i="${i}" style="width:90px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px"></td>
-      <td><input type="text" dir="ltr" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;padding:8px;border-radius:8px;text-align:right"></td>
+      <td><input type="text" value="${htmlEsc(g.name||'')}" data-ship="name" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px"></td>
+      <td><input type="number" min="0" value="${Number(g.fee||0)}" data-ship="fee" data-i="${i}" style="width:90px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px"></td>
+      <td><input type="text" dir="ltr" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px;text-align:right"></td>
       <td><button class="btn btn-red btn-sm" data-ev="click" data-fn="removeShippingRow" data-args='[${i}]'><i class="fas fa-trash"></i></button></td>
     </tr>`).join('');
   tbody.querySelectorAll('input[data-ship]').forEach(inp=>{
@@ -1521,7 +1589,7 @@ function openOrderDetails(id){
     ${o.notes ? `<h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">ملاحظات العميل</h4><p style="font-size:.85rem;color:var(--muted)">${htmlEsc(o.notes)}</p>` : ''}
     <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem"><i class="fas fa-comment-dots" style="color:var(--gold);margin-left:6px"></i> رسالة تأكيد العميل</h4>
     <p style="font-size:.75rem;color:var(--muted);margin:0 0 8px">جاهزة للنسخ على واتساب — تعدّلها لو حبيت قبل ما تبعتها. مفيش إرسال تلقائي.</p>
-    <textarea id="order-confirm-text" rows="9" dir="rtl" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:.82rem;line-height:1.9;padding:12px;border-radius:10px;resize:vertical">${htmlEsc(orderConfirmMessage(o))}</textarea>
+    <textarea id="order-confirm-text" rows="9" dir="rtl" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.82rem;line-height:1.9;padding:12px;border-radius:10px;resize:vertical">${htmlEsc(orderConfirmMessage(o))}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-gold btn-sm" data-ev="click" data-fn="copyOrderMessage"><i class="fas fa-copy"></i> انسخ رسالة التأكيد</button>
       <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="openOrderWhatsApp" data-args='[${JSON.stringify(htmlEsc(o.phone || ''))}]'><i class="fab fa-whatsapp"></i> افتح واتساب</button>

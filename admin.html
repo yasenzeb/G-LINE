@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#F0377A" />
 <title>codo | لوحة الإدارة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Almarai:wght@300;400;700;800&display=swap&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <style>
 :root {
@@ -28,18 +28,18 @@
   --radius:10px;--shadow:0 4px 24px rgba(0,0,0,0.5);--sidebar-w:260px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body{font-family:'Alexandria','Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 
 #login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
 .login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.8);text-align:center}
 .login-logo{font-size:1.8rem;font-weight:900;font-style:italic;color:var(--gold);margin-bottom:4px}
 .login-sub{font-size:.75rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:28px}
 .login-box label{display:block;text-align:right;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:7px}
-.login-box input[type=password]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Cairo',sans-serif;font-size:.95rem;padding:12px 14px;outline:none;transition:border-color .2s;direction:ltr;text-align:center;letter-spacing:4px;margin-bottom:16px}
+.login-box input[type=password]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.95rem;padding:12px 14px;outline:none;transition:border-color .2s;direction:ltr;text-align:center;letter-spacing:4px;margin-bottom:16px}
 .login-box input[type=password]:focus{border-color:var(--gold)}
 .login-box input[type=password].shake{border-color:var(--red);animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.login-btn{width:100%;padding:13px;background:linear-gradient(90deg,var(--gold),var(--gold-dim));color:#000;font-family:'Cairo',sans-serif;font-weight:900;font-size:1rem;border:none;border-radius:12px;cursor:pointer;transition:opacity .2s}
+.login-btn{width:100%;padding:13px;background:linear-gradient(90deg,var(--gold),var(--gold-dim));color:#000;font-family:'Alexandria','Cairo',sans-serif;font-weight:900;font-size:1rem;border:none;border-radius:12px;cursor:pointer;transition:opacity .2s}
 .login-btn:hover{opacity:.85}
 .login-error{color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px;min-height:20px}
 .login-attempts{color:var(--muted);font-size:.75rem;margin-top:8px}
@@ -58,7 +58,7 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .nav-item i{width:18px;text-align:center}
 .sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted)}
 .sidebar-footer a{color:var(--gold);text-decoration:none;font-weight:700;display:block;margin-bottom:10px}
-.logout-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15);cursor:pointer;font-family:'Cairo',sans-serif;font-size:.8rem;font-weight:700;transition:all .2s;width:100%}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15);cursor:pointer;font-family:'Alexandria','Cairo',sans-serif;font-size:.8rem;font-weight:700;transition:all .2s;width:100%}
 .logout-btn:hover{background:rgba(239,68,68,.15)}
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199}
 .sidebar-overlay.show{display:block}
@@ -76,7 +76,7 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .topbar-title{font-size:1.5rem;font-weight:900;font-style:italic}
 .topbar-title span{color:var(--gold)}
 
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;border:none;transition:all .2s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;font-family:'Alexandria','Cairo',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;border:none;transition:all .2s}
 .btn-gold{background:linear-gradient(90deg,var(--gold),var(--gold-dim));color:#000}
 .btn-gold:hover{opacity:.85;transform:translateY(-1px)}
 .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
@@ -94,13 +94,13 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px;transition:border-color .2s}
 .stat-card:hover{border-color:rgba(234,179,8,.3)}
-.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.stat-icon.gold{background:rgba(234,179,8,.12);color:var(--gold)}
-.stat-icon.green{background:rgba(34,197,94,.12);color:var(--green)}
-.stat-icon.blue{background:rgba(59,130,246,.12);color:var(--blue)}
-.stat-icon.red{background:rgba(239,68,68,.12);color:var(--red)}
-.stat-icon.purple{background:rgba(168,85,247,.12);color:var(--purple)}
-.stat-icon.orange{background:rgba(249,115,22,.12);color:var(--orange)}
+.stat-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;font-weight:900;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.stat-icon.gold{background:#3D63C926;color:#3D63C9}
+.stat-icon.green{background:#22c55e26;color:#22c55e}
+.stat-icon.blue{background:#3b82f626;color:#3b82f6}
+.stat-icon.red{background:#ef444426;color:#ef4444}
+.stat-icon.purple{background:#a855f726;color:#a855f7}
+.stat-icon.orange{background:#f9731626;color:#f97316}
 .stat-val{font-size:1.5rem;font-weight:900;line-height:1}
 .stat-lbl{font-size:.72rem;color:var(--muted);margin-top:2px}
 
@@ -114,7 +114,7 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .form-group{display:flex;flex-direction:column;gap:6px}
 .form-group.full{grid-column:1/-1}
 .form-group label{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-.form-group input,.form-group select,.form-group textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:600;padding:11px 13px;border-radius:10px;outline:none;transition:border-color .2s;direction:rtl}
+.form-group input,.form-group select,.form-group textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.88rem;font-weight:600;padding:11px 13px;border-radius:10px;outline:none;transition:border-color .2s;direction:rtl}
 .form-group textarea{resize:vertical;min-height:80px}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(234,179,8,.07)}
 .form-group input.error{border-color:var(--red)}
@@ -138,7 +138,7 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .gallery-slot.is-main .slot-num{background:var(--gold);color:#000}
 .gallery-slot .remove-img{position:absolute;top:4px;left:4px;background:rgba(239,68,68,.8);color:#fff;border:none;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.65rem;z-index:2;display:none}
 .gallery-slot:hover .remove-img{display:flex}
-.gallery-slot .set-main-btn{position:absolute;bottom:4px;left:0;right:0;background:rgba(234,179,8,.85);color:#000;border:none;font-family:'Cairo',sans-serif;font-size:.6rem;font-weight:700;padding:3px;cursor:pointer;display:none;text-align:center}
+.gallery-slot .set-main-btn{position:absolute;bottom:4px;left:0;right:0;background:rgba(234,179,8,.85);color:#000;border:none;font-family:'Alexandria','Cairo',sans-serif;font-size:.6rem;font-weight:700;padding:3px;cursor:pointer;display:none;text-align:center}
 .gallery-slot:hover .set-main-btn{display:block}
 .gallery-slot.is-main .set-main-btn{background:var(--gold);display:block}
 .gallery-slot .upload-progress-bar{position:absolute;bottom:0;left:0;height:3px;background:var(--gold);width:0%;transition:width .3s;border-radius:0 0 10px 10px}
@@ -156,9 +156,9 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
 .table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 13px;flex:1;min-width:160px;max-width:300px}
 .search-box i{color:var(--muted);font-size:.9rem}
-.search-box input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:600;width:100%;direction:rtl}
+.search-box input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.85rem;font-weight:600;width:100%;direction:rtl}
 .filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.filter-tab{padding:6px 14px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s}
+.filter-tab{padding:6px 14px;border-radius:8px;font-family:'Alexandria','Cairo',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s}
 .filter-tab:hover,.filter-tab.active{background:var(--gold);color:#000;border-color:var(--gold)}
 .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:560px}
@@ -179,7 +179,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 
 .pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--border);font-size:.78rem;color:var(--muted);flex-wrap:wrap;gap:8px}
 .page-btns{display:flex;gap:5px;flex-wrap:wrap}
-.page-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:.78rem;transition:all .2s}
+.page-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Alexandria','Cairo',sans-serif;font-weight:700;font-size:.78rem;transition:all .2s}
 .page-btn.active,.page-btn:hover{background:var(--gold);color:#000;border-color:var(--gold)}
 .page-btn:disabled{opacity:.3;cursor:default;pointer-events:none}
 
@@ -218,6 +218,21 @@ tbody td{padding:12px 14px;vertical-align:middle}
 .star-input label{font-size:1.4rem;cursor:pointer;color:var(--border);transition:color .15s}
 .star-input input:checked~label,.star-input label:hover,.star-input label:hover~label{color:var(--gold)}
 
+/* orders: a table on desktop, real cards on a phone */
+#orders-cards{display:none;gap:10px}
+@media(max-width:768px){
+  #orders-cards{display:grid}
+  .orders-table-wrap{display:none}
+  #orders-cards .ord-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px}
+  #orders-cards .ord-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  #orders-cards .ord-code{font-weight:900;font-size:.9rem}
+  #orders-cards .ord-row{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;padding:3px 0;color:var(--muted)}
+  #orders-cards .ord-row b{color:var(--text)}
+  #orders-cards .ord-items{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  #orders-cards .ord-item{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:5px 8px;font-size:.72rem}
+  #orders-cards .ord-item img{width:30px;height:30px;object-fit:cover;border-radius:6px}
+  #orders-cards .ord-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+}
 @media(max-width:768px){
   .sidebar{transform:translateX(100%)}
   .sidebar.open{transform:translateX(0)}
@@ -245,10 +260,10 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-logo"><img src="./codo-mark.webp" alt="codo" style="height:44px;width:auto;vertical-align:middle;margin-left:8px" />codo</div>
-    <div class="login-sub">Codo Admin · تسجيل الدخول</div>
+    <div class="login-logo"><img src="./codo-mark.webp" alt="" style="height:34px;width:auto;vertical-align:middle;margin-left:10px" />G-LINE</div>
+    <div class="login-sub">لوحة إدارة G-LINE · تسجيل الدخول</div>
     <label>كلمة المرور</label>
-    <input type="password" id="login-pw" placeholder="••••••••••••" data-ev="keydown" data-fn="doLogin" data-key="Enter">
+    <input type="password" id="login-pw" placeholder="كلمة مرور الإدارة" data-ev="keydown" data-fn="doLogin" data-key="Enter">
     <button class="login-btn" data-ev="click" data-fn="doLogin"><i class="fas fa-lock"></i> دخول</button>
     <button class="login-btn" id="pwa-install-login" data-ev="click" data-fn="pwaInstall" style="display:none;margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--muted)"><i class="fas fa-mobile-screen"></i> ثبّت التطبيق على الموبايل</button>
     <div class="login-error" id="login-error"></div>
@@ -260,7 +275,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <div id="admin-app">
   <div class="mobile-topbar">
     <button class="menu-toggle" id="menu-toggle" aria-label="القائمة" aria-expanded="false" data-ev="click" data-fn="toggleSidebar"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-toggle-label">القائمة</span></button>
-    <div class="brand"><img src="./codo-mark.webp" alt="" style="height:20px;width:auto;vertical-align:-3px;margin-left:6px" />codo</div>
+    <div class="brand">G-LINE</div>
     <div style="width:32px"></div>
   </div>
 
@@ -285,8 +300,8 @@ tbody td{padding:12px 14px;vertical-align:middle}
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-      <div class="brand"><img src="./codo-mark.webp" alt="" style="height:20px;width:auto;vertical-align:-3px;margin-left:6px" />codo</div>
-      <div class="sub">G-LINE · لوحة الإدارة</div>
+      <div class="brand">G-LINE</div>
+      <div class="sub">لوحة الإدارة · Codo</div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section">الرئيسية</div>
@@ -298,7 +313,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
       <div class="nav-section">الطلبات</div>
       <div class="nav-item" data-panel="orders" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-shopping-bag"></i> الطلبات <span id="new-orders-badge" style="display:none;margin-inline-start:auto;background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800">0</span></div>
       <div class="nav-section" data-ev="click" data-fn="switchPanelById" data-args='["settings"]' style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" title="إعدادات المتجر"><span>الإعدادات</span><i class="fas fa-sliders-h" style="opacity:.45"></i></div>
-      <div class="nav-item" data-panel="revenue" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-chart-line"></i> الإيرادات والأرباح</div>
+      <div class="nav-item" data-panel="revenue" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-chart-line"></i> التقارير والأرباح</div>
       <div class="nav-item" data-panel="promocodes" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-ticket-alt"></i> أكواد الخصم (Promo)</div>
       <div class="nav-item" data-panel="files" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-folder-open"></i> إدارة الملفات</div>
       <div class="nav-item" data-panel="reviews" data-ev="click" data-fn="switchPanel" data-args='[{"self":true}]'><i class="fas fa-star"></i> إدارة الآراء</div>
@@ -328,11 +343,15 @@ tbody td{padding:12px 14px;vertical-align:middle}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="btn btn-gold" id="push-enable-btn" data-ev="click" data-fn="enablePush"><i class="fas fa-bell"></i> فعّل الإشعارات</button>
           <button class="btn btn-ghost" id="push-retry-btn" data-ev="click" data-fn="enablePush" style="display:none"><i class="fas fa-rotate-right"></i> أعد المحاولة</button>
-          <button class="btn btn-ghost" data-ev="click" data-fn="testPush"><i class="fas fa-paper-plane"></i> إشعار تجريبي</button>
+
           <button class="btn btn-ghost" id="push-install-help" data-ev="click" data-fn="pwaInstall" style="display:none"><i class="fas fa-mobile-screen"></i> إزاي تثبّت التطبيق</button>
         </div>
         <div id="push-status" style="font-size:.82rem;margin-top:10px;line-height:1.7"></div>
         <div id="push-diag" style="font-size:.7rem;color:var(--muted);margin-top:6px;opacity:.8"></div>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-size:.72rem;color:var(--muted)">أدوات متقدمة</summary>
+          <button class="btn btn-ghost btn-sm" style="margin-top:8px" data-ev="click" data-fn="testPush"><i class="fas fa-paper-plane"></i> إشعار تجريبي</button>
+        </details>
       </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-tshirt"></i></div><div><div class="stat-val" id="stat-total">—</div><div class="stat-lbl">إجمالي المنتجات</div></div></div>
@@ -544,9 +563,20 @@ tbody td{padding:12px 14px;vertical-align:middle}
       <div class="table-wrap">
         <div class="table-toolbar">
           <h3 style="font-weight:900;font-size:.95rem"><i class="fas fa-shopping-bag" style="color:var(--gold);margin-left:8px"></i> الطلبات</h3>
-          <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="loadOrders"><i class="fas fa-sync-alt"></i> تحديث</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="orders-receipt-filter" data-ev="change" data-fn="setOrdersReceiptFilter" data-args='[{"value":true}]'
+              style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:.78rem;padding:6px 10px;border-radius:9px">
+              <option value="all">كل الطلبات</option>
+              <option value="has">إيصال مرفوع</option>
+              <option value="none">بدون إيصال</option>
+              <option value="rejected">إيصال مرفوض</option>
+              <option value="pending-review">مستني مراجعة</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="loadOrders"><i class="fas fa-sync-alt"></i> تحديث</button>
+          </div>
         </div>
-        <div class="table-responsive">
+        <div id="orders-cards"></div>
+        <div class="table-responsive orders-table-wrap">
           <table>
             <thead><tr><th>رقم الطلب</th><th>المنتجات</th><th>الاسم</th><th>الهاتف</th><th>المحافظة</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>الإيصال</th><th>التاريخ</th><th>صافي ربح الطلب</th><th>الإجراءات</th></tr></thead>
             <tbody id="orders-table-body">
@@ -664,22 +694,22 @@ tbody td{padding:12px 14px;vertical-align:middle}
           <div class="form-group">
             <label>اللون الأساسي (Primary)</label>
             <input type="color" id="cms-primary" style="height:44px;padding:4px">
-            <input type="text" id="cms-primary-hex" dir="ltr" maxlength="7" placeholder="#C42D5C" style="margin-top:8px">
+            <input type="text" id="cms-primary-hex" dir="ltr" style="direction:ltr;text-align:left" maxlength="7" placeholder="#C42D5C" style="margin-top:8px">
           </div>
           <div class="form-group">
             <label>لون التمييز (Accent)</label>
             <input type="color" id="cms-accent" style="height:44px;padding:4px">
-            <input type="text" id="cms-accent-hex" dir="ltr" maxlength="7" placeholder="#D64471" style="margin-top:8px">
+            <input type="text" id="cms-accent-hex" dir="ltr" style="direction:ltr;text-align:left" maxlength="7" placeholder="#D64471" style="margin-top:8px">
           </div>
           <div class="form-group">
             <label>لون الخلفية</label>
             <input type="color" id="cms-background" style="height:44px;padding:4px">
-            <input type="text" id="cms-background-hex" dir="ltr" maxlength="7" placeholder="#FBF6F3" style="margin-top:8px">
+            <input type="text" id="cms-background-hex" dir="ltr" style="direction:ltr;text-align:left" maxlength="7" placeholder="#FBF6F3" style="margin-top:8px">
           </div>
           <div class="form-group">
             <label>لون النص</label>
             <input type="color" id="cms-text" style="height:44px;padding:4px">
-            <input type="text" id="cms-text-hex" dir="ltr" maxlength="7" placeholder="#17100F" style="margin-top:8px">
+            <input type="text" id="cms-text-hex" dir="ltr" style="direction:ltr;text-align:left" maxlength="7" placeholder="#17100F" style="margin-top:8px">
           </div>
         </div>
       </div>
