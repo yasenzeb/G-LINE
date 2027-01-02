@@ -33,9 +33,9 @@
     s.style.color = kind === 'ok' ? '#4ade80' : kind === 'warn' ? '#fbbf24' : kind === 'bad' ? '#fca5a5' : 'var(--muted)';
   }
 
-  function diag(parts) {
+  function diag() {
     const d = el('push-diag');
-    if (d) d.textContent = parts.filter(Boolean).join(' · ');
+    if (d) d.textContent = Array.prototype.slice.call(arguments).filter(Boolean).join(' · ');
   }
 
   function show(id, on) {
