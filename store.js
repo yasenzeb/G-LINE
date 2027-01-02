@@ -145,7 +145,10 @@ window.GLINE = {
      On GitHub Pages there is no backend, so the built-in catalogue above is
      used and nothing is fetched. On the Vercel deploy the admin panel owns
      products, shipping fees and payment handles. */
-  API: (typeof location === 'undefined' || /(^|\.)github\.io$/i.test(location.hostname)) ? null : location.origin,
+  /* the GitHub Pages copy is static, so it talks to the Vercel API cross-origin
+     (allowed server-side by an explicit CORS allowlist, not a wildcard) */
+  API: (typeof location === 'undefined') ? null
+    : (/(^|\.)github\.io$/i.test(location.hostname) ? 'https://g-line-eta.vercel.app' : location.origin),
   _dataReady: false,
   _dataErrors: [],
   _dataHooks: [],

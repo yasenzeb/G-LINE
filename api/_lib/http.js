@@ -1,6 +1,6 @@
 // api/_lib/http.js — small helpers shared by every handler
 import crypto from 'crypto';
-const OWN_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://g-line-eta.vercel.app')
+const OWN_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://g-line-eta.vercel.app,https://yasenzeb.github.io')
   .split(',').map(o => o.trim()).filter(Boolean);
 
 function originAllowed(origin) {
