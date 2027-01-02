@@ -1,9 +1,12 @@
 // api/_lib/notify.js — order notifications with no paid service:
-// a Telegram bot for the shop owner, and a WhatsApp-ready text for the customer.
+// SMTP email to the shop owner (the same mailbox the Codo site uses) and a
+// WhatsApp-ready text for the customer. Nothing here may break an order.
+import nodemailer from 'nodemailer';
 import { supabase } from './supabase.js';
 
 const CACHE_MS = 60 * 1000;
 let cache = { at: 0, value: null };
+let transport = null;
 
 async function notifySettings() {
   if (Date.now() - cache.at < CACHE_MS) return cache.value;
@@ -14,25 +17,43 @@ async function notifySettings() {
   } catch (e) {
     value = {};
   }
-  value.telegram_token = process.env.TELEGRAM_BOT_TOKEN || value.telegram_token || '';
-  value.telegram_chat_id = process.env.TELEGRAM_CHAT_ID || value.telegram_chat_id || '';
+  value.email_to = process.env.NOTIFY_EMAIL_TO || value.email_to || '';
   cache = { at: Date.now(), value };
   return value;
 }
 
-/** Telegram message to the owner. Never throws: a notification must not break an order. */
-export async function notifyOwner(text) {
-  try {
-    const cfg = await notifySettings();
-    if (!cfg.telegram_token || !cfg.telegram_chat_id) return false;
-    const res = await fetch(`https://api.telegram.org/bot${cfg.telegram_token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: cfg.telegram_chat_id, text, disable_web_page_preview: true }),
+function mailer() {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_APP_PASSWORD;
+  if (!user || !pass) return null;
+  if (!transport) {
+    transport = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: { user, pass },
     });
-    return res.ok;
+  }
+  return transport;
+}
+
+/** Email the owner about something that happened in the shop. Never throws. */
+export async function notifyOwner(subject, text) {
+  try {
+    const t = mailer();
+    if (!t) return false;
+    const cfg = await notifySettings();
+    const to = cfg.email_to || process.env.SMTP_USER;
+    if (!to) return false;
+    await t.sendMail({
+      from: `"G-LINE" <${process.env.SMTP_USER}>`,
+      to,
+      subject,
+      text,
+    });
+    return true;
   } catch (err) {
-    console.error('[notify] telegram failed', err && err.message);
+    console.error('[notify] email failed', err && err.message);
     return false;
   }
 }
@@ -41,7 +62,7 @@ export async function notifyOwner(text) {
 export function customerMessage(order) {
   const lines = [
     `أهلاً ${order.customer_name || ''}،`,
-    `استلمنا طلبك من G-LINE ✅`,
+    'استلمنا طلبك من G-LINE ✅',
     `كود الطلب: ${order.code}`,
     ...(Array.isArray(order.items) ? order.items.map(i => `• ${i.name} × ${i.qty} — ${i.price * i.qty} ج.م`) : []),
     `الشحن: ${order.shipping} ج.م · الإجمالي: ${order.total} ج.م`,
@@ -59,10 +80,12 @@ export function ownerMessage(order) {
     `${order.governorate || ''} · ${order.address || ''}`,
     items,
     `الإجمالي ${order.total} ج.م (${order.payment_method === 'cod' ? 'دفع عند الاستلام' : 'دفع كامل'})`,
+    '',
+    customerMessage(order),
   ].filter(Boolean).join('\n');
 }
 
 /** the hook checkout.js calls after an order is stored */
 export async function notifyNewOrder(order) {
-  await notifyOwner(ownerMessage(order));
+  await notifyOwner(`🛍️ أوردر جديد ${order.code} — ${order.total} ج.م`, ownerMessage(order));
 }
