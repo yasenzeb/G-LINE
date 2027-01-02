@@ -27,6 +27,7 @@
   };
 
   let logoUrl = DEFAULTS.logo_url;
+  let hasPrevious = false;
 
   function say(message, bad) {
     const box = el('cms-status');
@@ -56,6 +57,8 @@
     });
     logoUrl = settings.logo_url || DEFAULTS.logo_url;
     el('cms-logo-preview').src = logoUrl;
+    const restoreBtn = el('cms-restore-btn');
+    if (restoreBtn) restoreBtn.disabled = !hasPrevious;
   }
 
   window.loadCmsPanel = async function () {
@@ -72,6 +75,7 @@
         return;
       }
       const data = await res.json();
+      hasPrevious = !!(data && data.has_previous);
       fill((data && data.settings) || DEFAULTS);
     } catch (err) {
       fill(DEFAULTS);
@@ -164,3 +168,23 @@
     h.addEventListener('input', () => { if (HEX_RE.test(h.value.trim())) p.value = h.value.trim(); });
   });
 })();
+
+  window.cmsRestore = async function () {
+    const t = token();
+    if (!t) { say('سجّلي دخولك الأول.', true); return; }
+    if (!confirm('ترجعي لآخر نسخة محفوظة قبل الحالية؟')) return;
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'x-admin-token': t, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ restore: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'الاستعادة فشلت.');
+      hasPrevious = !!data.has_previous;
+      fill(data.settings);
+      say('اترجعت النسخة السابقة ✓');
+    } catch (err) {
+      say(err.message || 'الاستعادة فشلت.', true);
+    }
+  };

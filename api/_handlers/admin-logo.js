@@ -91,7 +91,8 @@ export default async function handler(req, res) {
     if (error) throw error;
 
     const { data } = db.storage.from(PRODUCTS_BUCKET).getPublicUrl(path);
-    return res.status(200).json({ success: true, logo_url: data.publicUrl, path });
+    /* the filename is unique per upload; the version query keeps any CDN honest */
+    return res.status(200).json({ success: true, logo_url: `${data.publicUrl}?v=${Date.now()}`, path });
   } catch (err) {
     console.error('[admin-logo]', err);
     return fail(res, err.statusCode || 400, err.message || 'رفع اللوجو فشل.');

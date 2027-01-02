@@ -56,6 +56,36 @@ function cleanLogo(value, fallback) {
   throw Object.assign(new Error('رابط اللوجو لازم يبدأ بـ https أو يكون مسار داخلي زي ./gl-logo.webp'), { statusCode: 400 });
 }
 
+function lum(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrast(a, b) {
+  const la = lum(a);
+  const lb = lum(b);
+  if (la === null || lb === null) return 21;
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/* a theme that cannot be read is worse than no theme at all */
+function assertReadable(colors) {
+  if (contrast(colors.background, colors.text) < 4.5) {
+    throw Object.assign(new Error('التباين بين لون الخلفية ولون النص ضعيف (لازم 4.5 على الأقل) — النص هيبقى مش مقروء.'), { statusCode: 400 });
+  }
+  if (contrast(colors.background, colors.primary) < 3) {
+    throw Object.assign(new Error('اللون الأساسي قريب جدًا من لون الخلفية (لازم تباين 3 على الأقل).'), { statusCode: 400 });
+  }
+}
+
 function shape(row) {
   const value = row && typeof row === 'object' ? row : {};
   return {
@@ -75,7 +105,8 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { data, error } = await db.from('gline_settings').select('value').eq('key', KEY).maybeSingle();
       if (error) throw error;
-      return res.status(200).json({ success: true, settings: shape(data && data.value) });
+      const value = (data && data.value) || {};
+      return res.status(200).json({ success: true, settings: shape(value), has_previous: !!value.previous });
     }
 
     if (req.method === 'PUT' || req.method === 'POST') {
@@ -87,11 +118,15 @@ export default async function handler(req, res) {
         copy: cleanCopy(body.copy, current.copy),
         logo_url: cleanLogo(body.logo_url, current.logo_url),
       };
+      assertReadable(next.colors);
+      /* keep exactly one previous version so a wrong save is one click away */
+      const previous = body.restore ? (current.previous || null) : { colors: current.colors, copy: current.copy, logo_url: current.logo_url };
+      const value = body.restore ? { ...(current.previous || current), previous: next } : { ...next, previous };
       const { error } = await db
         .from('gline_settings')
-        .upsert([{ key: KEY, value: next, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+        .upsert([{ key: KEY, value, updated_at: new Date().toISOString() }], { onConflict: 'key' });
       if (error) throw error;
-      return res.status(200).json({ success: true, settings: next });
+      return res.status(200).json({ success: true, settings: shape(value), has_previous: !!value.previous });
     }
 
     return fail(res, 405, 'Method not allowed');
