@@ -1,5 +1,6 @@
 // api/_handlers/orders.js — admin: list, update status, delete
 import { requireDb, RECEIPTS_BUCKET } from '../_lib/supabase.js';
+import { restoreStock } from '../_lib/stock.js';
 import { setCors, fail, STATUSES } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 
@@ -98,17 +99,24 @@ export default async function handler(req, res, ctx) {
           return fail(res, 400, 'قرار غير معروف.');
         }
       }
+      /* read the old row first: a cancellation has to put the stock back,
+         and only once per order */
+      const { data: before } = await db.from('gline_orders').select('id,code,status,items').eq('id', id).maybeSingle();
       const { data, error } = await db.from('gline_orders').update(updates).eq('id', id).select().single();
       if (error) throw error;
+      if (before && updates.status === 'canceled' && before.status !== 'canceled') {
+        await restoreStock(before);
+      }
       return res.status(200).json({ success: true, order: toVexis(data) });
     }
 
     if (req.method === 'DELETE') {
       const id = await resolveId(db, ctx.id || req.query?.id || req.body?.id);
       if (!id) return fail(res, 400, 'محتاجين رقم الطلب.');
-      const { data: row } = await db.from('gline_orders').select('receipt_path').eq('id', id).single();
+      const { data: row } = await db.from('gline_orders').select('receipt_path,code,status,items').eq('id', id).single();
       const { error } = await db.from('gline_orders').delete().eq('id', id);
       if (error) throw error;
+      if (row && row.status !== 'canceled') await restoreStock(row);
       if (row?.receipt_path) {
         await db.storage.from(RECEIPTS_BUCKET).remove([row.receipt_path]).catch(() => {});
       }

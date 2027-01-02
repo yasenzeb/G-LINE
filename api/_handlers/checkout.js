@@ -5,6 +5,7 @@ import { decodeReceipt, shrinkReceipt } from '../_lib/image.js';
 import { isRateLimited } from '../_lib/auth.js';
 import { notifyNewOrder } from '../_lib/notify.js';
 import { pushAll } from '../_lib/push.js';
+import { decrementStock } from '../_lib/stock.js';
 
 const PHONE_RE = /^01[0125][0-9]{8}$/;
 const PAYMENT_METHODS = ['cod', 'instapay', 'vfcash', 'full'];
@@ -178,6 +179,9 @@ export default async function handler(req, res) {
       if (error.code !== '23505') throw error;
     }
     if (!order) return fail(res, 500, 'مقدرناش نسجل الطلب. جرّبي تاني.');
+
+    /* the order is stored: now the units actually leave the stock */
+    decrementStock(items, bySlug).catch(e => console.error('[stock]', e && e.message));
 
     if (promoCode) {
       try {
