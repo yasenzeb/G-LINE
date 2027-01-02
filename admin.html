@@ -1758,7 +1758,7 @@ function renderOrdersTable(){
     const date = new Date(o.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
     const statusLabel = ORDER_STATUS_LABELS[o.status] || htmlEsc(o.status);
     const statusColor = ORDER_STATUS_COLORS[o.status] || 'var(--muted)';
-    const payLabel = o.payment_method === 'cod' ? 'عند الاستلام' : 'تحويل';
+    const payLabel = o.payment_method === 'full' ? 'دفع كامل' : (o.payment_method === 'cod' ? 'عند الاستلام' : 'تحويل');
     const fin = calculateOrderFinancials(o);
     const profitColor = fin.profit >= 0 ? '#22c55e' : '#ef4444';
     const profitPrefix = fin.profit >= 0 ? '+' : '';
@@ -2059,7 +2059,9 @@ function openOrderDetails(id){
       ${row('الموبايل', `<bdi dir="ltr">${htmlEsc(o.phone||'—')}</bdi>`)}
       ${row('المحافظة', htmlEsc(o.governorate||'—'))}
       ${row('العنوان', htmlEsc(o.address||'—'))}
-      ${row('طريقة الدفع', htmlEsc(o.payment_method||'—'))}
+      ${row('طريقة الدفع', htmlEsc(o.payment_method === 'full' ? 'دفع المبلغ كامل' : (o.payment_method === 'cod' ? 'دفع عند الاستلام' : (o.payment_method || '—'))))}
+      ${row('المطلوب تحويله', (o.payment_method === 'full' ? 'الإجمالي كامل: ' : 'الديبوزيت (الشحن): ') + (Number(o.payment_method === 'full' ? (o.total||0) : (o.shipping_cost ?? o.shipping)||0)) + ' ج.م')}
+      ${row('حالة الإيصال', o.receipt_url ? '<span style="color:#22c55e;font-weight:800">مرفوع ✓</span>' : '<span style="color:#f59e0b;font-weight:800">مش مرفوع</span>')}
       ${row('التاريخ', new Date(o.created_at).toLocaleString('ar-EG'))}
       ${row('قيمة المنتجات', (Number(o.subtotal)||0)+' ج.م')}
       ${o.discount ? row('الخصم', '− '+(Number(o.discount)||0)+' ج.م') : ''}
@@ -2076,7 +2078,7 @@ function openOrderDetails(id){
         </div>
         <strong>${(Number(i.price)||0)*(i.qty||i.quantity||1)} ج.م</strong>
       </div>`).join('') || '<div class="empty-state">مفيش منتجات مسجلة</div>'}
-    <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">إيصال تحويل الشحن</h4>
+    <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">إيصال التحويل</h4>
     ${o.receipt_url
       ? `<a href="${o.receipt_url}" target="_blank" rel="noopener"><img src="${o.receipt_url}" alt="الإيصال" style="width:100%;max-width:320px;border-radius:10px;border:1px solid var(--border)"></a>`
       : '<div class="empty-state">مفيش إيصال مرفوع</div>'}

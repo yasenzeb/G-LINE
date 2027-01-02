@@ -25,7 +25,8 @@ export default async function handler(req, res) {
     const address = String(body.address || '').trim();
     const notes = String(body.notes || '').trim().slice(0, 500);
     const governorateId = String(body.governorateId || '').trim();
-    const paymentMethod = String(body.paymentMethod || 'instapay').trim();
+    const rawMethod = String(body.paymentMethod || 'cod').trim().toLowerCase();
+    const paymentMethod = ['cod', 'full'].includes(rawMethod) ? rawMethod : 'cod';
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     if (name.length < 3) return fail(res, 400, 'اكتبي الاسم بالكامل.');

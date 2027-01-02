@@ -91,6 +91,8 @@
     const vf = (pay.vfcash && pay.vfcash.value) || '';
     const insta = (pay.instapay && pay.instapay.value) || '';
     const items = Array.isArray(order.items) ? order.items : [];
+    const isFull = order.payment_method === 'full';
+    const due = isFull ? Number(order.total || 0) : Number(order.shipping || 0);
 
     return `
       <div class="panel" style="margin-bottom:var(--s5)">
@@ -128,6 +130,7 @@
           <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${order.phone || '—'}</bdi></strong></div>
           <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
           <div><span style="color:var(--muted-2)">العنوان:</span> <strong>${order.address || '—'}</strong></div>
+          <div><span style="color:var(--muted-2)">طريقة الدفع:</span> <strong>${isFull ? 'دفع المبلغ كامل' : 'دفع عند الاستلام'}</strong></div>
         </div>
 
         <div style="border-top:1px solid var(--hair);margin-top:var(--s4);padding-top:var(--s3)">
@@ -138,23 +141,27 @@
         </div>
 
         <div class="pay-box">
-          <h3>تحويل مصاريف الشحن</h3>
+          <h3>${isFull ? 'تحويل إجمالي الطلب' : 'تحويل مصاريف الشحن (الديبوزيت)'}</h3>
           <p style="font-size:13px;color:var(--ink-2);margin:0">
-            المطلوب دلوقتي تحويل <strong>مصاريف الشحن بس</strong> — مش تمن المنتج. تمن المنتج بيتدفع للمندوب عند الاستلام.
+            ${isFull
+              ? 'المطلوب دلوقتي تحويل <strong>إجمالي الطلب كله</strong> — المنتجات + الشحن — قبل ما نجهّز الشحنة.'
+              : 'المطلوب دلوقتي تحويل <strong>مصاريف الشحن بس</strong> — مش تمن المنتج. تمن المنتج بيتدفع للمندوب عند الاستلام.'}
           </p>
-          <div class="pay-amount">${money(order.shipping)}</div>
+          <div class="pay-amount">${money(due)}</div>
           <p style="font-size:14px;margin:0 0 6px">
             على فودافون كاش أو إنستاباي: <span class="pay-num">${vf || '01022106043'}</span>
             ${insta ? `<br /><span style="font-size:12px;color:var(--muted-2)">إنستاباي: <bdi dir="ltr">${insta}</bdi></span>` : ''}
           </p>
           <div class="warn-note">
-            شركة الشحن بتشترط إن مصاريف الشحن تتورد مقدماً قبل ما الشحنة تخرج، عشان كده محتاجين إيصال التحويل.
+            ${isFull
+              ? 'بنأكد الطلب بعد مراجعة إيصال التحويل.'
+              : 'شركة الشحن بتشترط إن مصاريف الشحن تتورد مقدماً قبل ما الشحنة تخرج، عشان كده محتاجين إيصال التحويل.'}
           </div>
 
           ${order.receipt_uploaded
-            ? `<div class="receipt-done">✓ إيصال الشحن مرفوع — بنراجعه دلوقتي.</div>`
+            ? `<div class="receipt-done">✓ الإيصال مرفوع — بنراجعه دلوقتي.</div>`
             : `<div style="margin-top:12px">
-                 <label for="shipReceipt" class="btn btn-primary btn-block" style="display:block;text-align:center;cursor:pointer">ارفعي إيصال تحويل الشحن</label>
+                 <label for="shipReceipt" class="btn btn-primary btn-block" style="display:block;text-align:center;cursor:pointer">${isFull ? 'ارفعي إيصال تحويل الإجمالي' : 'ارفعي إيصال تحويل الشحن'}</label>
                  <input id="shipReceipt" type="file" accept="image/*" style="display:none" />
                  <p class="hint" id="shipMsg">صورة واضحة للإيصال بتسرّع تأكيد الطلب.</p>
                </div>`}
