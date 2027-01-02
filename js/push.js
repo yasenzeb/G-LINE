@@ -219,16 +219,6 @@
     }
   };
 
-  window.testPush = async function () {
-    try {
-      const data = await api({ action: 'test' }, 'POST');
-      if (data.sent > 0) say(data.message || ('اتبعت إشعار تجريبي لـ' + data.sent + ' جهاز.'), 'ok');
-      else say(data.message || 'الاختبار فشل.', 'bad');
-    } catch (err) {
-      say((err && err.message) || 'الاختبار فشل.', 'bad');
-    }
-  };
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh);
   else refresh();
   // the panel is shown/hidden by the admin shell: re-read the state when it opens

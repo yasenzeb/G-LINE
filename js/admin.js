@@ -662,7 +662,7 @@ function addColorRow(containerId,name='',hex='#000000'){
   row.className='color-row';
   row.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px';
   row.innerHTML=`
-    <input type="text" class="color-name" placeholder="اسم اللون" value="${esc(name)}" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px 12px">
+    <input type="text" class="color-name" placeholder="اسم اللون" value="${esc(name)}" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Alexandria',sans-serif;padding:8px 12px">
     <input type="color" class="color-hex" value="${esc(hex)}" style="width:44px;height:38px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--surface)">
     <button type="button" class="btn btn-red btn-sm" data-ev="click" data-fn="__remove"><i class="fas fa-times"></i></button>`;
   c.appendChild(row);
@@ -1129,7 +1129,7 @@ function renderOrdersTable(){
       <td>${htmlEsc(date)}</td>
       <td><strong style="color:${profitColor}">${profitPrefix}${fin.profit.toLocaleString('ar-EG')} ج.م</strong></td>
       <td><div class="actions-col" style="display:flex;gap:6px;align-items:center">
-        <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
+        <select class="form-group" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;font-size:.78rem;padding:5px 8px;border-radius:8px;outline:none"
           data-ev="change" data-fn="updateOrderStatus" data-args='[${JSON.stringify(htmlEsc(o.id))},{"value":true}]'>
           ${Object.entries(ORDER_STATUS_LABELS).map(([v,l])=>`<option value="${v}"${o.status===v?' selected':''}>${l}</option>`).join('')}
         </select>
@@ -1414,9 +1414,9 @@ function renderShippingRows(){
   if(!rows.length){tbody.innerHTML='<tr><td colspan="4"><div class="empty-state">مفيش محافظات</div></td></tr>';return;}
   tbody.innerHTML=rows.map((g,i)=>`
     <tr>
-      <td><input type="text" value="${htmlEsc(g.name||'')}" data-ship="name" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px"></td>
-      <td><input type="number" min="0" value="${Number(g.fee||0)}" data-ship="fee" data-i="${i}" style="width:90px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px"></td>
-      <td><input type="text" dir="ltr" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;padding:8px;border-radius:8px;text-align:right"></td>
+      <td><input type="text" value="${htmlEsc(g.name||'')}" data-ship="name" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;padding:8px;border-radius:8px"></td>
+      <td><input type="number" min="0" value="${Number(g.fee||0)}" data-ship="fee" data-i="${i}" style="width:90px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;padding:8px;border-radius:8px"></td>
+      <td><input type="text" dir="ltr" value="${htmlEsc(g.eta||'')}" data-ship="eta" data-i="${i}" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;padding:8px;border-radius:8px;text-align:right"></td>
       <td><button class="btn btn-red btn-sm" data-ev="click" data-fn="removeShippingRow" data-args='[${i}]'><i class="fas fa-trash"></i></button></td>
     </tr>`).join('');
   tbody.querySelectorAll('input[data-ship]').forEach(inp=>{
@@ -1591,7 +1591,7 @@ function openOrderDetails(id){
     ${o.notes ? `<h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem">ملاحظات العميل</h4><p style="font-size:.85rem;color:var(--muted)">${htmlEsc(o.notes)}</p>` : ''}
     <h4 style="margin:18px 0 8px;font-weight:900;font-size:.9rem"><i class="fas fa-comment-dots" style="color:var(--gold);margin-left:6px"></i> رسالة تأكيد العميل</h4>
     <p style="font-size:.75rem;color:var(--muted);margin:0 0 8px">جاهزة للنسخ على واتساب — تعدّلها لو حبيت قبل ما تبعتها. مفيش إرسال تلقائي.</p>
-    <textarea id="order-confirm-text" rows="9" dir="rtl" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria','Cairo',sans-serif;font-size:.82rem;line-height:1.9;padding:12px;border-radius:10px;resize:vertical">${htmlEsc(orderConfirmMessage(o))}</textarea>
+    <textarea id="order-confirm-text" rows="9" dir="rtl" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Alexandria',sans-serif;font-size:.82rem;line-height:1.9;padding:12px;border-radius:10px;resize:vertical">${htmlEsc(orderConfirmMessage(o))}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-gold btn-sm" data-ev="click" data-fn="copyOrderMessage"><i class="fas fa-copy"></i> انسخ رسالة التأكيد</button>
       <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="openOrderWhatsApp" data-args='[${JSON.stringify(htmlEsc(o.phone || ''))}]'><i class="fab fa-whatsapp"></i> افتح واتساب</button>
