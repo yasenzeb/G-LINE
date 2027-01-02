@@ -1158,3 +1158,15 @@ body.has-ck { padding-bottom: 104px; }
   .sec-head { margin-bottom: 18px; }
   body { line-height: 1.6; }
 }
+
+/* ---------- loading skeletons (first paint placeholders) ---------- */
+.skel {
+  background: linear-gradient(90deg, var(--hair) 25%, var(--paper-2) 37%, var(--hair) 63%);
+  background-size: 400% 100%;
+  border-radius: 10px;
+  animation: skelShimmer 1.2s ease-in-out infinite;
+}
+.skel-line { display: block; }
+.skel-input { height: 44px; width: 100%; }
+@keyframes skelShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

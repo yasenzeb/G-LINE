@@ -50,7 +50,14 @@
       <button type="submit" class="btn btn-primary">تتبع الطلب</button>
     </form>
 
-    <div id="trackRoot"></div>
+    <div id="trackRoot">
+      <div class="panel" aria-hidden="true">
+        <div class="skel skel-line" style="width:45%;height:22px;margin-bottom:16px"></div>
+        <div class="skel skel-line" style="width:100%;height:14px;margin-bottom:10px"></div>
+        <div class="skel skel-line" style="width:80%;height:14px;margin-bottom:24px"></div>
+        <div class="skel skel-input" style="height:64px"></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -58,7 +65,8 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('orders');
-  GLINE.loadData().then(buildTrack);
+  buildTrack();
+  GLINE.loadData();
 
   const STEPS = [
     { key: 'pending',   icon: '🧾', label: 'تم الطلب' },
@@ -161,8 +169,10 @@
           ${order.receipt_uploaded
             ? `<div class="receipt-done">✓ الإيصال مرفوع — بنراجعه دلوقتي.</div>`
             : `<div style="margin-top:12px">
-                 <label for="shipReceipt" class="btn btn-primary btn-block" style="display:block;text-align:center;cursor:pointer">${isFull ? 'ارفعي إيصال تحويل الإجمالي' : 'ارفعي إيصال تحويل الشحن'}</label>
-                 <input id="shipReceipt" type="file" accept="image/*" style="display:none" />
+                 <div style="position:relative">
+                   <label for="shipReceipt" class="btn btn-primary btn-block" style="display:block;text-align:center;cursor:pointer">${isFull ? 'ارفعي إيصال تحويل الإجمالي' : 'ارفعي إيصال تحويل الشحن'}</label>
+                   <input id="shipReceipt" type="file" accept="image/*" aria-label="إيصال التحويل" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0" />
+                 </div>
                  <p class="hint" id="shipMsg">صورة واضحة للإيصال بتسرّع تأكيد الطلب.</p>
                </div>`}
         </div>
