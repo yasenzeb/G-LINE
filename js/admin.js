@@ -932,6 +932,7 @@ const ORDER_STATUS_LABELS = {
   shipped:   'جارٍ الشحن',
   delivered: 'تم التسليم',
   cancelled: 'ملغي',
+  canceled:  'ملغي',
 };
 const ORDER_STATUS_COLORS = {
   pending:   'var(--orange)',
@@ -939,6 +940,7 @@ const ORDER_STATUS_COLORS = {
   shipped:   'var(--purple)',
   delivered: 'var(--green)',
   cancelled: 'var(--red)',
+  canceled:  'var(--red)',
 };
 
 async function loadOrders(){
