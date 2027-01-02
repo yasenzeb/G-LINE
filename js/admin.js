@@ -131,6 +131,31 @@ function switchPanel(el){
 }
 function switchPanelById(id){const el=document.querySelector(`[data-panel="${id}"]`);if(el)switchPanel(el);}
 
+
+/* ══ FAILURE STATE ══ a table that cannot load must say so and offer a retry,
+   instead of sitting on "جارٍ التحميل..." forever */
+function clearPanelError(panelId){
+  const p=document.getElementById('panel-'+panelId);
+  const b=p&&p.querySelector('.panel-error');
+  if(b)b.remove();
+}
+function showPanelError(panelId,retryFn,message){
+  const panel=document.getElementById('panel-'+panelId);
+  if(!panel)return;
+  clearPanelError(panelId);
+  const box=document.createElement('div');
+  box.className='panel-error';
+  box.style.cssText='background:rgba(220,38,38,.12);border:1px solid #dc2626;color:#fca5a5;padding:12px 16px;border-radius:10px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;font-size:.85rem';
+  const txt=document.createElement('span');
+  txt.textContent='تعذّر التحميل: '+(message||'حاول تاني');
+  const btn=document.createElement('button');
+  btn.className='btn btn-ghost btn-sm';
+  btn.textContent='إعادة المحاولة';
+  btn.onclick=function(){clearPanelError(panelId);if(typeof window[retryFn]==='function')window[retryFn]();};
+  box.appendChild(txt);box.appendChild(btn);
+  panel.insertBefore(box,panel.firstChild);
+}
+
 /* ══ TOAST ══ */
 function toast(msg,type='success'){
   const icons={success:'check-circle',error:'times-circle',info:'info-circle'};
@@ -266,6 +291,7 @@ function getMainImageUrl(contextId){
 
 /* ══ CATEGORIES ══ */
 async function loadCategories(){
+  clearPanelError('categories');
   try{
    const data=await api('GET','/api/categories');
 
@@ -274,7 +300,7 @@ async function loadCategories(){
     renderCategoriesTable();
     populateCategorySelects();
     updateStats();
-  }catch(err){toast('فشل تحميل الفئات: '+err.message,'error');}
+  }catch(err){showPanelError('categories','loadCategories',err.message);toast('فشل تحميل الفئات: '+err.message,'error');}
 }
 
 function renderCategoriesTable(){
@@ -357,6 +383,7 @@ async function confirmDeleteCat(){
 
 /* ══ REVIEWS ══ */
 async function loadReviews(){
+  clearPanelError('reviews');
   try{
    const data=await api('GET','/api/reviews');
 
@@ -417,6 +444,7 @@ async function confirmDeleteRev(){
 }
 
 async function loadAllProducts(){
+  clearPanelError('manage');
   console.log('[loadAllProducts] → GET /api/products');
   try{
    const data=await api('GET','/api/products');
@@ -426,6 +454,7 @@ async function loadAllProducts(){
     updateStats();applyFilterAndSearch();renderRecentTable();renderCategoriesTable();renderSalesSummary();
   }catch(err){
     console.error('[loadAllProducts] ✗ error:', err);
+    showPanelError('manage','loadAllProducts',err.message);
     toast('فشل تحميل المنتجات: '+err.message,'error');
   }
 }
@@ -884,13 +913,14 @@ const ORDER_STATUS_COLORS = {
 };
 
 async function loadOrders(){
+  clearPanelError('orders');
   try{
    const data=await api('GET','/api/orders');
 
     if(!data.success)throw new Error(data.error);
     allOrders=data.orders||[];
     renderOrdersTable();updateStats();renderSalesSummary();
-  }catch(err){toast('فشل تحميل الطلبات: '+err.message,'error');}
+  }catch(err){showPanelError('orders','loadOrders',err.message);toast('فشل تحميل الطلبات: '+err.message,'error');}
 }
 
 /* ══ SALES SUMMARY (نفس صفحة الطلبات) ══ */
@@ -1033,6 +1063,7 @@ async function updateOrderStatus(id,status){
 /* ── PROMO CODES LOGIC ── */
 var allPromoCodes = [];
 async function loadPromoCodes() {
+  clearPanelError('promocodes');
   try {
     const data = await api('GET', '/api/promocodes');
     allPromoCodes = data.promocodes || [];
@@ -1040,6 +1071,7 @@ async function loadPromoCodes() {
   } catch (err) {
     allPromoCodes = [];
     renderPromoCodesTable();
+    showPanelError('promocodes','loadPromoCodes',err.message);
   }
 }
 
@@ -1154,6 +1186,7 @@ document.getElementById('cat-slug').addEventListener('input',function(){this.dat
 
 /* ══ FILE LIBRARY ══ */
 async function loadFiles(){
+  clearPanelError('files');
   const grid=document.getElementById('files-grid');
   if(!grid)return;
   grid.innerHTML='<div class="empty-state"><i class="fas fa-spinner fa-spin" style="color:var(--gold)"></i>جارٍ التحميل...</div>';
@@ -1209,6 +1242,7 @@ async function deleteLibraryFile(id){
 let settingsState={shipping:[],pay:{},site:{}};
 
 async function loadSettingsPanel(){
+  clearPanelError('settings');
   try{
     const data=await api('GET','/api/settings');
     settingsState=data.settings||{shipping:[],pay:{},site:{}};
@@ -1216,7 +1250,7 @@ async function loadSettingsPanel(){
     const i1=document.getElementById('set-instapay'); if(i1)i1.value=(pay.instapay&&pay.instapay.value)||'';
     const i2=document.getElementById('set-vfcash');   if(i2)i2.value=(pay.vfcash&&pay.vfcash.value)||'';
     renderShippingRows();
-  }catch(err){toast('فشل تحميل الإعدادات: '+err.message,'error');}
+  }catch(err){showPanelError('settings','loadSettingsPanel',err.message);toast('فشل تحميل الإعدادات: '+err.message,'error');}
 }
 
 function renderShippingRows(){
