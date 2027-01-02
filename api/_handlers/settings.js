@@ -16,10 +16,12 @@ const DEFAULTS = {
 
 /* the settings blob is written by the panel, so it must be typed on the way in:
    a string where a number belongs would quietly break checkout maths */
-function cleanMoney(v, max = 1000000) {
+function cleanMoney(v, max = 1000000, label = 'المبلغ') {
+  if (v === null || v === undefined || v === '') return 0;
   const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.min(max, Math.round(n));
+  if (!Number.isFinite(n) || n < 0) throw new Error(label + ' لازم يكون رقم صحيح أكبر من أو يساوي صفر.');
+  if (n > max) throw new Error(label + ' أكبر من الحد المسموح (' + max + ').');
+  return Math.round(n);
 }
 function cleanPay(input, current) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('بيانات الدفع لازم تكون كائن.');
@@ -35,8 +37,8 @@ function cleanPay(input, current) {
       ...(src.value !== undefined ? { value: String(src.value).slice(0, 60) } : {}),
     };
   }
-  if (input.cod_fee !== undefined) out.cod_fee = cleanMoney(input.cod_fee, 1000);
-  if (input.free_ship_min !== undefined) out.free_ship_min = cleanMoney(input.free_ship_min, 100000);
+  if (input.cod_fee !== undefined) out.cod_fee = cleanMoney(input.cod_fee, 1000, 'رسوم الدفع عند الاستلام');
+  if (input.free_ship_min !== undefined) out.free_ship_min = cleanMoney(input.free_ship_min, 100000, 'حد الشحن المجاني');
   if (input.free_ship_govs !== undefined) {
     if (!Array.isArray(input.free_ship_govs)) throw new Error('قائمة محافظات الشحن المجاني غير صحيحة.');
     out.free_ship_govs = input.free_ship_govs.map(g => String(g).slice(0, 40)).slice(0, 40);
