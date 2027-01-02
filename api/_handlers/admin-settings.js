@@ -112,7 +112,8 @@ export default async function handler(req, res) {
     if (req.method === 'PUT' || req.method === 'POST') {
       const body = req.body || {};
       const { data: existing } = await db.from('gline_settings').select('value').eq('key', KEY).maybeSingle();
-      const current = shape(existing && existing.value);
+      const rawValue = (existing && existing.value) || {};
+      const current = shape(rawValue);
       const next = {
         colors: cleanColors(body.colors, current.colors),
         copy: cleanCopy(body.copy, current.copy),
@@ -120,8 +121,13 @@ export default async function handler(req, res) {
       };
       assertReadable(next.colors);
       /* keep exactly one previous version so a wrong save is one click away */
-      const previous = body.restore ? (current.previous || null) : { colors: current.colors, copy: current.copy, logo_url: current.logo_url };
-      const value = body.restore ? { ...(current.previous || current), previous: next } : { ...next, previous };
+      /* shape() only carries the live fields, so the stored history is read raw */
+      const storedPrevious = rawValue.previous && typeof rawValue.previous === 'object' ? rawValue.previous : null;
+      if (body.restore && !storedPrevious) return fail(res, 400, 'مفيش نسخة سابقة محفوظة.');
+      const previous = body.restore ? null : { colors: current.colors, copy: current.copy, logo_url: current.logo_url };
+      const value = body.restore
+        ? { ...shape(storedPrevious), previous: { colors: current.colors, copy: current.copy, logo_url: current.logo_url } }
+        : { ...next, previous };
       const { error } = await db
         .from('gline_settings')
         .upsert([{ key: KEY, value, updated_at: new Date().toISOString() }], { onConflict: 'key' });
