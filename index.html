@@ -200,8 +200,8 @@
   reviewsBox.innerHTML = GLINE.REVIEWS.length ? GLINE.REVIEWS.map(r => `
     <article class="review" data-reveal>
       <div class="stars" aria-label="5 من 5">${GLINE.stars(5)}</div>
-      <p>«${r.text}»</p>
-      <div class="review-meta"><strong>${r.name}</strong><span>${r.city} · ${r.color}</span></div>
+      <p>«${GLINE.esc(r.text)}»</p>
+      <div class="review-meta"><strong>${GLINE.esc(r.name)}</strong><span>${GLINE.esc(r.city)} · ${GLINE.esc(r.color)}</span></div>
     </article>`).join('')
     : `<div class="panel empty" data-reveal><h2>لسه مفيش آراء</h2><p>أول رأي هيبقى ليكي. اكتبيه تحت وهننشره بعد المراجعة.</p></div>`;
 

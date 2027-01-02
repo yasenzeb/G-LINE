@@ -58,26 +58,32 @@
       return;
     }
 
-    wrap.innerHTML = list.map(o => `
+    wrap.innerHTML = list.map(o => {
+      const esc = GLINE.esc;
+      const itemsText = Array.isArray(o.items)
+        ? o.items.map(i => `${esc(i.name)} (×${Number(i.qty) || 0})`).join('، ')
+        : esc(o.items);
+      return `
       <article class="panel" style="margin-top:var(--s4)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:16px">
           <div>
-            <strong style="font-size:var(--t-lg)">طلب <bdi>${o.id}</bdi></strong>
-            <span style="font-size:var(--t-xs);color:var(--muted-2);margin-inline-start:10px">${o.date || ''}</span>
+            <strong style="font-size:var(--t-lg)">طلب <bdi>${esc(o.id)}</bdi></strong>
+            <span style="font-size:var(--t-xs);color:var(--muted-2);margin-inline-start:10px">${esc(o.date || '')}</span>
           </div>
-          <span class="status-pill">${o.status}</span>
+          <span class="status-pill">${esc(o.status)}</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:var(--t-sm);margin-bottom:16px">
-          <div><span style="color:var(--muted-2)">المنتجات:</span> <strong>${Array.isArray(o.items) ? o.items.map(i => `${i.name} (×${i.qty})`).join('، ') : o.items}</strong></div>
-          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${o.governorate || '—'}</strong></div>
-          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${o.method}</strong></div>
-          <div><span style="color:var(--muted-2)">الإجمالي:</span> <strong style="color:var(--brand)">${o.total} ج.م</strong></div>
+          <div><span style="color:var(--muted-2)">المنتجات:</span> <strong>${itemsText}</strong></div>
+          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${esc(o.governorate || '—')}</strong></div>
+          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${esc(o.method)}</strong></div>
+          <div><span style="color:var(--muted-2)">الإجمالي:</span> <strong style="color:var(--brand)">${Number(o.total) || 0} ج.م</strong></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a href="invoice.html?id=${encodeURIComponent(o.id)}" class="btn btn-primary btn-sm">عرض الفاتورة</a>
-          <a href="return.html?order=${encodeURIComponent(o.id)}" class="btn btn-ghost btn-sm">طلب استبدال</a>
+          <a href="invoice.html?id=${encodeURIComponent(String(o.id ?? ''))}" class="btn btn-primary btn-sm">عرض الفاتورة</a>
+          <a href="return.html?order=${encodeURIComponent(String(o.id ?? ''))}" class="btn btn-ghost btn-sm">طلب استبدال</a>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   document.getElementById('searchForm').onsubmit = e => {

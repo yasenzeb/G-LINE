@@ -48,31 +48,32 @@
         <a href="my-orders.html" class="btn btn-primary">طلباتي</a>
       </div>`;
   } else {
+    const esc = GLINE.esc;
     wrap.innerHTML = `
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--hair);padding-bottom:var(--s4);margin-bottom:var(--s5)">
           <div style="display:flex;align-items:center;gap:12px">
             <img src="./gl-logo.webp" width="52" height="52" alt="G-LINE" style="border-radius:14px" />
             <div>
-              <h1 style="font-size:var(--t-xl)">وصلنا طلبك <bdi>${order.id}</bdi></h1>
-              <div style="font-size:var(--t-xs);color:var(--muted-2)">${order.date || ''} · ${order.eta || ''}</div>
+              <h1 style="font-size:var(--t-xl)">وصلنا طلبك <bdi>${esc(order.id)}</bdi></h1>
+              <div style="font-size:var(--t-xs);color:var(--muted-2)">${esc(order.date || '')} · ${esc(order.eta || '')}</div>
             </div>
           </div>
-          <span class="status-pill">${order.status}</span>
+          <span class="status-pill">${esc(order.status)}</span>
         </div>
 
         <div class="grid-2" style="font-size:var(--t-sm);margin-bottom:var(--s5)">
-          <div><span style="color:var(--muted-2)">العميلة:</span> <strong>${order.name || '—'}</strong></div>
-          <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${order.phone || '—'}</bdi></strong></div>
-          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
-          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${order.method}</strong></div>
+          <div><span style="color:var(--muted-2)">العميلة:</span> <strong>${esc(order.name || '—')}</strong></div>
+          <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${esc(order.phone || '—')}</bdi></strong></div>
+          <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${esc(order.governorate || '—')}</strong></div>
+          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${esc(order.method)}</strong></div>
         </div>
 
         <div style="border-top:1px solid var(--hair);padding-top:var(--s4)">
           ${(Array.isArray(order.items) ? order.items : []).map(i => `
-            <div class="sum-line"><span>شنطة G-LINE — ${i.name} (×${i.qty})</span><strong>${i.qty * i.price} ج.م</strong></div>`).join('')}
-          <div class="sum-line"><span>الشحن</span><strong>${order.shipping || 0} ج.م</strong></div>
-          <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${order.total} ج.م</span></div>
+            <div class="sum-line"><span>شنطة G-LINE — ${esc(i.name)} (×${Number(i.qty) || 0})</span><strong>${(Number(i.qty) || 0) * (Number(i.price) || 0)} ج.م</strong></div>`).join('')}
+          <div class="sum-line"><span>الشحن</span><strong>${Number(order.shipping) || 0} ج.م</strong></div>
+          <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${Number(order.total) || 0} ج.م</span></div>
         </div>
 
         <p class="hint" style="margin-top:var(--s4)">طلبك بيتأكد بعد ما نراجع الإيصال، وهنتواصل معاكي على الموبايل.</p>
