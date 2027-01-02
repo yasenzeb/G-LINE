@@ -14,9 +14,9 @@ window.GLINE = {
 
   /* fill these when the brand gives real channels — empty values hide the card */
   CONTACT: {
-    whatsapp: '',
+    whatsapp: 'g_line111',
     email: '',
-    instagram: 'https://www.instagram.com/gs2315312/',
+    instagram: 'https://www.instagram.com/g_line1110/',
     tiktok: 'https://www.tiktok.com/@g_line1110',
   },
 
