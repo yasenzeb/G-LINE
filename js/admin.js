@@ -1294,8 +1294,8 @@ async function loadSettingsPanel(){
     const pay=settingsState.pay||{};
     const i1=document.getElementById('set-instapay'); if(i1)i1.value=(pay.instapay&&pay.instapay.value)||'';
     const i2=document.getElementById('set-vfcash');   if(i2)i2.value=(pay.vfcash&&pay.vfcash.value)||'';
-    const cf=document.getElementById('set-cod-fee');  if(cf)cf.value=(pay.cod_fee===0||pay.cod_fee)?Number(pay.cod_fee):'';
-    const fm=document.getElementById('set-freeship-min'); if(fm)fm.value=(pay.free_ship_min===0||pay.free_ship_min)?Number(pay.free_ship_min):'';
+    const cf=document.getElementById('set-cod-fee');  if(cf)cf.value=Number(pay.cod_fee)>0?Number(pay.cod_fee):'';
+    const fm=document.getElementById('set-freeship-min'); if(fm)fm.value=Number(pay.free_ship_min)>0?Number(pay.free_ship_min):'';
     renderFreeShipGovs(pay.free_ship_govs);
     renderShippingRows();
   }catch(err){failTableRows('shipping-rows','loadSettingsPanel',err.message);
