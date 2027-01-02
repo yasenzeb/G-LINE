@@ -8,9 +8,11 @@ const KEY = 'stock_restored';
 /** Take the ordered units out of stock. Products with stock_qty = null have no limit. */
 export async function decrementStock(items, bySlug) {
   const moved = [];
+  const seen = [];
   for (const it of items || []) {
     const row = bySlug && bySlug.get ? bySlug.get(it.id) : null;
     const before = row ? row.stock_qty : null;
+    seen.push({ id: it.id, hasRow: !!row, before: before === undefined ? 'undef' : before, qty: it.qty, pid: !!it.product_id });
     if (before === null || before === undefined) continue;
     const next = Math.max(0, Number(before) - Number(it.qty || 0));
     try {
@@ -36,7 +38,7 @@ export async function decrementStock(items, bySlug) {
       console.error('[stock] decrement failed', it.id, e && e.message);
     }
   }
-  return moved;
+  return { moved, seen };
 }
 
 /** Put an order's units back, once per order code. */
