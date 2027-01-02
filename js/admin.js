@@ -106,6 +106,8 @@ async function showApp(){
   loadReviews();
   loadOrders();
   loadPromoCodes();
+  /* the push card can only tell the truth once there is an admin token */
+  if (typeof window.pushRefresh === 'function') setTimeout(window.pushRefresh, 500);
 }
 function doLogout(){localStorage.removeItem(SESSION_KEY);location.reload();}
 /* ══ SIDEBAR ══ */

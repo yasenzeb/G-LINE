@@ -135,9 +135,11 @@
   }
 
   let healed = false;
+  window.pushRefresh = () => refresh();
 
   async function refresh() {
     if (!el('push-status')) return;
+    if (!token()) { say('بعد تسجيل الدخول هتظهر هنا حالة الإشعارات على الجهاز ده.'); diag(''); return; }
     try {
       const s = await state();
       render(s);
@@ -191,10 +193,13 @@
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
         try {
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(info.publicKey),
-          });
+          sub = await Promise.race([
+            reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(info.publicKey),
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('مافيش رد من خدمة الإشعارات بعد 15 ثانية')), 15000)),
+          ]);
         } catch (e) {
           throw new Error('subscribe فشل: ' + (e && e.name ? e.name + ' — ' : '') + ((e && e.message) || 'unknown'));
         }
