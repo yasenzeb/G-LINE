@@ -1401,28 +1401,32 @@ async function rejectReceipt(id){
   }catch(err){toast('خطأ: '+err.message,'error');}
 }
 
-/* the customer-facing confirmation text: order code, items, total, ETA, track link */
+/* the customer-facing confirmation text: order code, items, total, ETA, track link.
+   Plain Arabic only: no emoji, no symbols a phone keyboard cannot show. */
 function orderConfirmMessage(o){
   const items = Array.isArray(o.items) ? o.items : [];
   const ship = Number(o.shipping_cost ?? o.shipping) || 0;
   const total = Number(o.total) || 0;
   const cod = o.payment_method !== 'full';
+  const code = o.order_number || o.code || o.id;
   const lines = [
     `أهلاً ${o.customer_name || ''}،`,
-    'استلمنا طلبك من G-LINE',
-    `كود الطلب: ${o.order_number || o.code || o.id}`,
+    'استلمنا طلبك من G-LINE.',
+    `كود الطلب: ${code}`,
     '',
-    ...items.map(i => `• ${i.name || ''} × ${i.qty || i.quantity || 1} — ${(Number(i.price) || 0) * (i.qty || i.quantity || 1)} ج.م`),
+    'المنتجات:',
+    ...items.map(i => `- ${i.name || ''} (عدد ${i.qty || i.quantity || 1}) - ${(Number(i.price) || 0) * (i.qty || i.quantity || 1)} ج.م`),
     '',
-    `الشحن: ${ship} ج.م · الإجمالي: ${total} ج.م`,
+    `الشحن: ${ship} ج.م، الإجمالي: ${total} ج.م`,
     cod
       ? `المطلوب تحويله دلوقتي: مصاريف الشحن ${ship} ج.م بس (ديبوزيت)، والباقي ${Math.max(0, total - ship)} ج.م بيتدفع للمندوب عند الاستلام.`
       : 'المطلوب تحويله دلوقتي: إجمالي الطلب كامل قبل الشحن.',
     o.eta ? `التوصيل المتوقع: ${o.eta}` : '',
     '',
-    `تتابع طلبك من هنا: https://g-line-eta.vercel.app/track.html?code=${encodeURIComponent(o.order_number || o.code || o.id)}`,
+    'تتابع طلبك من هنا:',
+    `https://g-line-eta.vercel.app/track.html?code=${encodeURIComponent(code)}`,
     '',
-    'لو عندك أي استفسار كلّمنا على نفس الرقم ده 🙏',
+    'لو عندك أي استفسار كلمنا على نفس الرقم ده.',
   ];
   return lines.filter(l => l !== undefined && l !== null && l !== '').join('\n').replace(/\n{3,}/g, '\n\n');
 }
