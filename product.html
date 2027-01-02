@@ -76,7 +76,7 @@
       <div class="acc" data-acc style="margin-top:var(--s6)">
         <div class="acc-item">
           <button class="acc-btn" type="button">الشحن والتوصيل<span class="plus">+</span></button>
-          <div class="acc-panel"><div>توصيل لكل محافظات مصر خلال 1–6 أيام عمل. مصاريف الشحن 80 ج.م، وللصعيد والمحافظات الحدودية 120 ج.م، وبتتضاف في صفحة الطلب حسب المحافظة. <a href="shipping.html" style="color:var(--brand);text-decoration:underline">تفاصيل الشحن</a>.</div></div>
+          <div class="acc-panel"><div>توصيل لكل محافظات مصر: القاهرة والجيزة 1–2 يوم عمل، الدلتا والإسكندرية 2–3 أيام، والصعيد 3–5 أيام، والمحافظات الحدودية 4–6 أيام. مصاريف الشحن 80 ج.م، وللصعيد والمحافظات الحدودية 120 ج.م، وبتتضاف في صفحة الطلب حسب المحافظة. <a href="shipping.html" style="color:var(--brand);text-decoration:underline">تفاصيل الشحن</a>.</div></div>
         </div>
 
         <div class="acc-item">
@@ -200,7 +200,7 @@
   const specData = [
     { ic: 'ruler',  k: 'المقاس',    v: GLINE.SPECS[0].v },
     { ic: 'swatch', k: 'الخامة',    v: GLINE.SPECS[1].v },
-    { ic: 'truck',  k: 'الشحن',     v: '1–6 أيام عمل لكل المحافظات' },
+    { ic: 'truck',  k: 'الشحن',     v: 'حسب المحافظة — من 1 لـ 6 أيام عمل' },
     { ic: 'box',    k: 'مصاريف الشحن', v: '80 ج.م · 120 ج.م للصعيد والحدودية' },
   ];
   document.getElementById('specGrid').innerHTML = specData.map(sp => `

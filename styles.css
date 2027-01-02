@@ -348,7 +348,10 @@ bdi, .ltr { direction: ltr; unicode-bidi: isolate; }
   border: 2px solid #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 .pcard-en { font-size: var(--t-xs); font-weight: 600; color: var(--muted-2); letter-spacing: 0.06em; text-transform: uppercase; }
-.pcard h3 { font-size: var(--t-base); font-weight: 700; }
+.pcard h3 {
+  font-size: var(--t-base); font-weight: 700;
+  min-height: 48px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .pcard-price { font-size: var(--t-lg); font-weight: 800; color: var(--brand); display: flex; align-items: baseline; gap: 6px; }
 .pcard-price span { font-size: var(--t-xs); font-weight: 700; color: var(--muted); }
 .pcard-actions { display: flex; gap: var(--s2); margin-top: auto; }
@@ -933,7 +936,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .hero { padding-top: 0; }
 .hero-band {
   margin-top: 0; border-radius: 0; width: 100%;
-  aspect-ratio: auto; height: clamp(340px, 68vh, 780px);
+  aspect-ratio: auto; height: clamp(420px, 56vw, 820px);
   background: var(--paper-2);
 }
 .hero-band img { object-position: center 46%; }
@@ -1232,3 +1235,16 @@ body.has-ck { padding-bottom: 104px; }
 .ship-notice strong { color: #5A3600; }
 html[data-theme="dark"] .ship-notice { background: #3A2C12; border-color: #6B5320; color: #F3D9A4; }
 html[data-theme="dark"] .ship-notice strong { color: #FFE7B8; }
+
+
+/* ---------- v9: hidden attribute always wins ---------- */
+[hidden] { display: none !important; }
+
+/* ---------- v9: home first screen on mobile — hero + first product card ---------- */
+@media (max-width: 640px) {
+  .ticker-wrap { margin-block: 14px; }
+  .stats-sec { padding-block: 14px; }
+  #collection { padding-top: 24px; }
+  #collection .sec-head { margin-bottom: 12px; }
+  .stat b { font-size: 26px; }
+}

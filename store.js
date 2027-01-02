@@ -122,7 +122,7 @@ window.GLINE = {
   getColor(id) { return this.COLORS.find(c => c.id === id) || this.COLORS[0]; },
   priceOf(id) {
     const c = this.COLORS.find(x => x.id === id);
-    return c ? (Number(c.price) || this.PRICE) : 0;
+    return c ? (Number(c.price) || this.PRICE) : this.PRICE;
   },
 
   /* ---------- live data (Supabase through /api) ----------
@@ -341,7 +341,7 @@ window.GLINE = {
     };
 
     const ticker = [
-      'شحن لكل محافظات مصر خلال 1–6 أيام',
+      'شحن لكل محافظات مصر — المدة حسب المحافظة',
       'الدفع إنستاباي أو فودافون كاش',
       'الدفع عند الاستلام',
       'سعر موحّد 700 ج.م',
@@ -415,6 +415,7 @@ window.GLINE = {
             <h3>معلومات</h3>
             <a href="about.html">عن البراند</a>
             <a href="terms.html">شروط الاستخدام</a>
+            <a href="terms.html#returns">الاستبدال والاسترجاع</a>
             <a href="privacy.html">الخصوصية</a>
             <a href="track.html">تتبّع الطلب</a>
           </div>
@@ -577,10 +578,11 @@ window.GLINE = {
       el.classList.add('counted');
       const target = Number(el.dataset.count) || 0;
       if (reduce) { el.textContent = target.toLocaleString('en-US'); return; }
-      const t0 = performance.now(), dur = 900;
+      const from = Math.round(target * 0.72);   // never flash 0 (a price of zero reads as broken)
+      const t0 = performance.now(), dur = 700;
       const step = now => {
         const k = Math.min(1, (now - t0) / dur);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
+        el.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
         if (k < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
