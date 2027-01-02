@@ -30,7 +30,7 @@ function cleanViews(views) {
 // The Codo panel is a verbatim copy of the Vexis panel, so it speaks the Vexis
 // field names (name / type / image_url / gallery / is_out_of_stock). Translate
 // them here instead of touching the panel.
-function fromVexis(body) {
+function fromVexis(body, { partial = false } = {}) {
   const b = { ...body };
   if (b.name !== undefined && b.name_ar === undefined) b.name_ar = b.name;
   if (b.type !== undefined && b.category === undefined) b.category = String(b.type || 'bags').trim() || 'bags';
@@ -46,7 +46,9 @@ function fromVexis(body) {
     if (first) b.hex = first.hex;
     if (first && first.name && !b.name_ar) b.name_ar = first.name;
   }
-  if (!b.slug) {
+  /* only invent a slug on create: a partial edit that carries no slug used to
+     rename the product (e.g. a stock-only update) */
+  if (!b.slug && !partial) {
     const base = (b.name_en || b.name || '').toString().trim().toLowerCase();
     const cleaned = base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
     b.slug = cleaned || `color-${Date.now().toString(36)}`;
@@ -147,7 +149,7 @@ export default async function handler(req, res, ctx) {
     if (req.method === 'PUT' || req.method === 'PATCH') {
       const id = ctx.id || req.query?.id || req.body?.id;
       if (!id) return fail(res, 400, 'محتاجين رقم المنتج.');
-      const payload = buildPayload(fromVexis(req.body || {}), { partial: true });
+      const payload = buildPayload(fromVexis(req.body || {}, { partial: true }), { partial: true });
       payload.updated_at = new Date().toISOString();
       const { data, error } = await db.from('gline_products').update(payload).eq('id', id).select().single();
       if (error) {
