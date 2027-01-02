@@ -34,20 +34,49 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('orders');
+  GLINE.loadData().then(buildInvoice);
 
-  const id = new URLSearchParams(location.search).get('id');
-  const orders = GLINE.getOrders();
-  const order = orders.find(o => o.id === id);
-  const wrap = document.getElementById('invoiceWrap');
+  function fmtDate(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' }); }
+    catch { return String(iso); }
+  }
 
-  if (!order) {
-    wrap.innerHTML = `
-      <div class="panel empty">
-        <h2>مفيش فاتورة بالرقم ده</h2>
-        <p>اتأكدي من رقم الطلب، أو ارجعي لصفحة طلباتي.</p>
-        <a href="my-orders.html" class="btn btn-primary">طلباتي</a>
-      </div>`;
-  } else {
+  async function buildInvoice() {
+    const id = new URLSearchParams(location.search).get('id');
+    const wrap = document.getElementById('invoiceWrap');
+
+    let order = null;
+    if (GLINE.API && id) {
+      const remote = await GLINE.fetchOrder(id);
+      if (remote) {
+        order = {
+          id: remote.code,
+          date: fmtDate(remote.created_at),
+          eta: remote.eta || '',
+          status: remote.status_label || remote.status,
+          name: remote.customer_name,
+          phone: remote.phone,
+          governorate: remote.governorate,
+          method: remote.payment_method,
+          items: remote.items || [],
+          shipping: remote.shipping,
+          total: remote.total,
+        };
+      }
+    }
+    if (!order) order = GLINE.getOrders().find(o => o.id === id);
+
+    if (!order) {
+      wrap.innerHTML = `
+        <div class="panel empty">
+          <h2>مفيش فاتورة بالرقم ده</h2>
+          <p>اتأكدي من رقم الطلب، أو ارجعي لصفحة طلباتي.</p>
+          <a href="my-orders.html" class="btn btn-primary">طلباتي</a>
+        </div>`;
+      return;
+    }
+
     wrap.innerHTML = `
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--hair);padding-bottom:var(--s4);margin-bottom:var(--s5)">
@@ -58,14 +87,14 @@
               <div style="font-size:var(--t-xs);color:var(--muted-2)">${order.date || ''} · ${order.eta || ''}</div>
             </div>
           </div>
-          <span class="status-pill">${order.status}</span>
+          <span class="status-pill">${order.status || ''}</span>
         </div>
 
         <div class="grid-2" style="font-size:var(--t-sm);margin-bottom:var(--s5)">
           <div><span style="color:var(--muted-2)">العميلة:</span> <strong>${order.name || '—'}</strong></div>
           <div><span style="color:var(--muted-2)">الموبايل:</span> <strong><bdi dir="ltr">${order.phone || '—'}</bdi></strong></div>
           <div><span style="color:var(--muted-2)">المحافظة:</span> <strong>${order.governorate || '—'}</strong></div>
-          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${order.method}</strong></div>
+          <div><span style="color:var(--muted-2)">الدفع:</span> <strong>${order.method || '—'}</strong></div>
         </div>
 
         <div style="border-top:1px solid var(--hair);padding-top:var(--s4)">

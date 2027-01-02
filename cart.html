@@ -32,6 +32,7 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('cart');
+  GLINE.loadData();
 
   function changeQty(id, delta) {
     let cart = GLINE.getCart();
@@ -70,7 +71,7 @@
                 <a href="product.html?color=${c.id}"><img src="${c.studio}" width="1200" height="1200" alt="شنطة G-LINE — ${c.ar}" /></a>
                 <div>
                   <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
-                  <div class="sub">${c.en}${item.qty > 1 ? ` · ${GLINE.PRICE} ج.م للقطعة` : ''}</div>
+                  <div class="sub">${c.en}${item.qty > 1 ? ` · ${GLINE.priceOf(c.id)} ج.م للقطعة` : ''}</div>
                   <div class="qty" style="margin-top:8px">
                     <button type="button" onclick="changeQty('${c.id}',-1)" aria-label="تقليل">−</button>
                     <output>${item.qty}</output>
@@ -78,7 +79,7 @@
                   </div>
                 </div>
                 <div>
-                  <div class="cart-line-total">${item.qty * GLINE.PRICE} ج.م</div>
+                  <div class="cart-line-total">${item.qty * GLINE.priceOf(c.id)} ج.م</div>
                   <button type="button" class="remove-btn" onclick="changeQty('${c.id}',-99)">حذف</button>
                 </div>
               </div>`;
@@ -98,6 +99,7 @@
   }
 
   renderCartPage();
+  GLINE.onData(renderCartPage);
 </script>
 </body>
 </html>

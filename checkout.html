@@ -32,20 +32,27 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('cart');
+  GLINE.loadData().then(buildCheckout);
 
-  let selectedPay = 'instapay';
-  let receiptDataUrl = '';
-  const root = document.getElementById('checkoutRoot');
-  const cart = GLINE.getCart();
+  function buildCheckout() {
+    let selectedPay = 'instapay';
+    let receiptDataUrl = '';
+    const root = document.getElementById('checkoutRoot');
+    const cart = GLINE.getCart();
 
-  if (!cart.length) {
-    root.innerHTML = `
-      <div class="panel empty" style="margin-bottom:var(--s8)">
-        <h2>حقيبتك فاضية</h2>
-        <p>اختاري شنطتك الأول عشان تقدري تكمّلي بيانات الشحن.</p>
-        <a href="index.html#collection" class="btn btn-primary">شوفي المجموعة</a>
-      </div>`;
-  } else {
+    if (!cart.length) {
+      root.innerHTML = `
+        <div class="panel empty" style="margin-bottom:var(--s8)">
+          <h2>حقيبتك فاضية</h2>
+          <p>اختاري شنطتك الأول عشان تقدري تكمّلي بيانات الشحن.</p>
+          <a href="index.html#collection" class="btn btn-primary">شوفي المجموعة</a>
+        </div>`;
+      return;
+    }
+
+    const govs = GLINE.GOVERNORATES;
+    const pays = GLINE.PAY_INFO;
+
     root.innerHTML = `
       <form id="coForm" class="two-col" novalidate>
         <div>
@@ -62,7 +69,7 @@
             <div class="field">
               <label for="coGov">المحافظة</label>
               <select id="coGov" required>
-                ${GLINE.GOVERNORATES.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('')}
+                ${govs.map(g => `<option value="${g.id}">${g.name} — شحن ${g.fee} ج.م (${g.eta})</option>`).join('')}
               </select>
             </div>
             <div class="field"><label for="coAddr">العنوان بالتفصيل</label><input id="coAddr" type="text" required placeholder="المنطقة، الشارع، رقم العمارة والشقة" autocomplete="street-address" /></div>
@@ -72,12 +79,12 @@
           <div class="panel">
             <div class="panel-head"><span class="step-n">3</span><h2>التحويل ورفع الإيصال</h2></div>
             <div class="pay-opts">
-              <button type="button" class="pay-opt" data-pay="instapay" aria-pressed="true"><img class="pay-logo" src="./gl-pay-instapay.webp" alt="" width="928" height="120" loading="lazy" /><span>إنستاباي</span></button>
-              <button type="button" class="pay-opt" data-pay="vfcash" aria-pressed="false"><img class="pay-logo" src="./gl-pay-vodafone.svg" alt="" width="500" height="357" loading="lazy" /><span>فودافون كاش</span></button>
+              <button type="button" class="pay-opt" data-pay="instapay" aria-pressed="true"><img class="pay-logo" src="./gl-pay-instapay.webp" alt="" width="928" height="120" loading="lazy" /><span>${pays.instapay ? pays.instapay.label : 'إنستاباي'}</span></button>
+              <button type="button" class="pay-opt" data-pay="vfcash" aria-pressed="false"><img class="pay-logo" src="./gl-pay-vodafone.svg" alt="" width="500" height="357" loading="lazy" /><span>${pays.vfcash ? pays.vfcash.label : 'فودافون كاش'}</span></button>
             </div>
             <p class="hint" id="payHint"></p>
             <div class="copy-row">
-              <bdi id="payDest">gline.eg@instapay</bdi>
+              <bdi id="payDest"></bdi>
               <button type="button" class="btn btn-ghost btn-sm" id="copyBtn">نسخ</button>
             </div>
             <div class="field" style="margin-top:var(--s4)">
@@ -98,31 +105,31 @@
           <h2 style="font-size:var(--t-lg);margin-bottom:var(--s4)">ملخص الطلب</h2>
           ${cart.map(i => {
             const c = GLINE.getColor(i.id);
-            return `<div class="sum-line"><span>شنطة G-LINE — ${c.ar} (×${i.qty})</span><strong>${i.qty * GLINE.PRICE} ج.م</strong></div>`;
+            return `<div class="sum-line"><span>شنطة G-LINE — ${c.ar} (×${i.qty})</span><strong>${i.qty * GLINE.priceOf(i.id)} ج.م</strong></div>`;
           }).join('')}
           <div class="sum-line"><span>المجموع الفرعي</span><strong id="sumSub"></strong></div>
           <div class="sum-line"><span>مصاريف الشحن</span><strong id="sumShip"></strong></div>
           <div class="sum-line"><span>مدة التوصيل المتوقعة</span><strong id="sumEta"></strong></div>
           <div class="sum-total"><span>الإجمالي</span><span id="sumTotal" style="color:var(--brand)"></span></div>
-          <button type="submit" class="btn btn-primary btn-block" style="margin-top:var(--s4)">إرسال الطلب للمراجعة</button>
-          <p class="hint">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
+          <button type="submit" class="btn btn-primary btn-block" id="coSubmit" style="margin-top:var(--s4)">إرسال الطلب للمراجعة</button>
+          <p class="hint" id="coMsg">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
         </aside>
       </form>`;
 
     const govSel = document.getElementById('coGov');
     const refreshTotals = () => {
-      const g = GLINE.GOVERNORATES.find(x => x.id === govSel.value) || GLINE.GOVERNORATES[0];
+      const g = govs.find(x => x.id === govSel.value) || govs[0];
       const sub = GLINE.getCartSubtotal();
       document.getElementById('sumSub').textContent = `${sub} ج.م`;
       document.getElementById('sumShip').textContent = `${g.fee} ج.م`;
       document.getElementById('sumEta').textContent = g.eta;
-      document.getElementById('sumTotal').textContent = `${sub + g.fee} ج.م`;
+      document.getElementById('sumTotal').textContent = `${sub + Number(g.fee)} ج.م`;
     };
 
     const refreshPay = () => {
-      const info = GLINE.PAY_INFO[selectedPay];
-      document.getElementById('payHint').textContent = info.hint;
-      document.getElementById('payDest').textContent = info.value;
+      const info = pays[selectedPay] || {};
+      document.getElementById('payHint').textContent = info.hint || '';
+      document.getElementById('payDest').textContent = info.value || '';
     };
 
     govSel.onchange = refreshTotals;
@@ -135,7 +142,7 @@
     });
 
     document.getElementById('copyBtn').onclick = () => {
-      const v = GLINE.PAY_INFO[selectedPay].value;
+      const v = (pays[selectedPay] || {}).value || '';
       if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {});
       GLINE.toast(`تم نسخ ${v}`);
     };
@@ -162,30 +169,70 @@
       if (upHint) upHint.textContent = `اترفعت: ${f.name} — تقدر تغيّرها في أي وقت.`;
     });
 
-    document.getElementById('coForm').onsubmit = e => {
+    document.getElementById('coForm').onsubmit = async e => {
       e.preventDefault();
-      const g = GLINE.GOVERNORATES.find(x => x.id === govSel.value) || GLINE.GOVERNORATES[0];
+      const btn = document.getElementById('coSubmit');
+      const msg = document.getElementById('coMsg');
+      const g = govs.find(x => x.id === govSel.value) || govs[0];
+      const name = document.getElementById('coName').value.trim();
+      const phone = document.getElementById('coPhone').value.trim();
+      const address = document.getElementById('coAddr').value.trim();
+      const notes = document.getElementById('coNotes').value.trim();
+      const method = (pays[selectedPay] || {}).label || selectedPay;
+
+      if (name.length < 3) { msg.textContent = 'اكتبي الاسم بالكامل.'; return; }
+      if (!/^01[0125][0-9]{8}$/.test(phone.replace(/[\s-]/g, ''))) { msg.textContent = 'رقم الموبايل لازم يكون رقم مصري صحيح (01xxxxxxxxx).'; return; }
+      if (address.length < 8) { msg.textContent = 'اكتبي العنوان بالتفصيل.'; return; }
+      if (!receiptDataUrl) { msg.textContent = 'ارفعي صورة إيصال التحويل الأول.'; return; }
+
+      btn.disabled = true;
+      btn.textContent = 'بيتم إرسال الطلب…';
+      msg.textContent = '';
+
       const sub = GLINE.getCartSubtotal();
-      const id = 'GL-' + Math.floor(1000 + Math.random() * 9000);
-      const order = {
-        id,
+      const localId = 'GL-' + Math.floor(1000 + Math.random() * 9000);
+      const fallbackOrder = {
+        id: localId,
         date: new Date().toLocaleDateString('ar-EG'),
-        name: document.getElementById('coName').value.trim(),
-        phone: document.getElementById('coPhone').value.trim(),
+        name, phone,
         governorate: g.name,
-        address: document.getElementById('coAddr').value.trim(),
-        notes: document.getElementById('coNotes').value.trim(),
-        method: GLINE.PAY_INFO[selectedPay].label,
-        items: cart.map(i => ({ id: i.id, name: GLINE.getColor(i.id).ar, qty: i.qty, price: GLINE.PRICE })),
+        address, notes, method,
+        items: cart.map(i => ({ id: i.id, name: GLINE.getColor(i.id).ar, qty: i.qty, price: GLINE.priceOf(i.id) })),
         subtotal: sub,
-        shipping: g.fee,
-        total: sub + g.fee,
+        shipping: Number(g.fee),
+        total: sub + Number(g.fee),
         eta: g.eta,
         status: 'وصلنا طلبك والإيصال قيد المراجعة',
       };
-      GLINE.saveOrder(order);
+
+      try {
+        const saved = await GLINE.postCheckout({
+          name,
+          phone: phone.replace(/[\s-]/g, ''),
+          governorateId: g.id,
+          address,
+          notes,
+          paymentMethod: method,
+          items: cart.map(i => ({ id: i.id, qty: i.qty })),
+          receiptDataUrl,
+        });
+        GLINE.saveOrder({ ...fallbackOrder, id: saved.code, subtotal: saved.subtotal, shipping: saved.shipping, total: saved.total, eta: saved.eta || g.eta });
+        GLINE.saveCart([]);
+        location.href = `invoice.html?id=${encodeURIComponent(saved.code)}`;
+        return;
+      } catch (err) {
+        if (GLINE.API) {
+          btn.disabled = false;
+          btn.textContent = 'إرسال الطلب للمراجعة';
+          msg.textContent = err.message || 'مقدرناش نسجل الطلب — جرّبي تاني.';
+          return;
+        }
+      }
+
+      /* GitHub Pages fallback: no backend there, keep the local copy */
+      GLINE.saveOrder(fallbackOrder);
       GLINE.saveCart([]);
-      location.href = `invoice.html?id=${encodeURIComponent(id)}`;
+      location.href = `invoice.html?id=${encodeURIComponent(localId)}`;
     };
 
     refreshTotals();

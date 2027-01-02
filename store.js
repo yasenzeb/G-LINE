@@ -119,6 +119,109 @@ window.GLINE = {
 
   /* ---------- data helpers ---------- */
   getColor(id) { return this.COLORS.find(c => c.id === id) || this.COLORS[0]; },
+  priceOf(id) {
+    const c = this.COLORS.find(x => x.id === id);
+    return c ? (Number(c.price) || this.PRICE) : 0;
+  },
+
+  /* ---------- live data (Supabase through /api) ----------
+     On GitHub Pages there is no backend, so the built-in catalogue above is
+     used and nothing is fetched. On the Vercel deploy the admin panel owns
+     products, shipping fees and payment handles. */
+  API: (typeof location !== 'undefined' && /(^|\.)github\.io$/i.test(location.hostname)) ? null : '',
+  _dataReady: false,
+  _dataHooks: [],
+  _dataPromise: null,
+
+  onData(fn) {
+    if (this._dataReady) { try { fn(); } catch (e) { console.error(e); } return; }
+    this._dataHooks.push(fn);
+  },
+
+  loadData() {
+    if (this._dataPromise) return this._dataPromise;
+    if (!this.API) { this._dataReady = true; return Promise.resolve(false); }
+
+    this._dataPromise = (async () => {
+      try {
+        const [prodRes, setRes] = await Promise.all([
+          fetch(`${this.API}/api/products`).then(r => (r.ok ? r.json() : null)).catch(() => null),
+          fetch(`${this.API}/api/settings`).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ]);
+
+        if (prodRes && Array.isArray(prodRes.products) && prodRes.products.length) {
+          const self = this;
+          this.COLORS = prodRes.products.map(p => ({
+            id: p.slug,
+            ar: p.name_ar,
+            en: p.name_en || '',
+            hex: p.hex || '#2F2F2D',
+            pantone: p.pantone || '',
+            price: Number(p.price) || self.PRICE,
+            stock: p.stock_label || (Number(p.stock_qty) > 0 ? `متوفر — ${p.stock_qty} قطعة` : 'خلص'),
+            desc: p.description || '',
+            img: p.main_image || `./gl-bag-${p.slug}.webp`,
+            studio: p.studio_image || p.main_image || `./gl-studio-${p.slug}.webp`,
+            alt: p.alt_image || p.main_image || `./gl-side-${p.slug}.webp`,
+            views: Array.isArray(p.views) && p.views.length ? p.views : null,
+          }));
+        }
+
+        if (setRes && setRes.settings) {
+          const s = setRes.settings;
+          if (Array.isArray(s.shipping) && s.shipping.length) this.GOVERNORATES = s.shipping;
+          if (s.pay && Object.keys(s.pay).length) this.PAY_INFO = s.pay;
+          if (s.site) this.CONTACT = { ...this.CONTACT, ...s.site };
+        }
+
+        this._dataReady = true;
+      } catch (err) {
+        console.warn('[GLINE] live data unavailable — using the built-in catalogue', err);
+      }
+
+      const hooks = this._dataHooks.slice();
+      this._dataHooks = [];
+      hooks.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+      return this._dataReady;
+    })();
+
+    return this._dataPromise;
+  },
+
+  /* ---------- orders API ---------- */
+  async postCheckout(payload) {
+    if (!this.API) throw new Error('offline');
+    const res = await fetch(`${this.API}/api/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || data.success === false) {
+      throw new Error((data && data.error) || 'مقدرناش نسجل الطلب.');
+    }
+    return data.order;
+  },
+
+  async fetchOrder(code) {
+    if (!this.API) return null;
+    try {
+      const res = await fetch(`${this.API}/api/order?code=${encodeURIComponent(code)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.success ? data.order : null;
+    } catch { return null; }
+  },
+
+  async fetchOrdersByPhone(phone) {
+    if (!this.API) return null;
+    try {
+      const res = await fetch(`${this.API}/api/orders-by-phone?phone=${encodeURIComponent(phone)}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.success) return null;
+      return data.orders || [];
+    } catch { return null; }
+  },
 
   /* ---------- cart ---------- */
   getCart() {
@@ -137,7 +240,7 @@ window.GLINE = {
     this.toast(`تمت إضافة «${c.ar}» إلى الحقيبة`);
   },
   getCartCount() { return this.getCart().reduce((s, i) => s + i.qty, 0); },
-  getCartSubtotal() { return this.getCart().reduce((s, i) => s + i.qty * this.PRICE, 0); },
+  getCartSubtotal() { return this.getCart().reduce((s, i) => s + i.qty * this.priceOf(i.id), 0); },
 
   /* ---------- orders ---------- */
   getOrders() {

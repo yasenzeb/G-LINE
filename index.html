@@ -176,45 +176,79 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('home');
+  GLINE.loadData();
 
-  /* collection cards */
-  document.getElementById('homeGrid').innerHTML = GLINE.COLORS.map((c, i) => `
-    <article class="pcard" data-reveal>
-      <a class="pcard-media" href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}">
-        <span class="pcard-num">0${i + 1}</span>
-        <img class="cut" src="${c.img}" width="700" height="700" alt="شنطة G-LINE — ${c.ar}" loading="lazy" />
-        <img class="alt" src="${c.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
-        <span class="pcard-dot" style="background:${c.hex}" aria-hidden="true"></span>
-      </a>
-      <span class="pcard-en">${c.en}</span>
-      <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
-      <div class="pcard-price">700 <span>ج.م</span></div>
-      <div class="pcard-actions">
-        <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">أضيف للحقيبة</button>
-        <button type="button" class="btn btn-ghost" onclick="GLINE.addToCart('${c.id}');location.href='checkout.html'">ابدئي الطلب</button>
-      </div>
-    </article>`).join('');
-
-  /* reviews */
-  const reviewsBox = document.getElementById('homeReviews');
-  reviewsBox.innerHTML = GLINE.REVIEWS.length ? GLINE.REVIEWS.map(r => `
-    <article class="review" data-reveal>
-      <div class="stars" aria-label="5 من 5">${GLINE.stars(5)}</div>
-      <p>«${r.text}»</p>
-      <div class="review-meta"><strong>${r.name}</strong><span>${r.city} · ${r.color}</span></div>
-    </article>`).join('')
-    : `<div class="panel empty" data-reveal><h2>لسه مفيش آراء</h2><p>أول رأي هيبقى ليكي. اكتبيه تحت وهننشره بعد المراجعة.</p></div>`;
-
-  /* colour picker */
   let pick = 'olive';
-  const pickImg = document.getElementById('pickImg');
-  const pickDesc = document.getElementById('pickDesc');
-  const pickCta = document.getElementById('pickCta');
-  const pickChips = document.getElementById('pickChips');
-  pickChips.innerHTML = GLINE.swatchHTML(pick);
+
+  function renderHome() {
+    /* collection cards */
+    document.getElementById('homeGrid').innerHTML = GLINE.COLORS.map((c, i) => `
+      <article class="pcard" data-reveal>
+        <a class="pcard-media" href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}">
+          <span class="pcard-num">0${i + 1}</span>
+          <img class="cut" src="${c.img}" width="700" height="700" alt="شنطة G-LINE — ${c.ar}" loading="lazy" />
+          <img class="alt" src="${c.alt}" width="1200" height="1200" alt="" aria-hidden="true" loading="lazy" />
+          <span class="pcard-dot" style="background:${c.hex}" aria-hidden="true"></span>
+        </a>
+        <span class="pcard-en">${c.en}</span>
+        <h3><a href="product.html?color=${c.id}">شنطة G-LINE — ${c.ar}</a></h3>
+        <div class="pcard-price">${GLINE.priceOf(c.id)} <span>ج.م</span></div>
+        <div class="pcard-actions">
+          <button type="button" class="btn btn-primary" onclick="GLINE.addToCart('${c.id}')">أضيف للحقيبة</button>
+          <button type="button" class="btn btn-ghost" onclick="GLINE.addToCart('${c.id}');location.href='checkout.html'">ابدئي الطلب</button>
+        </div>
+      </article>`).join('');
+
+    /* reviews */
+    const reviewsBox = document.getElementById('homeReviews');
+    reviewsBox.innerHTML = GLINE.REVIEWS.length ? GLINE.REVIEWS.map(r => `
+      <article class="review" data-reveal>
+        <div class="stars" aria-label="5 من 5">${GLINE.stars(5)}</div>
+        <p>«${r.text}»</p>
+        <div class="review-meta"><strong>${r.name}</strong><span>${r.city} · ${r.color}</span></div>
+      </article>`).join('')
+      : `<div class="panel empty" data-reveal><h2>لسه مفيش آراء</h2><p>أول رأي هيبقى ليكي. اكتبيه تحت وهننشره بعد المراجعة.</p></div>`;
+
+    /* colour picker */
+    const pickChips = document.getElementById('pickChips');
+    if (!pickChips.querySelector('.swatch')) {
+      pickChips.innerHTML = GLINE.swatchHTML(pick);
+      pickChips.addEventListener('click', e => {
+        const b = e.target.closest('.swatch');
+        if (b) renderPick(b.dataset.color);
+      });
+    }
+    if (!GLINE.COLORS.some(c => c.id === pick)) pick = GLINE.COLORS[0].id;
+    renderPick(pick);
+
+    /* bag rail */
+    const railItem = c => `<a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`;
+    document.getElementById('rail').innerHTML = GLINE.COLORS.map(railItem).join('');
+
+    /* review form (front-end only) */
+    const rvColor = document.getElementById('rvColor');
+    rvColor.innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
+    const reviewForm = document.getElementById('reviewForm');
+    if (reviewForm && !reviewForm.dataset.bound) {
+      reviewForm.dataset.bound = '1';
+      reviewForm.onsubmit = e => {
+        e.preventDefault();
+        GLINE.toast('شكراً! رأيك هيظهر بعد المراجعة');
+        e.target.reset();
+      };
+    }
+
+    GLINE.initTickers();
+    GLINE.refreshReveals();
+  }
+
   function renderPick(id) {
     pick = id;
     const c = GLINE.getColor(id);
+    const pickImg = document.getElementById('pickImg');
+    const pickDesc = document.getElementById('pickDesc');
+    const pickCta = document.getElementById('pickCta');
+    const pickChips = document.getElementById('pickChips');
     pickImg.classList.add('fade');
     setTimeout(() => {
       pickImg.src = c.studio;
@@ -224,29 +258,12 @@
     pickDesc.textContent = c.desc;
     pickCta.textContent = `اطلبي ${c.ar}`;
     pickCta.href = `product.html?color=${c.id}`;
+    pickChips.innerHTML = GLINE.swatchHTML(id);
     pickChips.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === id)));
   }
-  pickChips.addEventListener('click', e => {
-    const b = e.target.closest('.swatch');
-    if (b) renderPick(b.dataset.color);
-  });
-  renderPick('olive');
 
-  /* bag rail */
-  const railItem = c => `<a href="product.html?color=${c.id}" aria-label="شنطة G-LINE — ${c.ar}"><figure><img src="${c.img}" width="120" height="120" alt="شنطة G-LINE بلون ${c.ar}" loading="lazy" /><figcaption>${c.ar}</figcaption></figure></a>`;
-  document.getElementById('rail').innerHTML = GLINE.COLORS.map(railItem).join('');
-  GLINE.initTickers();
-
-  /* review form (front-end only) */
-  document.getElementById('rvColor').innerHTML = GLINE.COLORS.map(c => `<option value="${c.ar}">${c.ar}</option>`).join('');
-  document.getElementById('reviewForm').onsubmit = e => {
-    e.preventDefault();
-    GLINE.toast('شكراً! رأيك هيظهر بعد المراجعة');
-    e.target.reset();
-  };
-
-  /* cards and reviews are injected after the shell: re-observe them */
-  GLINE.refreshReveals();
+  renderHome();
+  GLINE.onData(renderHome);
 </script>
 </body>
 </html>

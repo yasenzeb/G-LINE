@@ -44,7 +44,7 @@
       <span class="stock" id="stockBadge">متوفر — 9 قطع</span>
       <h1 id="prodTitle">شنطة G-LINE — برغندي</h1>
       <p class="product-meta" id="prodMeta">MERLOT · Pantone 19-1534 TCX</p>
-      <div class="product-price">700 <span>ج.م</span></div>
+      <div class="product-price" id="prodPrice">700 <span>ج.م</span></div>
       <p class="product-desc" id="prodDesc">درجة عميقة وراقية، بتليق على خروجات المساء واللبس الكلاسيكي.</p>
 
       <p style="font-size:var(--t-sm);font-weight:700;margin-top:var(--s5)">اختاري اللون</p>
@@ -101,7 +101,7 @@
 </main>
 
 <div class="sticky-buy" id="stickyBuy">
-  <span class="price">700 ج.م</span>
+  <span class="price" id="stickyPrice">700 ج.م</span>
   <button class="btn btn-primary" type="button" id="stickyAdd">أضيف للحقيبة</button>
 </div>
 
@@ -109,6 +109,7 @@
 <script src="./store.js"></script>
 <script>
   GLINE.initShell('product');
+  GLINE.loadData();
 
   const params = new URLSearchParams(location.search);
   let currentColorId = GLINE.getColor(params.get('color') || 'merlot').id;
@@ -135,6 +136,12 @@
     document.getElementById('prodMeta').textContent = `${c.en} · Pantone ${c.pantone}`;
     document.getElementById('prodDesc').textContent = c.desc;
     document.title = `شنطة G-LINE ${c.ar} | التفاصيل`;
+
+    const price = GLINE.priceOf(c.id) || GLINE.PRICE;
+    const prodPrice = document.getElementById('prodPrice');
+    if (prodPrice) prodPrice.innerHTML = `${price} <span>ج.م</span>`;
+    const stickyPrice = document.getElementById('stickyPrice');
+    if (stickyPrice) stickyPrice.textContent = `${price} ج.م`;
 
     const box = document.getElementById('mainBox');
     const img = document.getElementById('mainImg');
@@ -172,7 +179,7 @@
         </a>
         <span class="pcard-en">${x.en}</span>
         <h3><a href="product.html?color=${x.id}">شنطة G-LINE — ${x.ar}</a></h3>
-        <div class="pcard-price">700 <span>ج.م</span></div>
+        <div class="pcard-price">${GLINE.priceOf(x.id)} <span>ج.م</span></div>
       </article>`).join('');
   }
 
@@ -206,6 +213,13 @@
 
   render();
   GLINE.refreshReveals();
+
+  /* the admin panel may own the catalogue — re-render when live data lands */
+  GLINE.onData(() => {
+    if (!GLINE.COLORS.some(c => c.id === currentColorId)) currentColorId = GLINE.COLORS[0].id;
+    render();
+    GLINE.refreshReveals();
+  });
 </script>
 </body>
 </html>

@@ -7,3 +7,7 @@ gline-hero-final.png
 assets/cutouts/preview-sheet*.jpg
 .DS_Store
 Thumbs.db
+node_modules/
+.vercel/
+.env
+.env.local

@@ -1,0 +1,33 @@
+// api/_handlers/order-lookup.js — public: one order by its code (invoice page)
+import { requireDb } from '../_lib/supabase.js';
+import { setCors, fail, clientIp, STATUS_LABELS } from '../_lib/http.js';
+import { isRateLimited } from '../_lib/auth.js';
+
+export default async function handler(req, res) {
+  setCors(req, res);
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'GET') return fail(res, 405, 'Method not allowed');
+
+  const ip = clientIp(req);
+  if (isRateLimited(`lookup:${ip}`, 60, 10 * 60 * 1000)) return fail(res, 429, 'محاولات كتير — استنى شوية.');
+
+  try {
+    const code = String(req.query?.code || '').trim().toUpperCase();
+    if (!code) return fail(res, 400, 'محتاجين رقم الطلب.');
+    const db = requireDb();
+    const { data, error } = await db
+      .from('gline_orders')
+      .select('code,status,customer_name,phone,governorate,address,payment_method,items,subtotal,shipping,total,eta,created_at')
+      .eq('code', code)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ success: false, error: 'مفيش طلب بالرقم ده.' });
+    return res.status(200).json({
+      success: true,
+      order: { ...data, status_label: STATUS_LABELS[data.status] || data.status },
+    });
+  } catch (err) {
+    console.error('[order-lookup]', err);
+    return fail(res, err.statusCode || 400, err.message || 'حصل خطأ.');
+  }
+}

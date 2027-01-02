@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>لوحة إدارة G-LINE</title>
+<meta name="theme-color" content="#141110" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+
+<!-- ───────────── login ───────────── -->
+<section id="loginScreen" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <img src="./gl-logo.webp" width="64" height="64" alt="G-LINE" class="login-logo" />
+    <h1>لوحة إدارة G-LINE</h1>
+    <p class="muted">اكتب كلمة سر الأدمن اللي حطيتها في إعدادات فيرسل.</p>
+    <label class="fld">
+      <span>كلمة السر</span>
+      <input id="loginPw" type="password" required autocomplete="current-password" placeholder="••••••••" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">دخول</button>
+    <p id="loginError" class="err" role="alert"></p>
+  </form>
+</section>
+
+<!-- ───────────── app ───────────── -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./gl-logo.webp" width="34" height="34" alt="" />
+      <div>
+        <strong>G-LINE</strong>
+        <span class="muted">لوحة الإدارة</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="refreshBtn" title="تحديث">↻</button>
+      <button type="button" class="icon-btn" id="logoutBtn" title="خروج">خروج</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" class="tab is-on" data-tab="orders">الطلبات <span class="badge" id="pendingBadge" hidden>0</span></button>
+    <button type="button" class="tab" data-tab="products">المنتجات</button>
+    <button type="button" class="tab" data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <main>
+    <!-- ── orders ── -->
+    <section class="pane is-on" id="pane-orders">
+      <div class="stats" id="statsBox"></div>
+
+      <div class="toolbar">
+        <div class="chips" id="statusChips">
+          <button type="button" class="chip is-on" data-status="">الكل</button>
+          <button type="button" class="chip" data-status="pending">قيد المراجعة</button>
+          <button type="button" class="chip" data-status="confirmed">مؤكد</button>
+          <button type="button" class="chip" data-status="shipped">تم الشحن</button>
+          <button type="button" class="chip" data-status="delivered">تم التسليم</button>
+          <button type="button" class="chip" data-status="canceled">ملغي</button>
+        </div>
+        <div class="search-row">
+          <input id="orderSearch" type="search" placeholder="دور بالكود أو الاسم أو الموبايل" />
+          <button type="button" class="btn btn-ghost btn-sm" id="exportBtn">تصدير CSV</button>
+        </div>
+      </div>
+
+      <div id="ordersList" class="orders"></div>
+    </section>
+
+    <!-- ── products ── -->
+    <section class="pane" id="pane-products">
+      <div class="toolbar">
+        <h2 class="pane-title">الألوان / المنتجات</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="addProductBtn">+ منتج جديد</button>
+      </div>
+      <div id="productsList" class="products"></div>
+    </section>
+
+    <!-- ── settings ── -->
+    <section class="pane" id="pane-settings">
+      <h2 class="pane-title">الشحن والمحافظات</h2>
+      <p class="muted small">دي اللي بتظهر للعميلة في صفحة إتمام الطلب — الرسوم والمدة.</p>
+      <div id="shippingRows" class="shipping-rows"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="addGovBtn">+ محافظة</button>
+
+      <h2 class="pane-title" style="margin-top:28px">بيانات التحويل</h2>
+      <div class="grid-2">
+        <label class="fld"><span>إنستاباي (العنوان)</span><input id="setInstapay" type="text" placeholder="gline.eg@instapay" /></label>
+        <label class="fld"><span>فودافون كاش (الرقم)</span><input id="setVfcash" type="text" placeholder="01xxxxxxxxx" /></label>
+      </div>
+
+      <h2 class="pane-title" style="margin-top:28px">قنوات التواصل</h2>
+      <div class="grid-2">
+        <label class="fld"><span>واتساب</span><input id="setWhatsapp" type="text" placeholder="01xxxxxxxxx" /></label>
+        <label class="fld"><span>إيميل</span><input id="setEmail" type="email" placeholder="name@example.com" /></label>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveSettingsBtn" style="margin-top:20px">احفظ الإعدادات</button>
+      <p id="settingsMsg" class="ok"></p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tabbar-btn is-on" data-tab="orders">الطلبات</button>
+    <button type="button" class="tabbar-btn" data-tab="products">المنتجات</button>
+    <button type="button" class="tabbar-btn" data-tab="settings">الإعدادات</button>
+  </nav>
+</div>
+
+<!-- ───────────── order modal ───────────── -->
+<div class="modal" id="orderModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-head">
+      <h2 id="orderModalTitle">تفاصيل الطلب</h2>
+      <button type="button" class="icon-btn" data-close="orderModal">✕</button>
+    </div>
+    <div class="modal-body" id="orderModalBody"></div>
+  </div>
+</div>
+
+<!-- ───────────── product modal ───────────── -->
+<div class="modal" id="productModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-head">
+      <h2 id="productModalTitle">منتج</h2>
+      <button type="button" class="icon-btn" data-close="productModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="productForm" class="grid-2">
+        <input type="hidden" id="pId" />
+        <label class="fld"><span>الكود (إنجليزي)</span><input id="pSlug" type="text" required placeholder="merlot" /></label>
+        <label class="fld"><span>الاسم بالعربي</span><input id="pNameAr" type="text" required placeholder="برغندي" /></label>
+        <label class="fld"><span>الاسم بالإنجليزي</span><input id="pNameEn" type="text" placeholder="Merlot" /></label>
+        <label class="fld"><span>درجة اللون (HEX)</span><input id="pHex" type="text" placeholder="#6B1F2A" /></label>
+        <label class="fld"><span>السعر (ج.م)</span><input id="pPrice" type="number" min="0" required placeholder="700" /></label>
+        <label class="fld"><span>سعر التكلفة</span><input id="pCost" type="number" min="0" placeholder="0" /></label>
+        <label class="fld"><span>الكمية المتاحة</span><input id="pStock" type="number" min="0" placeholder="10" /></label>
+        <label class="fld"><span>نص المخزون (اختياري)</span><input id="pStockLabel" type="text" placeholder="متوفر — 9 قطع" /></label>
+        <label class="fld fld-wide"><span>الوصف</span><textarea id="pDesc" rows="3" placeholder="درجة عميقة وراقية..."></textarea></label>
+        <label class="fld fld-wide"><span>الصورة الرئيسية</span><input id="pImg" type="text" placeholder="./gl-bag-merlot.webp أو https://..." /></label>
+        <label class="fld fld-wide"><span>صورة الاستوديو</span><input id="pStudio" type="text" placeholder="./gl-studio-merlot.webp" /></label>
+        <label class="fld fld-wide"><span>صورة من الجنب</span><input id="pAlt" type="text" placeholder="./gl-merlot-angle.webp" /></label>
+        <label class="fld fld-wide">
+          <span>رفع صورة للمنتج</span>
+          <input id="pUpload" type="file" accept="image/*" />
+          <small class="muted">لو رفعت صورة، هتتحفظ في سوبابيس والرابط هيتحط في الصورة الرئيسية.</small>
+        </label>
+        <label class="fld"><span>الترتيب</span><input id="pSort" type="number" min="0" placeholder="1" /></label>
+        <label class="check"><input id="pActive" type="checkbox" checked /> <span>ظاهر في المتجر</span></label>
+        <p id="productError" class="err fld-wide" role="alert"></p>
+        <div class="fld-wide row-end">
+          <button type="button" class="btn btn-ghost" data-close="productModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="./admin.js"></script>
+</body>
+</html>
