@@ -9,7 +9,8 @@ Everything that keeps crawlers out sits in **three places**, all reversible in a
    `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`
    That header is the real switch: it applies to every response, including HTML pages.
 2. `robots.txt` → `User-agent: *` + `Disallow: /`, no `Sitemap:` line.
-3. `sitemap.xml` still exists but nothing links to it and robots.txt does not advertise it.
+3. `sitemap.xml` is **not served at all** — it lives in `seo/sitemap.xml`, so `/sitemap.xml` returns 404.
+   Nothing links to it and robots.txt does not advertise it.
 
 ## When the new domain is live: indexing ON
 
@@ -18,10 +19,11 @@ Everything that keeps crawlers out sits in **three places**, all reversible in a
    `Sitemap: https://<new-domain>/sitemap.xml`.
 2b. Drop the page-level meta tag from every page in one command:
    `grep -rl 'name="robots" content="noindex, nofollow"' *.html | xargs sed -i '/name="robots" content="noindex, nofollow"/d'`
-3. Replace `https://g-line-eta.vercel.app` with the new domain in:
+3. Move the sitemap back to the site root: `git mv seo/sitemap.xml sitemap.xml`
+4. Replace `https://g-line-eta.vercel.app` with the new domain in:
    - `sitemap.xml` (every `<loc>`)
    - `og:url` / `og:image` meta tags in `index.html`, `product.html`, `about.html`, `faq.html`
    - the `SITE`/canonical constant in `store.js` if present
-4. Then do the full SEO pass (titles, descriptions, structured data, Search Console).
+5. Then do the full SEO pass (titles, descriptions, structured data, Search Console).
 
 `admin.html`, `invoice.html`, `checkout.html`, `cart.html`, `my-orders.html` stay `noindex` for good.
