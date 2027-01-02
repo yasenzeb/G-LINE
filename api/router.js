@@ -16,6 +16,7 @@ import promoCheck from './_handlers/promo-check.js';
 import orderReceipt from './_handlers/order-receipt.js';
 import adminSettings from './_handlers/admin-settings.js';
 import adminLogo from './_handlers/admin-logo.js';
+import notifyTest from './_handlers/notify-test.js';
 
 export default async function handler(req, res) {
   if (!req.query) req.query = {};
@@ -60,6 +61,7 @@ export default async function handler(req, res) {
   if (head === 'admin') {
     if (rest[0] === 'settings') return adminSettings(req, res, ctx);
     if (rest[0] === 'logo') return adminLogo(req, res, ctx);
+    if (rest[0] === 'notify-test') return notifyTest(req, res, ctx);
     return res.status(404).json({ success: false, error: `Route /api/${path} not found` });
   }
 
