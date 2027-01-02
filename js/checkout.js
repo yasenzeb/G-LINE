@@ -124,8 +124,10 @@ GLINE.initShell('cart');
           <div class="sum-line"><span>المجموع الفرعي</span><strong id="sumSub"></strong></div>
           <div class="sum-line"><span>مصاريف الشحن</span><strong id="sumShip"></strong></div>
           <div class="sum-line"><span>مدة التوصيل المتوقعة</span><strong id="sumEta"></strong></div>
+          <div class="sum-line" id="codLine" hidden><span>رسوم الدفع عند الاستلام</span><strong id="sumCod"></strong></div>
           <div class="sum-line" id="discountLine" hidden><span>الخصم</span><strong id="sumDiscount" style="color:var(--brand)"></strong></div>
           <div class="sum-total"><span>الإجمالي</span><span id="sumTotal" style="color:var(--brand)"></span></div>
+          <p class="hint" id="freeShipHint" hidden></p>
           <div class="field" style="margin-top:var(--s3)">
             <label for="coPromo">كود خصم (اختياري)</label>
             <div style="display:flex;gap:8px">
@@ -147,8 +149,36 @@ GLINE.initShell('cart');
     const refreshTotals = () => {
       const g = govs.find(x => x.id === govSel.value) || govs[0];
       const sub = GLINE.getCartSubtotal();
+      const cfg = GLINE.PAY_INFO || {};
+      const afterDisc = Math.max(0, sub - appliedDiscount);
+      const freeMin = Math.max(0, Math.round(Number(cfg.free_ship_min) || 0));
+      const freeGovs = Array.isArray(cfg.free_ship_govs) ? cfg.free_ship_govs.map(String) : [];
+      const govOk = !freeGovs.length || freeGovs.includes(String(g.id));
+      const freeShip = freeMin > 0 && govOk && afterDisc >= freeMin;
+      const shipFee = freeShip ? 0 : Number(g.fee);
+      const codFee = selectedMethod === 'cod' ? Math.max(0, Math.round(Number(cfg.cod_fee) || 0)) : 0;
       document.getElementById('sumSub').textContent = `${sub} ج.م`;
-      document.getElementById('sumShip').textContent = `${g.fee} ج.م`;
+      document.getElementById('sumShip').textContent = freeShip ? 'مجانًا' : `${shipFee} ج.م`;
+      const codLine = document.getElementById('codLine');
+      if (codLine) {
+        codLine.hidden = !(codFee > 0);
+        const codVal = document.getElementById('sumCod');
+        if (codVal) codVal.textContent = `${codFee} ج.م`;
+      }
+      const fsHint = document.getElementById('freeShipHint');
+      if (fsHint) {
+        if (freeMin > 0 && govOk) {
+          fsHint.hidden = false;
+          fsHint.textContent = freeShip
+            ? 'الشحن مجاني على الطلب ده ✓'
+            : `الشحن بيبقى مجاني لو الطلب وصل ${freeMin} ج.م — ناقص ${Math.max(0, freeMin - afterDisc)} ج.م.`;
+        } else if (freeMin > 0 && !govOk) {
+          fsHint.hidden = false;
+          fsHint.textContent = 'الشحن المجاني مش متاح على المحافظة دي.';
+        } else {
+          fsHint.hidden = true;
+        }
+      }
       const sumEta = document.getElementById('sumEta');
       sumEta.textContent = g.eta;
       sumEta.setAttribute('dir', 'ltr');
@@ -159,7 +189,7 @@ GLINE.initShell('cart');
       } else {
         discountLine.hidden = true;
       }
-      document.getElementById('sumTotal').textContent = `${Math.max(0, sub - appliedDiscount) + Number(g.fee)} ج.م`;
+      document.getElementById('sumTotal').textContent = `${afterDisc + shipFee + codFee} ج.م`;
       refreshDue();
     };
 
@@ -194,6 +224,7 @@ GLINE.initShell('cart');
           o.style.border = on ? '2px solid var(--brand)' : '2px solid var(--line-strong)';
         });
         refreshPay();
+        refreshTotals();  /* the COD fee only applies to cash on delivery */
       };
     });
 
@@ -280,6 +311,7 @@ GLINE.initShell('cart');
         subtotal: sub,
         shipping: Number(g.fee),
         total: Math.max(0, sub - appliedDiscount) + Number(g.fee),
+        cod_fee: 0,
         discount: appliedDiscount,
         promo_code: appliedPromo,
         eta: g.eta,

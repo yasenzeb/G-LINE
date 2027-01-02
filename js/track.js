@@ -70,6 +70,8 @@ GLINE.initShell('orders');
     const insta = (pay.instapay && pay.instapay.value) || '';
     const items = Array.isArray(order.items) ? order.items : [];
     const isFull = order.payment_method === 'full';
+    /* the COD fee is the part of the total that is neither products nor shipping */
+    const codFee = Math.max(0, Number(order.total || 0) - Math.max(0, Number(order.subtotal || 0) - Number(order.discount || 0)) - Number(order.shipping || 0));
     const due = isFull ? Number(order.total || 0) : Number(order.shipping || 0);
 
     return `
@@ -132,7 +134,9 @@ GLINE.initShell('orders');
         <div style="border-top:1px solid var(--hair);margin-top:var(--s4);padding-top:var(--s3)">
           <div class="sum-line"><span>قيمة المنتجات</span><strong>${money(order.subtotal)}</strong></div>
           ${order.discount ? `<div class="sum-line"><span>الخصم</span><strong style="color:var(--brand)">− ${money(order.discount)}</strong></div>` : ''}
-          <div class="sum-line"><span>مصاريف الشحن</span><strong>${money(order.shipping)}</strong></div>
+          <div class="sum-line"><span>مصاريف الشحن</span><strong>${Number(order.shipping) === 0 ? 'مجانًا' : money(order.shipping)}</strong></div>
+          ${codFee > 0 ? `<div class="sum-line"><span>رسوم الدفع عند الاستلام</span><strong>${money(codFee)}</strong></div>` : ''}
+          <div class="sum-line"><span>مدة التوصيل المتوقعة</span><strong><bdi dir="ltr">${esc(order.eta || '—')}</bdi></strong></div>
           <div class="sum-total"><span>الإجمالي</span><span style="color:var(--brand)">${money(order.total)}</span></div>
         </div>
 

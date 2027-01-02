@@ -739,6 +739,26 @@ tbody td{padding:12px 14px;vertical-align:middle}
           </div>
         </div>
       </div>
+      <div class="form-card">
+        <h3><i class="fas fa-hand-holding-dollar"></i> الدفع عند الاستلام والشحن المجاني</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>رسوم الدفع عند الاستلام (ج.م)</label>
+            <input type="number" min="0" id="set-cod-fee" placeholder="0" />
+            <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">0 = من غير رسوم. بتتضاف على الإجمالي لما العميل يختار الدفع عند الاستلام بس.</p>
+          </div>
+          <div class="form-group">
+            <label>الشحن المجاني يبدأ من (ج.م)</label>
+            <input type="number" min="0" id="set-freeship-min" placeholder="فاضي = مقفول" />
+            <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">سيبها فاضية والشحن المجاني يفضل مقفول.</p>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label>الشحن المجاني على أنهي محافظات؟</label>
+          <div id="freeship-govs" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"></div>
+          <p style="font-size:.72rem;color:var(--muted);margin:6px 0 0">من غير أي اختيار = كل المحافظات.</p>
+        </div>
+      </div>
       <div class="table-wrap">
         <div class="table-toolbar">
           <h3 style="font-weight:900;font-size:.95rem"><i class="fas fa-truck" style="color:var(--gold);margin-left:8px"></i> الشحن والمحافظات</h3>
@@ -902,7 +922,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 </div>
 
 <script src="./js/csp.js?v=20270102c"></script>
-<script src="./js/admin.js?v=20270102g"></script>
+<script src="./js/admin.js?v=20270102h"></script>
 <script src="./js/cms.js?v=20270102c"></script>
 <script src="./js/pwa.js?v=20270102e"></script>
 <script src="./js/push.js?v=20270102g"></script>

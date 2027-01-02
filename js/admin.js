@@ -1294,9 +1294,25 @@ async function loadSettingsPanel(){
     const pay=settingsState.pay||{};
     const i1=document.getElementById('set-instapay'); if(i1)i1.value=(pay.instapay&&pay.instapay.value)||'';
     const i2=document.getElementById('set-vfcash');   if(i2)i2.value=(pay.vfcash&&pay.vfcash.value)||'';
+    const cf=document.getElementById('set-cod-fee');  if(cf)cf.value=(pay.cod_fee===0||pay.cod_fee)?Number(pay.cod_fee):'';
+    const fm=document.getElementById('set-freeship-min'); if(fm)fm.value=(pay.free_ship_min===0||pay.free_ship_min)?Number(pay.free_ship_min):'';
+    renderFreeShipGovs(pay.free_ship_govs);
     renderShippingRows();
   }catch(err){failTableRows('shipping-rows','loadSettingsPanel',err.message);
     showPanelError('settings','loadSettingsPanel',err.message);toast('فشل تحميل الإعدادات: '+err.message,'error');}
+}
+
+function renderFreeShipGovs(selected){
+  const box=document.getElementById('freeship-govs');
+  if(!box)return;
+  const chosen=Array.isArray(selected)?selected.map(String):[];
+  const govs=Array.isArray(settingsState.shipping)?settingsState.shipping:[];
+  if(!govs.length){box.innerHTML='<span style="font-size:.75rem;color:var(--muted)">ضيف المحافظات الأول في الجدول تحت.</span>';return;}
+  box.innerHTML=govs.map(g=>`
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:.78rem;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:6px 10px;cursor:pointer">
+      <input type="checkbox" data-freeship-gov="${htmlEsc(g.id||'')}" ${chosen.includes(String(g.id||''))?'checked':''} />
+      ${htmlEsc(g.name||'')}
+    </label>`).join('');
 }
 
 function renderShippingRows(){
@@ -1344,6 +1360,9 @@ async function saveSettingsPanel(){
     const pay={
       instapay:{...((settingsState.pay||{}).instapay||{label:'إنستاباي',hint:'حوّلي الإجمالي على عنوان إنستاباي ده وارفعي صورة الإيصال:'}),value:document.getElementById('set-instapay').value.trim()},
       vfcash:{...((settingsState.pay||{}).vfcash||{label:'فودافون كاش',hint:'حوّلي الإجمالي على محفظة فودافون كاش وارفعي صورة الإيصال:'}),value:document.getElementById('set-vfcash').value.trim()},
+      cod_fee:Math.max(0,Math.round(Number((document.getElementById('set-cod-fee')||{}).value||0))||0),
+      free_ship_min:(()=>{const v=((document.getElementById('set-freeship-min')||{}).value||'').trim();return v===''?0:Math.max(0,Math.round(Number(v)||0));})(),
+      free_ship_govs:[...document.querySelectorAll('[data-freeship-gov]')].filter(c=>c.checked).map(c=>c.dataset.freeshipGov),
     };
     const data=await api('PUT','/api/settings',{shipping,pay});
     if(!data.success)throw new Error(data.error);

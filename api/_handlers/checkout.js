@@ -128,8 +128,19 @@ export default async function handler(req, res) {
     }
     const gov = shippingTable.find(g => String(g.id) === governorateId);
     if (!gov) return fail(res, 400, 'اختاري المحافظة من القائمة.');
-    const shipping = gov ? Number(gov.fee) || 0 : 0;
-    const total = Math.max(0, subtotal - discount) + shipping;
+
+    /* COD fee and free shipping both live in the public 'pay' settings block.
+       Free shipping stays off until the owner types a threshold. */
+    const { data: payRow } = await db.from('gline_settings').select('value').eq('key', 'pay').maybeSingle();
+    const payCfg = (payRow && payRow.value) || {};
+    const afterDiscount = Math.max(0, subtotal - discount);
+    const codFee = paymentMethod === 'cod' ? Math.max(0, Math.round(Number(payCfg.cod_fee) || 0)) : 0;
+    const freeMin = Math.max(0, Math.round(Number(payCfg.free_ship_min) || 0));
+    const freeGovs = Array.isArray(payCfg.free_ship_govs) ? payCfg.free_ship_govs.map(String) : [];
+    const govEligible = !freeGovs.length || freeGovs.includes(String(gov.id));
+    const freeShipping = freeMin > 0 && govEligible && afterDiscount >= freeMin;
+    const shipping = freeShipping ? 0 : (Number(gov.fee) || 0);
+    const total = afterDiscount + shipping + codFee;
 
     // ── receipt image → private bucket ──
     let receiptPath = null;
@@ -207,6 +218,8 @@ export default async function handler(req, res) {
 
     return res.status(201).json({
       success: true,
+      cod_fee: codFee,
+      free_shipping: freeShipping,
       order: {
         code: order.code,
         status: order.status,
