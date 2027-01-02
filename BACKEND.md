@@ -73,3 +73,18 @@ Supabase's dashboard says the legacy JWT keys retire in early 2027. The API is
 running on the legacy `service_role` key today. When that changes, create a new
 **secret key** in Supabase → Project Settings → API Keys, and update
 `SUPABASE_SERVICE_ROLE_KEY` on Vercel; nothing in the code needs to change.
+
+## The panel
+
+`admin.html` is the Vexis admin panel, verbatim in markup and CSS, with Codo's
+identity (codo logo, `--gold:#3D63C9`, `--gold-dim:#1F3F88`) and every tab wired
+to this API: لوحة التحكم، إضافة منتج، إدارة المنتجات، إدارة الملفات، الطلبات،
+أكواد الخصم، إدارة الفئات، إدارة الآراء، الإعدادات.
+
+The first panel built for this shop (lighter, G-LINE branded) is kept at
+`admin-legacy.html` — it still works against the same API, but the Codo panel is
+the one to use.
+
+Extra endpoints the panel uses: `categories` (CRUD), `promocodes` (CRUD, applied
+in checkout), `reviews` (CRUD, shown on the store), `files` (image library on
+Supabase storage), `promo-check` (public validation for the checkout page).

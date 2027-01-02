@@ -189,6 +189,19 @@ window.GLINE = {
           if (s.site) this.CONTACT = { ...this.CONTACT, ...s.site };
         }
 
+        try {
+          const revRes = await getJson('/api/reviews');
+          if (revRes && Array.isArray(revRes.reviews) && revRes.reviews.length) {
+            this.REVIEWS = revRes.reviews.map(r => ({
+              name: r.name,
+              text: r.text,
+              city: r.city || '',
+              color: r.color || '',
+              rating: Number(r.rating) || 5,
+            }));
+          }
+        } catch (e) { /* reviews are optional */ }
+
         this._dataReady = true;
       } catch (err) {
         console.warn('[GLINE] live data unavailable — using the built-in catalogue', err);
@@ -225,6 +238,15 @@ window.GLINE = {
       if (!res.ok) return null;
       const data = await res.json();
       return data.success ? data.order : null;
+    } catch { return null; }
+  },
+
+  async checkPromo(code, subtotal) {
+    if (!this.API) return null;
+    try {
+      const res = await fetch(`${this.API}/api/promo-check?code=${encodeURIComponent(code)}&subtotal=${subtotal}`);
+      const data = await res.json();
+      return data && data.success ? data : null;
     } catch { return null; }
   },
 

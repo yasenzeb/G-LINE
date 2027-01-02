@@ -37,6 +37,8 @@
   function buildCheckout() {
     let selectedPay = 'instapay';
     let receiptDataUrl = '';
+    let appliedPromo = null;
+    let appliedDiscount = 0;
     const root = document.getElementById('checkoutRoot');
     const cart = GLINE.getCart();
 
@@ -110,7 +112,16 @@
           <div class="sum-line"><span>المجموع الفرعي</span><strong id="sumSub"></strong></div>
           <div class="sum-line"><span>مصاريف الشحن</span><strong id="sumShip"></strong></div>
           <div class="sum-line"><span>مدة التوصيل المتوقعة</span><strong id="sumEta"></strong></div>
+          <div class="sum-line" id="discountLine" hidden><span>الخصم</span><strong id="sumDiscount" style="color:var(--brand)"></strong></div>
           <div class="sum-total"><span>الإجمالي</span><span id="sumTotal" style="color:var(--brand)"></span></div>
+          <div class="field" style="margin-top:var(--s3)">
+            <label for="coPromo">كود خصم (اختياري)</label>
+            <div style="display:flex;gap:8px">
+              <input id="coPromo" type="text" placeholder="GLINE10" style="flex:1" />
+              <button type="button" class="btn btn-ghost btn-sm" id="applyPromo">تطبيق</button>
+            </div>
+            <p class="hint" id="promoMsg"></p>
+          </div>
           <button type="submit" class="btn btn-primary btn-block" id="coSubmit" style="margin-top:var(--s4)">إرسال الطلب للمراجعة</button>
           <p class="hint" id="coMsg">هنراجع الإيصال ونتواصل معاكي على الموبايل لتأكيد الطلب.</p>
         </aside>
@@ -123,7 +134,14 @@
       document.getElementById('sumSub').textContent = `${sub} ج.م`;
       document.getElementById('sumShip').textContent = `${g.fee} ج.م`;
       document.getElementById('sumEta').textContent = g.eta;
-      document.getElementById('sumTotal').textContent = `${sub + Number(g.fee)} ج.م`;
+      const discountLine = document.getElementById('discountLine');
+      if (appliedDiscount > 0) {
+        discountLine.hidden = false;
+        document.getElementById('sumDiscount').textContent = `− ${appliedDiscount} ج.م`;
+      } else {
+        discountLine.hidden = true;
+      }
+      document.getElementById('sumTotal').textContent = `${Math.max(0, sub - appliedDiscount) + Number(g.fee)} ج.م`;
     };
 
     const refreshPay = () => {
@@ -200,7 +218,9 @@
         items: cart.map(i => ({ id: i.id, name: GLINE.getColor(i.id).ar, qty: i.qty, price: GLINE.priceOf(i.id) })),
         subtotal: sub,
         shipping: Number(g.fee),
-        total: sub + Number(g.fee),
+        total: Math.max(0, sub - appliedDiscount) + Number(g.fee),
+        discount: appliedDiscount,
+        promo_code: appliedPromo,
         eta: g.eta,
         status: 'وصلنا طلبك والإيصال قيد المراجعة',
       };
@@ -214,6 +234,7 @@
           notes,
           paymentMethod: method,
           items: cart.map(i => ({ id: i.id, qty: i.qty })),
+          promoCode: appliedPromo || '',
           receiptDataUrl,
         });
         GLINE.saveOrder({ ...fallbackOrder, id: saved.code, subtotal: saved.subtotal, shipping: saved.shipping, total: saved.total, eta: saved.eta || g.eta });
@@ -233,6 +254,30 @@
       GLINE.saveOrder(fallbackOrder);
       GLINE.saveCart([]);
       location.href = `invoice.html?id=${encodeURIComponent(localId)}`;
+    };
+
+    const promoBtn = document.getElementById('applyPromo');
+    if (promoBtn) promoBtn.onclick = async () => {
+      const input = document.getElementById('coPromo');
+      const msg = document.getElementById('promoMsg');
+      const code = input.value.trim().toUpperCase();
+      if (!code) { appliedPromo = null; appliedDiscount = 0; msg.textContent = ''; refreshTotals(); return; }
+      promoBtn.disabled = true;
+      msg.textContent = 'بنتأكد من الكود…';
+      const result = await GLINE.checkPromo(code, GLINE.getCartSubtotal());
+      promoBtn.disabled = false;
+      if (result && result.valid) {
+        appliedPromo = result.code;
+        appliedDiscount = Number(result.discount) || 0;
+        msg.textContent = `تم تطبيق ${result.code} — خصم ${appliedDiscount} ج.م`;
+        msg.style.color = 'var(--brand)';
+      } else {
+        appliedPromo = null;
+        appliedDiscount = 0;
+        msg.textContent = (result && result.reason) || 'مقدرناش نتأكد من الكود.';
+        msg.style.color = '';
+      }
+      refreshTotals();
     };
 
     refreshTotals();
