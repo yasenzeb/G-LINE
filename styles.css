@@ -77,11 +77,29 @@
 * { margin: 0; padding: 0; }
 
 html { -webkit-text-size-adjust: 100%; }
+
+/* kill the blue tap flash / focus ring; brand-coloured focus for keyboard users only */
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], input, select, textarea, label, summary {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+button, input[type="button"], input[type="submit"], input[type="reset"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background-clip: padding-box;
+}
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) { outline: none; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 body {
-  font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-family: "Almarai", "Cairo", system-ui, sans-serif;
   font-size: var(--t-base);
   line-height: 1.7;
   background: var(--bg);
@@ -96,7 +114,7 @@ body {
 
 main { flex: 1; }
 h1, h2, h3, h4 {
-  font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif;
+  font-family: "Alexandria", "Almarai", system-ui, sans-serif;
   line-height: 1.15;
   letter-spacing: 0;
   font-weight: 700;
@@ -109,9 +127,22 @@ ul { list-style: none; }
 bdi, .ltr { direction: ltr; unicode-bidi: isolate; }
 
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 2.5px solid var(--brand);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+/* buttons, prices and chips share the display face so numbers stay crisp */
+.btn, .sum-total, .price, .product-price, .pay-num, .status-pill, .nav-item, .tab {
+  font-family: "Alexandria", "Almarai", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* touch devices: no sticky hover lift, no hover-only effects */
+@media (hover: none) {
+  .btn-primary:hover, .btn-ghost:hover, .btn-ink:hover, [data-magnetic]:hover, .contact-card:hover {
+    transform: none;
+  }
 }
 
 /* the shell (marquee + header) is injected by JS: reserve its height to avoid CLS */
@@ -425,7 +456,7 @@ bdi, .ltr { direction: ltr; unicode-bidi: isolate; }
 .pay-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .pay-badge { background: rgba(255, 255, 255, 0.94); color: var(--brand-deep); font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 8px; }
 .footer-word {
-  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-family: "Alexandria", "Almarai", sans-serif;
   font-size: clamp(56px, 17vw, 220px); font-weight: 800; line-height: 0.8;
   color: rgba(251, 246, 243, 0.09);
   letter-spacing: -0.03em; direction: ltr; text-align: center; user-select: none;
@@ -967,7 +998,7 @@ body.has-ck { padding-bottom: 104px; }
   background: rgba(58, 59, 65, 0.9); border-radius: 34px; padding: 6px;
   box-shadow: 0 18px 50px -14px rgba(0, 0, 0, 0.5);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  font-family: "Readex Pro", "Cairo", system-ui, sans-serif;
+  font-family: "Almarai", "Alexandria", system-ui, sans-serif;
   color: #ececee;
 }
 .ck-bar {
