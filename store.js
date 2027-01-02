@@ -128,8 +128,9 @@ window.GLINE = {
      On GitHub Pages there is no backend, so the built-in catalogue above is
      used and nothing is fetched. On the Vercel deploy the admin panel owns
      products, shipping fees and payment handles. */
-  API: (typeof location !== 'undefined' && /(^|\.)github\.io$/i.test(location.hostname)) ? null : '',
+  API: (typeof location === 'undefined' || /(^|\.)github\.io$/i.test(location.hostname)) ? null : location.origin,
   _dataReady: false,
+  _dataErrors: [],
   _dataHooks: [],
   _dataPromise: null,
 
@@ -144,10 +145,24 @@ window.GLINE = {
 
     this._dataPromise = (async () => {
       try {
-        const [prodRes, setRes] = await Promise.all([
-          fetch(`${this.API}/api/products`).then(r => (r.ok ? r.json() : null)).catch(() => null),
-          fetch(`${this.API}/api/settings`).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]);
+        /* sequential on purpose: two parallel calls to the same cold function
+           occasionally lose one of them, and a lost settings call leaves the
+           checkout on the built-in governorate list */
+        const getJson = async (path, tries = 2) => {
+          for (let i = 0; i < tries; i++) {
+            try {
+              const res = await fetch(`${this.API}${path}`, { cache: 'no-store' });
+              if (res.ok) return await res.json();
+              this._dataErrors.push(`${path}:${res.status}`);
+            } catch (e) {
+              this._dataErrors.push(`${path}:${e && e.message}`);
+            }
+            await new Promise(r => setTimeout(r, 400));
+          }
+          return null;
+        };
+        const prodRes = await getJson('/api/products');
+        const setRes = await getJson('/api/settings');
 
         if (prodRes && Array.isArray(prodRes.products) && prodRes.products.length) {
           const self = this;
