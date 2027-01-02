@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0F0F10" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="G-LINE إدارة" />
+<link rel="manifest" href="/admin.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -253,6 +259,23 @@ tbody td{padding:12px 14px;vertical-align:middle}
     <div style="width:32px"></div>
   </div>
 
+
+  <div id="pwa-ios-sheet" style="display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.72);align-items:flex-end">
+    <div style="background:var(--surface,#151517);color:var(--text,#fff);width:100%;border-radius:18px 18px 0 0;padding:22px 20px 28px;max-height:80vh;overflow:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b style="font-size:1.05rem">تثبيت لوحة الإدارة على الآيفون</b>
+        <button class="btn btn-ghost btn-sm" data-ev="click" data-fn="pwaCloseIos">إغلاق</button>
+      </div>
+      <ol style="padding-inline-start:20px;line-height:2;font-size:.95rem">
+        <li>افتحي الصفحة دي في <b>Safari</b> (مش من داخل تطبيق تاني).</li>
+        <li>دوسي على زرار <b>المشاركة</b> (المربع اللي طالع منه سهم) تحت في الشريط.</li>
+        <li>اختاري <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>إضافة</b>.</li>
+        <li>افتحي التطبيق من الأيقونة الجديدة، وبعدها فعّلي الإشعارات من جوّه.</li>
+      </ol>
+      <p style="font-size:.8rem;color:var(--muted,#9a9a9a);margin:6px 0 0">على أندرويد: من قائمة المتصفح ⋮ ← «تثبيت التطبيق».</p>
+    </div>
+  </div>
+
   <div class="sidebar-overlay" id="sidebar-overlay" data-ev="click" data-fn="closeSidebar"></div>
 
   <aside class="sidebar" id="sidebar">
@@ -285,7 +308,10 @@ tbody td{padding:12px 14px;vertical-align:middle}
   <main class="main">
     <div class="topbar">
       <div class="topbar-title">لوحة <span>الإدارة</span></div>
-      <button class="btn btn-gold" data-ev="click" data-fn="switchPanelById" data-args='["add-product"]'><i class="fas fa-plus"></i> منتج جديد</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-ghost" id="pwa-install-btn" data-ev="click" data-fn="pwaInstall" style="display:none"><i class="fas fa-mobile-screen"></i> ثبّت التطبيق</button>
+        <button class="btn btn-gold" data-ev="click" data-fn="switchPanelById" data-args='["add-product"]'><i class="fas fa-plus"></i> منتج جديد</button>
+      </div>
     </div>
 
     <!-- DASHBOARD -->
@@ -861,6 +887,7 @@ tbody td{padding:12px 14px;vertical-align:middle}
 <script src="./js/csp.js?v=20270102c"></script>
 <script src="./js/admin.js?v=20270102c"></script>
 <script src="./js/cms.js?v=20270102c"></script>
+<script src="./js/pwa.js?v=20270102c"></script>
 
 <!-- ORDER DETAILS -->
 <div id="order-details-modal" style="display:none">
